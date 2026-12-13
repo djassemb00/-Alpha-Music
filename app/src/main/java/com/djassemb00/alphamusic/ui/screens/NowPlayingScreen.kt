@@ -1,28 +1,34 @@
 package com.djassemb00.alphamusic.ui.screens
 
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -38,6 +44,7 @@ import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -47,9 +54,14 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -57,9 +69,12 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -72,9 +87,15 @@ import com.djassemb00.alphamusic.ui.components.EqualizerDialog
 import com.djassemb00.alphamusic.util.formatTime
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.TextButton
 
+/**
+ * Full-screen player with an immersive, artwork-driven design:
+ * a vertical color gradient backdrop, a large shadowed artwork that
+ * breathes while playing (swipe to skip, double-tap to favorite),
+ * a title row with an animated heart, a styled seek bar with live
+ * time preview, transport controls with active-state pills, and an
+ * "up next" card.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun NowPlayingScreen(
@@ -121,6 +142,29 @@ fun NowPlayingScreen(
         0f
     }
 
+    // Queue facts for the position label and the "up next" card.
+    val queueSnapshot = remember(playback.mediaId, playback.queueSize) {
+        player.controller.queueSnapshot()
+    }
+    val currentIndex = queueSnapshot.indexOfFirst { it.isCurrent }
+    val upNext = if (currentIndex in 0 until queueSnapshot.size - 1) {
+        queueSnapshot[currentIndex + 1]
+    } else {
+        null
+    }
+
+    // One gentle pulse of the heart whenever a song becomes a favorite.
+    val heartPulse = remember { Animatable(1f) }
+    LaunchedEffect(isFavorite) {
+        if (isFavorite) {
+            heartPulse.snapTo(1.35f)
+            heartPulse.animateTo(1f, tween(280))
+        }
+    }
+
+    // Artwork sized to the screen: big, but always fully visible.
+    val artworkSize = (LocalConfiguration.current.screenWidthDp - 64).coerceIn(220, 360)
+
     Scaffold(
         modifier = modifier,
         containerColor = containerColor,
@@ -148,193 +192,352 @@ fun NowPlayingScreen(
                         )
                     }
                 },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color.Transparent,
+                    titleContentColor = MaterialTheme.colorScheme.onSurface,
+                ),
             )
         },
     ) { padding ->
-        if (!playback.hasMedia) {
-            EmptyState(
-                title = stringResource(R.string.nothing_playing),
-                text = stringResource(R.string.nothing_playing_text),
-                modifier = Modifier.padding(padding),
-            )
-        } else {
-            Column(
+        Box(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(padding),
+        ) {
+            // Immersive backdrop: artwork-tinted top fading into the base color.
+            Box(
                 modifier = Modifier
-                    .padding(padding)
                     .fillMaxSize()
-                    .verticalScroll(rememberScrollState())
-                    .padding(horizontal = 24.dp, vertical = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Spacer(Modifier.size(16.dp))
-                Artwork(
-                    artworkUri = playback.artworkUri,
-                    size = 260,
-                    modifier = Modifier
-                        .graphicsLayer {
-                            scaleX = breathScale
-                            scaleY = breathScale
-                        }
-                        // Swipe left/right on the artwork to skip tracks.
-                        .pointerInput(Unit) {
-                            var dragTotal = 0f
-                            detectHorizontalDragGestures(
-                                onDragEnd = {
-                                    when {
-                                        dragTotal > 64f -> player.next()
-                                        dragTotal < -64f -> player.previous()
-                                    }
-                                    dragTotal = 0f
-                                },
-                                onHorizontalDrag = { _, amount -> dragTotal += amount },
-                            )
-                        },
-                )
-
-                Spacer(Modifier.size(24.dp))
-                Text(
-                    text = playback.title.orEmpty(),
-                    style = MaterialTheme.typography.headlineSmall,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Spacer(Modifier.size(6.dp))
-                Text(
-                    text = playback.artist.orEmpty(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    textAlign = TextAlign.Center,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-
-                Spacer(Modifier.size(20.dp))
-                Slider(
-                    value = progress,
-                    onValueChange = { seekPosition = it },
-                    onValueChangeFinished = {
-                        val target = seekPosition
-                        if (target != null && durationMs > 0) {
-                            player.seekTo((target * durationMs).toLong())
-                        }
-                        seekPosition = null
-                    },
-                    enabled = durationMs > 0,
-                    modifier = Modifier.fillMaxWidth(),
-                )
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                ) {
-                    Text(
-                        text = formatTime(playback.positionMs),
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = if (durationMs > 0) formatTime(durationMs) else "—",
-                        style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-
-                Spacer(Modifier.size(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    IconButton(onClick = player::toggleShuffle) {
-                        Icon(
-                            imageVector = Icons.Default.Shuffle,
-                            contentDescription = stringResource(R.string.shuffle),
-                            tint = if (playback.shuffleEnabled) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                    }
-                    IconButton(onClick = player::previous) {
-                        Icon(
-                            imageVector = Icons.Default.SkipPrevious,
-                            contentDescription = stringResource(R.string.previous),
-                            modifier = Modifier.size(36.dp),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    FilledIconButton(
-                        onClick = player::playPause,
-                        modifier = Modifier.size(72.dp),
-                        colors = IconButtonDefaults.filledIconButtonColors(
-                            containerColor = MaterialTheme.colorScheme.primary,
-                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(containerColor, MaterialTheme.colorScheme.background),
                         ),
-                    ) {
-                        Icon(
-                            imageVector = if (playback.isPlaying) {
-                                Icons.Default.Pause
-                            } else {
-                                Icons.Default.PlayArrow
-                            },
-                            contentDescription = if (playback.isPlaying) {
-                                stringResource(R.string.pause)
-                            } else {
-                                stringResource(R.string.play)
-                            },
-                            modifier = Modifier.size(40.dp),
-                        )
-                    }
-                    IconButton(onClick = player::next) {
-                        Icon(
-                            imageVector = Icons.Default.SkipNext,
-                            contentDescription = stringResource(R.string.next),
-                            modifier = Modifier.size(36.dp),
-                            tint = MaterialTheme.colorScheme.onSurface,
-                        )
-                    }
-                    IconButton(onClick = player::cycleRepeatMode) {
-                        Icon(
-                            imageVector = if (playback.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) {
-                                Icons.Default.RepeatOne
-                            } else {
-                                Icons.Default.Repeat
-                            },
-                            contentDescription = stringResource(R.string.repeat),
-                            tint = when (playback.repeatMode) {
-                                androidx.media3.common.Player.REPEAT_MODE_OFF -> {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                                else -> MaterialTheme.colorScheme.primary
-                            },
-                        )
-                    }
-                }
+                    ),
+            )
 
-                Spacer(Modifier.size(16.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceEvenly,
-                    verticalAlignment = Alignment.CenterVertically,
+            if (!playback.hasMedia) {
+                EmptyState(
+                    title = stringResource(R.string.nothing_playing),
+                    text = stringResource(R.string.nothing_playing_text),
+                    modifier = Modifier
+                        .align(Alignment.Center)
+                        .padding(24.dp),
+                )
+            } else {
+                Column(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 24.dp, vertical = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    if (currentSong != null) {
-                        IconButton(onClick = { library.toggleFavorite(currentSong) }) {
-                            Icon(
-                                imageVector = if (isFavorite) {
-                                    Icons.Default.Favorite
-                                } else {
-                                    Icons.Default.FavoriteBorder
+                    Spacer(Modifier.size(12.dp))
+
+                    // Large shadowed artwork: swipe to skip, double-tap to like.
+                    Box(
+                        modifier = Modifier
+                            .size(artworkSize.dp)
+                            .shadow(18.dp, RoundedCornerShape(percent = 20)),
+                    ) {
+                        Artwork(
+                            artworkUri = playback.artworkUri,
+                            size = artworkSize,
+                            modifier = Modifier
+                                .graphicsLayer {
+                                    scaleX = breathScale
+                                    scaleY = breathScale
+                                }
+                                .pointerInput(currentSong) {
+                                    detectTapGestures(
+                                        onDoubleTap = {
+                                            currentSong?.let { library.toggleFavorite(it) }
+                                        },
+                                    )
+                                }
+                                .pointerInput(Unit) {
+                                    var dragTotal = 0f
+                                    detectHorizontalDragGestures(
+                                        onDragEnd = {
+                                            when {
+                                                dragTotal > 64f -> player.next()
+                                                dragTotal < -64f -> player.previous()
+                                            }
+                                            dragTotal = 0f
+                                        },
+                                        onHorizontalDrag = { _, amount -> dragTotal += amount },
+                                    )
                                 },
-                                contentDescription = stringResource(
-                                    if (isFavorite) {
-                                        R.string.remove_from_favorites
+                        )
+                    }
+
+                    Spacer(Modifier.size(24.dp))
+
+                    // Title block: text on the left, animated heart on the right.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = playback.title.orEmpty(),
+                                style = MaterialTheme.typography.headlineSmall,
+                                maxLines = 2,
+                                overflow = TextOverflow.Ellipsis,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                            Spacer(Modifier.size(4.dp))
+                            Text(
+                                text = playback.artist.orEmpty(),
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                            if (currentIndex >= 0 && queueSnapshot.size > 1) {
+                                Spacer(Modifier.size(6.dp))
+                                Text(
+                                    text = "${currentIndex + 1} / ${queueSnapshot.size}",
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.8f),
+                                )
+                            }
+                        }
+                        if (currentSong != null) {
+                            IconButton(onClick = { library.toggleFavorite(currentSong) }) {
+                                Icon(
+                                    imageVector = if (isFavorite) {
+                                        Icons.Default.Favorite
                                     } else {
-                                        R.string.add_to_favorites
+                                        Icons.Default.FavoriteBorder
                                     },
-                                ),
-                                tint = if (isFavorite) {
+                                    contentDescription = stringResource(
+                                        if (isFavorite) {
+                                            R.string.remove_from_favorites
+                                        } else {
+                                            R.string.add_to_favorites
+                                        },
+                                    ),
+                                    tint = if (isFavorite) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                    modifier = Modifier.graphicsLayer {
+                                        scaleX = heartPulse.value
+                                        scaleY = heartPulse.value
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.size(16.dp))
+
+                    // Seek bar with a live time preview while dragging.
+                    Slider(
+                        value = progress,
+                        onValueChange = { seekPosition = it },
+                        onValueChangeFinished = {
+                            val target = seekPosition
+                            if (target != null && durationMs > 0) {
+                                player.seekTo((target * durationMs).toLong())
+                            }
+                            seekPosition = null
+                        },
+                        enabled = durationMs > 0,
+                        modifier = Modifier.fillMaxWidth(),
+                        colors = SliderDefaults.colors(
+                            thumbColor = MaterialTheme.colorScheme.primary,
+                            activeTrackColor = MaterialTheme.colorScheme.primary,
+                            inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
+                        ),
+                    )
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
+                        Text(
+                            text = formatTime(
+                                seekPosition?.let { (it * durationMs).toLong() }
+                                    ?: playback.positionMs,
+                            ),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = if (durationMs > 0) formatTime(durationMs) else "—",
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+
+                    Spacer(Modifier.size(14.dp))
+
+                    // Transport controls with pill highlights on active modes.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Surface(
+                            shape = CircleShape,
+                            color = if (playback.shuffleEnabled) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                            } else {
+                                Color.Transparent
+                            },
+                        ) {
+                            IconButton(onClick = player::toggleShuffle) {
+                                Icon(
+                                    imageVector = Icons.Default.Shuffle,
+                                    contentDescription = stringResource(R.string.shuffle),
+                                    tint = if (playback.shuffleEnabled) {
+                                        MaterialTheme.colorScheme.primary
+                                    } else {
+                                        MaterialTheme.colorScheme.onSurfaceVariant
+                                    },
+                                )
+                            }
+                        }
+                        IconButton(onClick = player::previous) {
+                            Icon(
+                                imageVector = Icons.Default.SkipPrevious,
+                                contentDescription = stringResource(R.string.previous),
+                                modifier = Modifier.size(40.dp),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        FilledIconButton(
+                            onClick = player::playPause,
+                            modifier = Modifier.size(76.dp),
+                            colors = IconButtonDefaults.filledIconButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary,
+                            ),
+                        ) {
+                            Icon(
+                                imageVector = if (playback.isPlaying) {
+                                    Icons.Default.Pause
+                                } else {
+                                    Icons.Default.PlayArrow
+                                },
+                                contentDescription = if (playback.isPlaying) {
+                                    stringResource(R.string.pause)
+                                } else {
+                                    stringResource(R.string.play)
+                                },
+                                modifier = Modifier.size(42.dp),
+                            )
+                        }
+                        IconButton(onClick = player::next) {
+                            Icon(
+                                imageVector = Icons.Default.SkipNext,
+                                contentDescription = stringResource(R.string.next),
+                                modifier = Modifier.size(40.dp),
+                                tint = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        Surface(
+                            shape = CircleShape,
+                            color = if (playback.repeatMode != androidx.media3.common.Player.REPEAT_MODE_OFF) {
+                                MaterialTheme.colorScheme.primary.copy(alpha = 0.14f)
+                            } else {
+                                Color.Transparent
+                            },
+                        ) {
+                            IconButton(onClick = player::cycleRepeatMode) {
+                                Icon(
+                                    imageVector = if (playback.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) {
+                                        Icons.Default.RepeatOne
+                                    } else {
+                                        Icons.Default.Repeat
+                                    },
+                                    contentDescription = stringResource(R.string.repeat),
+                                    tint = when (playback.repeatMode) {
+                                        androidx.media3.common.Player.REPEAT_MODE_OFF -> {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        }
+                                        else -> MaterialTheme.colorScheme.primary
+                                    },
+                                )
+                            }
+                        }
+                    }
+
+                    Spacer(Modifier.size(14.dp))
+
+                    // "Up next" card — tap to skip straight to it.
+                    if (upNext != null) {
+                        Surface(
+                            shape = MaterialTheme.shapes.medium,
+                            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable { player.next() },
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.SkipNext,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.size(20.dp),
+                                )
+                                Column(Modifier.weight(1f)) {
+                                    Text(
+                                        text = stringResource(R.string.up_next),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.primary,
+                                    )
+                                    Text(
+                                        text = listOf(upNext.title, upNext.artist)
+                                            .filter { it.isNotBlank() && it != "—" }
+                                            .joinToString(" · "),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                        color = MaterialTheme.colorScheme.onSurface,
+                                    )
+                                }
+                            }
+                        }
+                        Spacer(Modifier.size(12.dp))
+                    }
+
+                    // Utility row: equalizer + sleep timer.
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceEvenly,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(onClick = { eqDialogOpen = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Equalizer,
+                                contentDescription = stringResource(R.string.equalizer),
+                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(onClick = { sleepDialogOpen = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Timer,
+                                contentDescription = stringResource(R.string.sleep_timer),
+                                tint = if (sleepRemainingMs != null) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                            Spacer(Modifier.width(6.dp))
+                            Text(
+                                text = if (sleepRemainingMs != null) {
+                                    formatTime(sleepRemainingMs ?: 0L)
+                                } else {
+                                    stringResource(R.string.sleep_timer)
+                                },
+                                color = if (sleepRemainingMs != null) {
                                     MaterialTheme.colorScheme.primary
                                 } else {
                                     MaterialTheme.colorScheme.onSurfaceVariant
@@ -342,51 +545,20 @@ fun NowPlayingScreen(
                             )
                         }
                     }
-                    IconButton(onClick = { eqDialogOpen = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Equalizer,
-                            contentDescription = stringResource(R.string.equalizer),
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    TextButton(onClick = { sleepDialogOpen = true }) {
-                        Icon(
-                            imageVector = Icons.Default.Timer,
-                            contentDescription = stringResource(R.string.sleep_timer),
-                            tint = if (sleepRemainingMs != null) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
-                        )
-                        Spacer(Modifier.width(6.dp))
+
+                    if (sleepRemainingMs != null) {
                         Text(
-                            text = if (sleepRemainingMs != null) {
-                                formatTime(sleepRemainingMs ?: 0L)
-                            } else {
-                                stringResource(R.string.sleep_timer)
-                            },
-                            color = if (sleepRemainingMs != null) {
-                                MaterialTheme.colorScheme.primary
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            },
+                            text = stringResource(
+                                R.string.sleep_timer_set,
+                                formatTime(sleepRemainingMs ?: 0L),
+                            ),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.primary,
                         )
                     }
-                }
 
-                if (sleepRemainingMs != null) {
-                    Text(
-                        text = stringResource(
-                            R.string.sleep_timer_set,
-                            formatTime(sleepRemainingMs ?: 0L),
-                        ),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
+                    Spacer(Modifier.size(24.dp))
                 }
-
-                Spacer(Modifier.size(24.dp))
             }
         }
     }

@@ -115,6 +115,7 @@
     <string name="sort_title">الاسم</string>
     <string name="sort_artist">الفنان</string>
     <string name="sort_duration">المدة</string>
+    <string name="up_next">التالي</string>
     <string name="add_stream">إضافة محطة</string>
     <string name="stream_name">اسم المحطة</string>
     <string name="stream_url">رابط البث</string>
