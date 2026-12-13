@@ -31,10 +31,14 @@ jobs:
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             echo "::group::Failure summary"
-            grep -A15 "What went wrong" gradle-output.txt | head -25 || true
+            awk '/What went wrong/,/Get more help/' gradle-output.txt | head -40 || true
             echo "::endgroup::"
-            grep -m 40 -E "^e: |error:|Could not |Caused by:|Execution failed for task" gradle-output.txt \
-              | while IFS= read -r line; do echo "::error::$line"; done
+            matches=$(grep -n -m 60 -E "FAILURE|What went wrong|A problem|[Ee]rror|Exception|Caused|Execution failed|Could not|^e: |Unsupported|Invalid|not found|denied|refused" gradle-output.txt || true)
+            if [ -n "$matches" ]; then
+              echo "$matches" | while IFS= read -r line; do echo "::error::$line"; done
+            else
+              tail -30 gradle-output.txt | while IFS= read -r line; do echo "::error::${line}"; done
+            fi
             exit 1
           fi
 
