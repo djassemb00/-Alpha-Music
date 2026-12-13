@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -25,7 +25,18 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
 
       - name: Build debug APK
-        run: ./gradlew assembleDebug --stacktrace
+        run: |
+          set +e
+          ./gradlew assembleDebug --stacktrace 2>&1 | tee gradle-output.txt
+          status=${PIPESTATUS[0]}
+          if [ "$status" -ne 0 ]; then
+            echo "::group::Failure summary"
+            grep -A15 "What went wrong" gradle-output.txt | head -25 || true
+            echo "::endgroup::"
+            grep -m 40 -E "^e: |error:|Could not |Caused by:|Execution failed for task" gradle-output.txt \
+              | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
@@ -33,3 +44,23 @@ jobs:
           name: alpha-music-debug-apk
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+
+      - name: Publish GitHub release with APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/*.apk AlphaMusic-debug.apk
+          gh release delete latest-debug --yes --cleanup-tag 2>/dev/null || true
+          gh release create latest-debug AlphaMusic-debug.apk \
+            --target "$GITHUB_SHA" \
+            --title "Alpha Music — APK جاهز (debug)" \
+            --notes "تطبيق Alpha Music لأندرويد — نسخة debug قابلة للتثبيت مباشرة.
+
+          **التثبيت:** حمّل الملف \`AlphaMusic-debug.apk\` وافتحه على هاتفك (اسمح بالتثبيت من مصادر غير معروفة).
+
+          - minSdk 26 (أندرويد 8.0+)
+          - بناء من \`$(git rev-parse --short HEAD)\`"
+
+      - name: Clean temp APK copy
+        if: always()
+        run: rm -f AlphaMusic-debug.apk gradle-output.txt
