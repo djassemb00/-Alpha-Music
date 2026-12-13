@@ -10,10 +10,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.InfiniteRepeatMode
+import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.repeatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
@@ -93,9 +93,9 @@ fun NowPlayingScreen(
     val breathScale by rememberInfiniteTransition(label = "artwork").animateFloat(
         initialValue = 1f,
         targetValue = 1.04f,
-        animationSpec = repeatable(
+        animationSpec = infiniteRepeatable(
             animation = tween(2400),
-            repeatMode = InfiniteRepeatMode.Reverse,
+            repeatMode = RepeatMode.Reverse,
         ),
         label = "breath",
     )
