@@ -70,7 +70,7 @@ class LiveMusicRepository {
                     .ifBlank { "—" },
                 durationMs = track.optLong("duration", 0L) * 1000L,
                 artworkUrl = artworkUrl,
-                streamUrl = "$host/v1/tracks/stream/$id?app_name=$APP_NAME",
+                streamUrl = "$host/v1/tracks/$id/stream?app_name=$APP_NAME",
             )
         }
         return songs

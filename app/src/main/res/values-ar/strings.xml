@@ -97,6 +97,7 @@
     <string name="see_all">عرض الكل</string>
     <string name="sidebar_hide">إخفاء الشريط</string>
     <string name="sidebar_show">إظهار الشريط</string>
+    <string name="playback_error">تعذر تشغيل هذه الأغنية.</string>
     <string name="add_stream">إضافة محطة</string>
     <string name="stream_name">اسم المحطة</string>
     <string name="stream_url">رابط البث</string>

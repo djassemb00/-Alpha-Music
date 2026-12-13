@@ -97,6 +97,7 @@
     <string name="see_all">See all</string>
     <string name="sidebar_hide">Hide sidebar</string>
     <string name="sidebar_show">Show sidebar</string>
+    <string name="playback_error">Couldn\'t play this song.</string>
     <string name="add_stream">Add stream</string>
     <string name="stream_name">Station name</string>
     <string name="stream_url">Stream URL</string>

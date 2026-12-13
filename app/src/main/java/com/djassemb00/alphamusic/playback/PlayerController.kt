@@ -3,13 +3,16 @@ package com.djassemb00.alphamusic.playback
 import android.content.ComponentName
 import android.content.Context
 import android.net.Uri
+import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
+import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
@@ -61,6 +64,16 @@ class PlayerController(context: Context) {
     private val listener = object : Player.Listener {
         override fun onEvents(player: Player, events: Player.Events) {
             syncState()
+        }
+
+        override fun onPlayerError(error: PlaybackException) {
+            // Surface failures (offline live song, corrupt file, ...) instead
+            // of failing silently.
+            Toast.makeText(
+                appContext,
+                appContext.getString(R.string.playback_error),
+                Toast.LENGTH_SHORT,
+            ).show()
         }
     }
 
