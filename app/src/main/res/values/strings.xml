@@ -117,6 +117,10 @@
     <string name="sort_duration">Duration</string>
     <string name="up_next">Up next</string>
     <string name="live_favorites">Live favorites</string>
+    <string name="lyrics">Lyrics</string>
+    <string name="show_more">Show more</string>
+    <string name="show_less">Show less</string>
+    <string name="search_section_local">On this device</string>
     <string name="add_stream">Add stream</string>
     <string name="stream_name">Station name</string>
     <string name="stream_url">Stream URL</string>

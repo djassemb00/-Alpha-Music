@@ -117,6 +117,10 @@
     <string name="sort_duration">المدة</string>
     <string name="up_next">التالي</string>
     <string name="live_favorites">المفضلة المباشرة</string>
+    <string name="lyrics">الكلمات</string>
+    <string name="show_more">عرض المزيد</string>
+    <string name="show_less">عرض أقل</string>
+    <string name="search_section_local">على جهازك</string>
     <string name="add_stream">إضافة محطة</string>
     <string name="stream_name">اسم المحطة</string>
     <string name="stream_url">رابط البث</string>

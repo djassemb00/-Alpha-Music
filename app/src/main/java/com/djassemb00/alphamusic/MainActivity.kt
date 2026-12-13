@@ -217,6 +217,7 @@ private fun AppContent(
                     library = library,
                     playback = playback,
                     onOpenTab = openTab,
+                    onOpenPlaylist = { id -> navController.navigate(Routes.playlist(id)) },
                 )
             }
             composable(Routes.STREAMS) {

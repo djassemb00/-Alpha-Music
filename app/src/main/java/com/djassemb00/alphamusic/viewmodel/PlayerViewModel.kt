@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.djassemb00.alphamusic.AlphaMusicApp
+import com.djassemb00.alphamusic.data.repository.Lyrics
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.playback.PlayerController
 import com.djassemb00.alphamusic.ui.theme.ArtworkColorExtractor
@@ -21,6 +22,7 @@ import kotlinx.coroutines.launch
 class PlayerViewModel(application: Application) : AndroidViewModel(application) {
 
     val controller: PlayerController = (application as AlphaMusicApp).container.playerController
+    private val lyricsRepository = (application as AlphaMusicApp).container.lyricsRepository
 
     val playback: StateFlow<PlaybackUiState> = controller.state
 
@@ -35,6 +37,39 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private var sleepJob: Job? = null
     private var lastArtworkUri: String? = null
     private var colorJob: Job? = null
+
+    // ---------------------------------------------------------- lyrics
+
+    private val _lyrics = MutableStateFlow<Lyrics?>(null)
+    val lyrics: StateFlow<Lyrics?> = _lyrics.asStateFlow()
+
+    private val _lyricsLoading = MutableStateFlow(false)
+    val lyricsLoading: StateFlow<Boolean> = _lyricsLoading.asStateFlow()
+
+    private var lyricsJob: Job? = null
+    private var lyricsMediaId: String? = null
+
+    /** Fetches lyrics for the given song (no-op when already loading it). */
+    fun loadLyrics(mediaId: String?, title: String?, artist: String?, durationMs: Long) {
+        if (mediaId == null || mediaId == lyricsMediaId) return
+        lyricsMediaId = mediaId
+        _lyrics.value = null
+        lyricsJob?.cancel()
+        if (title.isNullOrBlank()) {
+            _lyricsLoading.value = false
+            return
+        }
+        lyricsJob = viewModelScope.launch {
+            _lyricsLoading.value = true
+            _lyrics.value = lyricsRepository.lyricsFor(
+                mediaId = mediaId,
+                title = title,
+                artist = artist.orEmpty(),
+                durationMs = durationMs,
+            )
+            _lyricsLoading.value = false
+        }
+    }
 
     init {
         controller.connect()

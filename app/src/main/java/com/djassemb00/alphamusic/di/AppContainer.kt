@@ -6,6 +6,7 @@ import com.djassemb00.alphamusic.data.repository.FavoritesRepository
 import com.djassemb00.alphamusic.data.repository.HistoryRepository
 import com.djassemb00.alphamusic.data.repository.LiveFavoritesRepository
 import com.djassemb00.alphamusic.data.repository.LiveMusicRepository
+import com.djassemb00.alphamusic.data.repository.LyricsRepository
 import com.djassemb00.alphamusic.data.repository.MusicRepository
 import com.djassemb00.alphamusic.data.repository.PlaylistsRepository
 import com.djassemb00.alphamusic.data.repository.SettingsRepository
@@ -22,6 +23,7 @@ class AppContainer(context: Context) {
     val historyRepository = HistoryRepository(database)
     val liveMusicRepository = LiveMusicRepository()
     val liveFavoritesRepository = LiveFavoritesRepository(appContext)
+    val lyricsRepository = LyricsRepository()
     val favoritesRepository = FavoritesRepository(database)
     val playlistsRepository = PlaylistsRepository(database)
     val streamsRepository = StreamsRepository(database)

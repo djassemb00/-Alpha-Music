@@ -122,6 +122,40 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         )
     }
 
+    // --------------------------------------------------- unified search
+
+    private val _searchLive = MutableStateFlow(LiveMusicState())
+    val searchLive: StateFlow<LiveMusicState> = _searchLive.asStateFlow()
+    private var searchLiveJob: Job? = null
+
+    /**
+     * Live-catalog results for the home screen's unified search.
+     * Kept separate from the Live tab's own query so the two screens
+     * don't overwrite each other.
+     */
+    fun onSearchLiveQuery(query: String) {
+        searchLiveJob?.cancel()
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            _searchLive.value = LiveMusicState()
+            return
+        }
+        searchLiveJob = viewModelScope.launch {
+            delay(500) // debounce while typing
+            _searchLive.value = _searchLive.value.copy(
+                loading = true,
+                error = false,
+                query = trimmed,
+            )
+            val result = runCatching { liveMusicRepository.search(trimmed) }
+            _searchLive.value = _searchLive.value.copy(
+                loading = false,
+                songs = result.getOrElse { emptyList() },
+                error = result.isFailure,
+            )
+        }
+    }
+
     init {
         viewModelScope.launch {
             _favoriteIds.value = favoritesRepository.favoriteIds()

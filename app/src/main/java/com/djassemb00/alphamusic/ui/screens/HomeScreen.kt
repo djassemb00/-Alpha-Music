@@ -42,6 +42,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -65,6 +66,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.data.db.PlaylistWithCount
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.toSong
@@ -138,6 +140,7 @@ fun HomeScreen(
     library: LibraryViewModel,
     playback: PlaybackUiState,
     onOpenTab: (String) -> Unit,
+    onOpenPlaylist: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -156,7 +159,19 @@ fun HomeScreen(
     val favorites by library.favorites.collectAsState()
     val live by library.live.collectAsState()
     val liveFavorites by library.liveFavorites.collectAsState()
+    val searchLive by library.searchLive.collectAsState()
+    val playlists by library.playlists.collectAsState()
     val query by library.query.collectAsState()
+
+    // Playlists whose name matches the current search query.
+    val matchedPlaylists = remember(playlists, query) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            emptyList()
+        } else {
+            playlists.filter { it.name.contains(trimmed, ignoreCase = true) }
+        }
+    }
 
     val favoriteSongs = remember(favorites) { favorites.map { it.toSong() } }
 
@@ -184,7 +199,10 @@ fun HomeScreen(
                     title = {
                         OutlinedTextField(
                             value = query,
-                            onValueChange = library::onQueryChange,
+                            onValueChange = {
+                                library.onQueryChange(it)
+                                library.onSearchLiveQuery(it)
+                            },
                             placeholder = { Text(stringResource(R.string.search_hint)) },
                             singleLine = true,
                             modifier = Modifier.fillMaxWidth(),
@@ -193,6 +211,7 @@ fun HomeScreen(
                     navigationIcon = {
                         IconButton(onClick = {
                             library.onQueryChange("")
+                            library.onSearchLiveQuery("")
                             searchActive = false
                         }) {
                             Icon(Icons.Default.Close, contentDescription = stringResource(R.string.cancel))
@@ -373,40 +392,103 @@ fun HomeScreen(
                         item(key = "list-header") {
                             SectionTitle(stringResource(R.string.section_recommended))
                         }
-                    }
 
-                    if (displayed.isEmpty()) {
-                        item(key = "empty") {
-                            Box(Modifier.height(340.dp)) {
-                                when {
-                                    query.isNotBlank() -> EmptyState(
-                                        title = stringResource(R.string.search_hint),
-                                        text = stringResource(R.string.songs_empty_text),
-                                    )
-
-                                    mood == Mood.ALL -> EmptyState(
-                                        title = stringResource(R.string.songs_empty_title),
-                                        text = stringResource(R.string.songs_empty_text),
-                                    )
-
-                                    else -> EmptyState(
-                                        title = stringResource(mood.labelRes),
-                                        text = stringResource(R.string.no_mood_songs),
-                                    )
+                        // Full local list below the carousels.
+                        if (displayed.isEmpty()) {
+                            item(key = "empty") {
+                                Box(Modifier.height(340.dp)) {
+                                    if (mood == Mood.ALL) {
+                                        EmptyState(
+                                            title = stringResource(R.string.songs_empty_title),
+                                            text = stringResource(R.string.songs_empty_text),
+                                        )
+                                    } else {
+                                        EmptyState(
+                                            title = stringResource(mood.labelRes),
+                                            text = stringResource(R.string.no_mood_songs),
+                                        )
+                                    }
                                 }
+                            }
+                        } else {
+                            items(displayed, key = { it.id }) { song ->
+                                SongRowWithMenu(
+                                    song = song,
+                                    library = library,
+                                    isCurrent = playback.mediaId == song.mediaId,
+                                    onClick = {
+                                        val index = displayed.indexOfFirst { it.id == song.id }
+                                        library.playerController.playSongs(displayed, index.coerceAtLeast(0))
+                                    },
+                                )
                             }
                         }
                     } else {
-                        items(displayed, key = { it.id }) { song ->
-                            SongRowWithMenu(
-                                song = song,
-                                library = library,
-                                isCurrent = playback.mediaId == song.mediaId,
-                                onClick = {
-                                    val index = displayed.indexOfFirst { it.id == song.id }
-                                    library.playerController.playSongs(displayed, index.coerceAtLeast(0))
-                                },
-                            )
+                        // Unified search: this device + live catalog + playlists.
+                        if (searchLive.loading) {
+                            item(key = "s-loading") {
+                                LinearProgressIndicator(
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                                )
+                            }
+                        }
+                        if (displayed.isNotEmpty()) {
+                            item(key = "s-local-header") {
+                                SectionTitle(stringResource(R.string.search_section_local))
+                            }
+                            items(displayed, key = { "s-local-${it.id}" }) { song ->
+                                SongRowWithMenu(
+                                    song = song,
+                                    library = library,
+                                    isCurrent = playback.mediaId == song.mediaId,
+                                    onClick = {
+                                        val index = displayed.indexOfFirst { it.id == song.id }
+                                        library.playerController.playSongs(displayed, index.coerceAtLeast(0))
+                                    },
+                                )
+                            }
+                        }
+                        if (searchLive.songs.isNotEmpty()) {
+                            item(key = "s-live-header") {
+                                SectionTitle(stringResource(R.string.live_section))
+                            }
+                            items(searchLive.songs, key = { "s-live-${it.id}" }) { song ->
+                                SearchLiveRow(
+                                    song = song,
+                                    onClick = {
+                                        val index = searchLive.songs.indexOfFirst { it.id == song.id }
+                                        library.playerController.playLiveSongs(
+                                            searchLive.songs,
+                                            index.coerceAtLeast(0),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+                        if (matchedPlaylists.isNotEmpty()) {
+                            item(key = "s-playlists-header") {
+                                SectionTitle(stringResource(R.string.nav_playlists))
+                            }
+                            items(matchedPlaylists, key = { "s-playlist-${it.id}" }) { playlist ->
+                                PlaylistSearchRow(
+                                    playlist = playlist,
+                                    onClick = { onOpenPlaylist(playlist.id) },
+                                )
+                            }
+                        }
+                        if (displayed.isEmpty() && searchLive.songs.isEmpty() &&
+                            matchedPlaylists.isEmpty() && !searchLive.loading
+                        ) {
+                            item(key = "s-empty") {
+                                Box(Modifier.height(300.dp)) {
+                                    EmptyState(
+                                        title = stringResource(R.string.search_hint),
+                                        text = stringResource(R.string.songs_empty_text),
+                                    )
+                                }
+                            }
                         }
                     }
                 }
@@ -575,6 +657,103 @@ private fun CarouselCard(
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
+}
+
+/** Compact row for a live-catalog result inside unified search. */
+@Composable
+private fun SearchLiveRow(
+    song: LiveSong,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Artwork(artworkUri = song.artworkUrl, size = 46)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = song.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = song.artist,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Icon(
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = stringResource(R.string.play),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+/** Row for a playlist match inside unified search. */
+@Composable
+private fun PlaylistSearchRow(
+    playlist: PlaylistWithCount,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.QueueMusic,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(8.dp).size(20.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = playlist.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = if (playlist.songCount == 1) {
+                        stringResource(R.string.songs_count_one)
+                    } else {
+                        stringResource(R.string.songs_count_many, playlist.songCount)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
     }
 }
 

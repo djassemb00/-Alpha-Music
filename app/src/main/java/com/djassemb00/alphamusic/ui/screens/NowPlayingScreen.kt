@@ -26,6 +26,8 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -50,6 +52,7 @@ import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
@@ -80,6 +83,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.data.repository.Lyrics
 import com.djassemb00.alphamusic.playback.QueueEntry
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.EmptyState
@@ -110,12 +114,25 @@ fun NowPlayingScreen(
     val songs by library.songs.collectAsState()
     val favoriteIds by library.favoriteIds.collectAsState()
     val liveFavorites by library.liveFavorites.collectAsState()
+    val lyrics by player.lyrics.collectAsState()
+    val lyricsLoading by player.lyricsLoading.collectAsState()
+
+    // Fetch lyrics whenever the current song changes.
+    LaunchedEffect(playback.mediaId, playback.title) {
+        player.loadLyrics(
+            mediaId = playback.mediaId,
+            title = playback.title,
+            artist = playback.artist,
+            durationMs = playback.durationMs,
+        )
+    }
 
     var sleepDialogOpen by remember { mutableStateOf(false) }
     var eqDialogOpen by remember { mutableStateOf(false) }
     var queueOpen by remember { mutableStateOf(false) }
     var queueEntries by remember { mutableStateOf<List<QueueEntry>>(emptyList()) }
     var seekPosition by remember { mutableStateOf<Float?>(null) }
+    var lyricsExpanded by remember { mutableStateOf(false) }
 
     // Backdrop tinted with the color extracted from the album artwork.
     val bgTarget = dynamicColor?.let { accent ->
@@ -521,6 +538,17 @@ fun NowPlayingScreen(
                         Spacer(Modifier.size(12.dp))
                     }
 
+                    // Lyrics card: synced lines highlight with playback.
+                    if (lyricsLoading || lyrics != null) {
+                        LyricsCard(
+                            lyrics = lyrics,
+                            positionMs = playback.positionMs,
+                            expanded = lyricsExpanded,
+                            onToggleExpanded = { lyricsExpanded = !lyricsExpanded },
+                        )
+                        Spacer(Modifier.size(12.dp))
+                    }
+
                     // Utility row: equalizer + sleep timer.
                     Row(
                         modifier = Modifier.fillMaxWidth(),
@@ -660,6 +688,118 @@ fun NowPlayingScreen(
                 }
             }
             Spacer(Modifier.height(24.dp))
+        }
+    }
+}
+
+/**
+ * Lyrics card: a loading bar while fetching, synced lines that
+ * highlight and auto-scroll with playback, or plain collapsible text.
+ */
+@Composable
+private fun LyricsCard(
+    lyrics: Lyrics?,
+    positionMs: Long,
+    expanded: Boolean,
+    onToggleExpanded: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.lyrics),
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.weight(1f),
+                )
+                if (lyrics != null && (lyrics.isSynced || (lyrics.plain?.length ?: 0) > 360)) {
+                    TextButton(onClick = onToggleExpanded) {
+                        Text(
+                            stringResource(if (expanded) R.string.show_less else R.string.show_more),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.size(4.dp))
+
+            when {
+                lyrics == null -> {
+                    LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
+
+                lyrics.isSynced -> {
+                    SyncedLyrics(
+                        lyrics = lyrics,
+                        positionMs = positionMs,
+                        expanded = expanded,
+                    )
+                }
+
+                else -> {
+                    Text(
+                        text = lyrics.plain.orEmpty(),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.85f),
+                        maxLines = if (expanded) Int.MAX_VALUE else 8,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SyncedLyrics(
+    lyrics: Lyrics,
+    positionMs: Long,
+    expanded: Boolean,
+) {
+    // Index of the line currently being sung (lines are time-sorted).
+    val currentIndex = remember(lyrics, positionMs) {
+        var index = -1
+        for (i in lyrics.lines.indices) {
+            if (lyrics.lines[i].timeMs <= positionMs) index = i else break
+        }
+        index
+    }
+    val listState = rememberLazyListState()
+    LaunchedEffect(currentIndex) {
+        if (currentIndex >= 0) {
+            listState.animateScrollToItem(currentIndex)
+        }
+    }
+
+    LazyColumn(
+        state = listState,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(max = if (expanded) 420.dp else 240.dp),
+    ) {
+        itemsIndexed(lyrics.lines) { index, line ->
+            val active = index == currentIndex
+            Text(
+                text = line.text.ifBlank { "♪" },
+                style = if (active) {
+                    MaterialTheme.typography.titleMedium
+                } else {
+                    MaterialTheme.typography.bodyLarge
+                },
+                color = if (active) {
+                    MaterialTheme.colorScheme.primary
+                } else {
+                    MaterialTheme.colorScheme.onSurface.copy(alpha = 0.65f)
+                },
+                textAlign = TextAlign.Center,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+            )
         }
     }
 }

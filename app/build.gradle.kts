@@ -17,6 +17,23 @@ android {
         versionName = "1.0"
     }
 
+    // Release signing comes from keystore/ (checked in for CI convenience —
+    // this is an open-source sideload build, not a Play Store upload).
+    signingConfigs {
+        val keystoreProps = rootProject.file("keystore/keystore.properties")
+        if (keystoreProps.exists()) {
+            val props = java.util.Properties().apply {
+                keystoreProps.inputStream().use { load(it) }
+            }
+            create("release") {
+                storeFile = rootProject.file("keystore/release.p12")
+                storePassword = props.getProperty("storePassword")
+                keyAlias = props.getProperty("keyAlias")
+                keyPassword = props.getProperty("keyPassword")
+            }
+        }
+    }
+
     buildTypes {
         release {
             isMinifyEnabled = true
@@ -25,6 +42,7 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
+            signingConfig = signingConfigs.findByName("release")
         }
     }
 
