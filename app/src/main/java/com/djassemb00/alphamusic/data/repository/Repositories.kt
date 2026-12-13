@@ -9,6 +9,7 @@ import com.djassemb00.alphamusic.data.db.PlaylistWithCount
 import com.djassemb00.alphamusic.data.db.StreamEntity
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
+import com.djassemb00.alphamusic.data.model.toFavoriteEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
