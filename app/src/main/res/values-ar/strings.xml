@@ -3,7 +3,7 @@
     <string name="app_name">ألفا ميوزيك</string>
 
     <!-- Bottom navigation -->
-    <string name="nav_songs">الأغاني</string>
+    <string name="nav_home">الرئيسية</string>
     <string name="nav_streams">مباشر</string>
     <string name="nav_favorites">المفضلة</string>
     <string name="nav_playlists">قوائم التشغيل</string>
@@ -90,6 +90,13 @@
     <string name="live_empty">لا توجد نتائج.</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="radio_section">محطات الراديو</string>
+    <string name="home_greeting_morning">صباح الخير</string>
+    <string name="home_greeting_afternoon">نهارك سعيد</string>
+    <string name="home_greeting_evening">مساء الخير</string>
+    <string name="section_trending">الرائج الآن</string>
+    <string name="see_all">عرض الكل</string>
+    <string name="sidebar_hide">إخفاء الشريط</string>
+    <string name="sidebar_show">إظهار الشريط</string>
     <string name="add_stream">إضافة محطة</string>
     <string name="stream_name">اسم المحطة</string>
     <string name="stream_url">رابط البث</string>

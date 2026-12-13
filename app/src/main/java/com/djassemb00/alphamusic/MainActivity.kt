@@ -6,29 +6,54 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.LibraryMusic
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Menu
+import androidx.compose.material.icons.automirrored.filled.MenuOpen
+import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.QueueMusic
-import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material3.Icon
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
-import androidx.compose.material3.Scaffold
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
@@ -37,12 +62,13 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.MiniPlayer
 import com.djassemb00.alphamusic.ui.screens.FavoritesScreen
+import com.djassemb00.alphamusic.ui.screens.HomeScreen
 import com.djassemb00.alphamusic.ui.screens.NowPlayingScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistDetailScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistsScreen
-import com.djassemb00.alphamusic.ui.screens.SongsScreen
 import com.djassemb00.alphamusic.ui.screens.StreamsScreen
 import com.djassemb00.alphamusic.ui.theme.AlphaMusicTheme
 import com.djassemb00.alphamusic.util.audioPermission
@@ -61,21 +87,22 @@ class MainActivity : ComponentActivity() {
     }
 }
 
-private data class BottomTab(
+private data class NavTab(
     val route: String,
     val icon: ImageVector,
     @StringRes val labelRes: Int,
 )
 
-private val bottomTabs = listOf(
-    BottomTab("songs", Icons.Default.LibraryMusic, R.string.nav_songs),
-    BottomTab("streams", Icons.Default.Radio, R.string.nav_streams),
-    BottomTab("favorites", Icons.Default.Favorite, R.string.nav_favorites),
-    BottomTab("playlists", Icons.Default.QueueMusic, R.string.nav_playlists),
+/** Destinations of the vertical side rail (pinned to the right edge). */
+private val navTabs = listOf(
+    NavTab(Routes.HOME, Icons.Default.Home, R.string.nav_home),
+    NavTab(Routes.STREAMS, Icons.Default.Public, R.string.nav_streams),
+    NavTab(Routes.FAVORITES, Icons.Default.Favorite, R.string.nav_favorites),
+    NavTab(Routes.PLAYLISTS, Icons.Default.QueueMusic, R.string.nav_playlists),
 )
 
 private object Routes {
-    const val SONGS = "songs"
+    const val HOME = "home"
     const val STREAMS = "streams"
     const val FAVORITES = "favorites"
     const val PLAYLISTS = "playlists"
@@ -101,7 +128,7 @@ private fun AppRoot() {
 private fun AppContent(
     library: LibraryViewModel,
     player: PlayerViewModel,
-    playback: com.djassemb00.alphamusic.playback.PlaybackUiState,
+    playback: PlaybackUiState,
 ) {
     // Ask for the audio + notification permissions once, on first launch.
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -118,60 +145,54 @@ private fun AppContent(
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
-    val showBottomBar = currentRoute != Routes.NOW_PLAYING
+    // The rail (and mini player) hide while the full-screen player is open.
+    val showNavRail = currentRoute != Routes.NOW_PLAYING
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        contentWindowInsets = WindowInsets(0, 0, 0, 0),
-        bottomBar = {
-            if (showBottomBar) {
-                Column {
-                    MiniPlayer(
-                        state = playback,
-                        onTogglePlay = player::playPause,
-                        onNext = player::next,
-                        onOpenNowPlaying = {
-                            navController.navigate(Routes.NOW_PLAYING) {
-                                launchSingleTop = true
-                            }
-                        },
-                    )
-                    NavigationBar {
-                        bottomTabs.forEach { tab ->
-                            NavigationBarItem(
-                                selected = currentRoute == tab.route ||
-                                    (tab.route == Routes.PLAYLISTS &&
-                                        currentRoute?.startsWith("playlist/") == true),
-                                onClick = {
-                                    navController.navigate(tab.route) {
-                                        popUpTo(Routes.SONGS) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                },
-                                icon = {
-                                    Icon(
-                                        imageVector = tab.icon,
-                                        contentDescription = stringResource(tab.labelRes),
-                                    )
-                                },
-                                label = { Text(stringResource(tab.labelRes)) },
-                            )
-                        }
-                    }
-                }
-            }
-        },
-    ) { innerPadding ->
+    // Rail state: expanded (with labels) or collapsed to the right edge.
+    var railExpanded by rememberSaveable { mutableStateOf(true) }
+    val railWidth by animateDpAsState(
+        targetValue = if (railExpanded && showNavRail) 84.dp else 0.dp,
+        label = "railWidth",
+    )
+
+    val layoutDirection = LocalLayoutDirection.current
+    val onRightSide = layoutDirection == LayoutDirection.Ltr
+    // Pin the rail to the visual right edge in both LTR and RTL.
+    val railAlignment =
+        if (onRightSide) Alignment.CenterEnd else Alignment.CenterStart
+    val contentPadding =
+        if (onRightSide) PaddingValues(end = railWidth) else PaddingValues(start = railWidth)
+    val miniPlayerAlignment =
+        if (onRightSide) Alignment.BottomStart else Alignment.BottomEnd
+    val miniPlayerPadding =
+        if (onRightSide) {
+            PaddingValues(start = 16.dp, end = 16.dp + railWidth, bottom = 16.dp)
+        } else {
+            PaddingValues(start = 16.dp + railWidth, end = 16.dp, bottom = 16.dp)
+        }
+
+    val openTab: (String) -> Unit = { route ->
+        navController.navigate(route) {
+            popUpTo(Routes.HOME) { saveState = true }
+            launchSingleTop = true
+            restoreState = true
+        }
+    }
+
+    Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
-            startDestination = Routes.SONGS,
+            startDestination = Routes.HOME,
             modifier = Modifier
                 .fillMaxSize()
-                .padding(innerPadding),
+                .padding(contentPadding),
         ) {
-            composable(Routes.SONGS) {
-                SongsScreen(library = library, playback = playback)
+            composable(Routes.HOME) {
+                HomeScreen(
+                    library = library,
+                    playback = playback,
+                    onOpenTab = openTab,
+                )
             }
             composable(Routes.STREAMS) {
                 StreamsScreen(library = library, playback = playback)
@@ -205,5 +226,156 @@ private fun AppContent(
                 )
             }
         }
+
+        if (showNavRail) {
+            MiniPlayer(
+                state = playback,
+                onTogglePlay = player::playPause,
+                onNext = player::next,
+                onOpenNowPlaying = {
+                    navController.navigate(Routes.NOW_PLAYING) {
+                        launchSingleTop = true
+                    }
+                },
+                modifier = Modifier
+                    .align(miniPlayerAlignment)
+                    .padding(miniPlayerPadding),
+            )
+
+            SideNavRail(
+                expanded = railExpanded,
+                currentRoute = currentRoute,
+                onSelect = openTab,
+                onToggle = { railExpanded = false },
+                modifier = Modifier.align(railAlignment),
+            )
+
+            // Small handle that brings the rail back when it is hidden.
+            AnimatedVisibility(
+                visible = !railExpanded,
+                enter = fadeIn(),
+                exit = fadeOut(),
+                modifier = Modifier
+                    .align(railAlignment)
+                    .padding(8.dp),
+            ) {
+                Surface(
+                    shape = CircleShape,
+                    color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                    tonalElevation = 3.dp,
+                    modifier = Modifier.clickable { railExpanded = true },
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Menu,
+                        contentDescription = stringResource(R.string.sidebar_show),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.padding(12.dp).size(24.dp),
+                    )
+                }
+            }
+        }
+    }
+}
+
+/**
+ * Vertical navigation rail pinned to the right side of the screen.
+ * Collapsing animates its width to zero; the content re-flows to reclaim
+ * the space, and a floating handle brings it back.
+ */
+@Composable
+private fun SideNavRail(
+    expanded: Boolean,
+    currentRoute: String?,
+    onSelect: (String) -> Unit,
+    onToggle: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val width by animateDpAsState(
+        targetValue = if (expanded) 84.dp else 0.dp,
+        label = "railWidth",
+    )
+
+    Surface(
+        modifier = modifier
+            .width(width)
+            .fillMaxHeight()
+            .clipToBounds(),
+        color = MaterialTheme.colorScheme.surface,
+        tonalElevation = 2.dp,
+    ) {
+        if (expanded) {
+            Column(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 8.dp, vertical = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                IconButton(onClick = onToggle) {
+                    Icon(
+                        imageVector = Icons.AutoMirrored.Filled.MenuOpen,
+                        contentDescription = stringResource(R.string.sidebar_hide),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.height(4.dp))
+
+                navTabs.forEach { tab ->
+                    val selected = currentRoute == tab.route ||
+                        (tab.route == Routes.PLAYLISTS &&
+                            currentRoute?.startsWith("playlist/") == true)
+                    RailTabItem(
+                        tab = tab,
+                        selected = selected,
+                        onClick = { onSelect(tab.route) },
+                    )
+                    Spacer(Modifier.height(4.dp))
+                }
+
+                Spacer(Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun RailTabItem(
+    tab: NavTab,
+    selected: Boolean,
+    onClick: () -> Unit,
+) {
+    val contentColor =
+        if (selected) MaterialTheme.colorScheme.primary
+        else MaterialTheme.colorScheme.onSurfaceVariant
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(
+                if (selected) {
+                    MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+                } else {
+                    Color.Transparent
+                },
+            )
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Icon(
+            imageVector = tab.icon,
+            contentDescription = null,
+            tint = contentColor,
+            modifier = Modifier.size(24.dp),
+        )
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(tab.labelRes),
+            style = MaterialTheme.typography.labelSmall,
+            color = contentColor,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }

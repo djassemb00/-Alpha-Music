@@ -27,6 +27,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
@@ -50,13 +54,16 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
+import com.djassemb00.alphamusic.data.model.toSong
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.EmptyState
@@ -64,6 +71,7 @@ import com.djassemb00.alphamusic.ui.components.SongRowWithMenu
 import com.djassemb00.alphamusic.util.audioPermission
 import com.djassemb00.alphamusic.util.hasAudioPermission
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
+import java.time.LocalTime
 
 /** Mood filter chips shown above the songs list. */
 private enum class Mood(@StringRes val labelRes: Int) {
@@ -105,11 +113,19 @@ private fun moodBucket(song: Song): Mood {
     }
 }
 
+/**
+ * Home screen in the style of Spotify/VIVI: a time-based greeting, quick
+ * shortcut tiles, horizontal carousels (recent, favorites, trending live)
+ * and the full local song list with search and mood filters.
+ *
+ * @param onOpenTab switches the main tab, e.g. from a shortcut tile.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SongsScreen(
+fun HomeScreen(
     library: LibraryViewModel,
     playback: PlaybackUiState,
+    onOpenTab: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -123,10 +139,20 @@ fun SongsScreen(
 
     val songs by library.filteredSongs.collectAsState()
     val recents by library.recentSongs.collectAsState()
+    val favorites by library.favorites.collectAsState()
+    val live by library.live.collectAsState()
     val query by library.query.collectAsState()
+
+    val favoriteSongs = remember(favorites) { favorites.map { it.toSong() } }
 
     val displayed = remember(songs, mood) {
         if (mood == Mood.ALL) songs else songs.filter { moodBucket(it) == mood }
+    }
+
+    val greeting = when (LocalTime.now().hour) {
+        in 5..11 -> stringResource(R.string.home_greeting_morning)
+        in 12..16 -> stringResource(R.string.home_greeting_afternoon)
+        else -> stringResource(R.string.home_greeting_evening)
     }
 
     Scaffold(
@@ -154,7 +180,23 @@ fun SongsScreen(
                 )
             } else {
                 TopAppBar(
-                    title = { Text(stringResource(R.string.nav_songs)) },
+                    title = {
+                        Column {
+                            Text(
+                                text = greeting,
+                                style = MaterialTheme.typography.titleLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                            Text(
+                                text = stringResource(R.string.app_name),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    },
                     actions = {
                         IconButton(onClick = { searchActive = true }) {
                             Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search_hint))
@@ -183,21 +225,63 @@ fun SongsScreen(
             } else {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(bottom = 8.dp),
+                    contentPadding = PaddingValues(bottom = 96.dp),
                 ) {
                     if (query.isBlank()) {
-                        item(key = "chips") {
-                            MoodChipsRow(
-                                selected = mood,
-                                onSelect = { mood = it },
-                            )
+                        // -------------------------------------- shortcuts
+                        item(key = "shortcuts") {
+                            ShortcutsGrid(onOpenTab = onOpenTab)
                         }
+
+                        // -------------------------------------- favorites
+                        if (favoriteSongs.isNotEmpty()) {
+                            item(key = "fav-header") {
+                                SectionTitle(stringResource(R.string.nav_favorites))
+                            }
+                            item(key = "fav-row") {
+                                SongCarousel(
+                                    songs = favoriteSongs,
+                                    onClick = { song ->
+                                        val index = favoriteSongs.indexOfFirst { it.id == song.id }
+                                        library.playerController.playSongs(
+                                            favoriteSongs,
+                                            index.coerceAtLeast(0),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+
+                        // --------------------------------------- trending
+                        if (live.songs.isNotEmpty()) {
+                            item(key = "trending-header") {
+                                CarouselHeader(
+                                    title = stringResource(R.string.section_trending),
+                                    actionLabel = stringResource(R.string.see_all),
+                                    onAction = { onOpenTab("streams") },
+                                )
+                            }
+                            item(key = "trending-row") {
+                                LiveCarousel(
+                                    songs = live.songs,
+                                    onClick = { song ->
+                                        val index = live.songs.indexOfFirst { it.id == song.id }
+                                        library.playerController.playLiveSongs(
+                                            live.songs,
+                                            index.coerceAtLeast(0),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+
+                        // --------------------------------------- recents
                         if (recents.isNotEmpty()) {
                             item(key = "recent-header") {
                                 SectionTitle(stringResource(R.string.section_recent))
                             }
                             item(key = "recent-row") {
-                                RecentRow(
+                                SongCarousel(
                                     songs = recents,
                                     onClick = { song ->
                                         val index = recents.indexOfFirst { it.id == song.id }
@@ -208,6 +292,14 @@ fun SongsScreen(
                                     },
                                 )
                             }
+                        }
+
+                        // ----------------------------------------- chips
+                        item(key = "chips") {
+                            MoodChipsRow(
+                                selected = mood,
+                                onSelect = { mood = it },
+                            )
                         }
                         item(key = "list-header") {
                             SectionTitle(stringResource(R.string.section_recommended))
@@ -254,6 +346,169 @@ fun SongsScreen(
     }
 }
 
+/** Spotify-style quick access tiles: favorites, playlists, live and radio. */
+@Composable
+private fun ShortcutsGrid(
+    onOpenTab: (String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    data class Tile(@StringRes val labelRes: Int, val icon: ImageVector, val route: String)
+
+    val tiles = listOf(
+        Tile(R.string.nav_favorites, Icons.Default.Favorite, "favorites"),
+        Tile(R.string.nav_playlists, Icons.Default.QueueMusic, "playlists"),
+        Tile(R.string.nav_streams, Icons.Default.Public, "streams"),
+        Tile(R.string.radio_section, Icons.Default.Radio, "streams"),
+    )
+
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        tiles.chunked(2).forEach { rowTiles ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                rowTiles.forEach { tile ->
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier
+                            .weight(1f)
+                            .clickable { onOpenTab(tile.route) },
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            Surface(
+                                shape = MaterialTheme.shapes.small,
+                                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+                            ) {
+                                Icon(
+                                    imageVector = tile.icon,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(8.dp).size(20.dp),
+                                )
+                            }
+                            Text(
+                                text = stringResource(tile.labelRes),
+                                style = MaterialTheme.typography.bodyMedium,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Section header with an optional trailing action (e.g. "See all"). */
+@Composable
+private fun CarouselHeader(
+    title: String,
+    actionLabel: String,
+    onAction: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(onClick = onAction) { Text(actionLabel) }
+    }
+}
+
+/** Horizontal carousel of local songs with their artwork. */
+@Composable
+private fun SongCarousel(
+    songs: List<Song>,
+    onClick: (Song) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(songs, key = { it.id }) { song ->
+            CarouselCard(
+                artworkUri = song.artworkUri,
+                title = song.title,
+                subtitle = song.artist,
+                onClick = { onClick(song) },
+            )
+        }
+    }
+}
+
+/** Horizontal carousel of online (live) songs. */
+@Composable
+private fun LiveCarousel(
+    songs: List<LiveSong>,
+    onClick: (LiveSong) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    LazyRow(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(songs.take(15), key = { "live-${it.id}" }) { song ->
+            CarouselCard(
+                artworkUri = song.artworkUrl,
+                title = song.title,
+                subtitle = song.artist,
+                onClick = { onClick(song) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun CarouselCard(
+    artworkUri: String?,
+    title: String,
+    subtitle: String,
+    onClick: () -> Unit,
+) {
+    Column(
+        modifier = Modifier
+            .width(130.dp)
+            .clickable(onClick = onClick),
+    ) {
+        Artwork(artworkUri = artworkUri, size = 130)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            text = title.ifBlank { "—" },
+            style = MaterialTheme.typography.bodyMedium,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurface,
+        )
+        Text(
+            text = subtitle.ifBlank { "—" },
+            style = MaterialTheme.typography.bodySmall,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+    }
+}
+
 @Composable
 private fun MoodChipsRow(
     selected: Mood,
@@ -285,44 +540,6 @@ private fun SectionTitle(text: String, modifier: Modifier = Modifier) {
         color = MaterialTheme.colorScheme.onSurface,
         modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
     )
-}
-
-@Composable
-private fun RecentRow(
-    songs: List<Song>,
-    onClick: (Song) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(songs, key = { it.id }) { song ->
-            Column(
-                modifier = Modifier
-                    .width(120.dp)
-                    .clickable { onClick(song) },
-            ) {
-                Artwork(artworkUri = song.artworkUri, size = 120)
-                Spacer(Modifier.height(6.dp))
-                Text(
-                    text = song.title.ifBlank { "—" },
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = song.artist.ifBlank { "—" },
-                    style = MaterialTheme.typography.bodySmall,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-        }
-    }
 }
 
 @Composable
