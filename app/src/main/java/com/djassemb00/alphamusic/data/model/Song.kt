@@ -20,6 +20,20 @@ data class Song(
 }
 
 /**
+ * A song from the online (live) catalog — streamed directly over HTTPS.
+ */
+data class LiveSong(
+    val id: String,
+    val title: String,
+    val artist: String,
+    val durationMs: Long,
+    val artworkUrl: String?,
+    val streamUrl: String,
+) {
+    val mediaId: String get() = "live-$id"
+}
+
+/**
  * An internet radio / stream station.
  */
 data class Stream(

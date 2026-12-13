@@ -2,6 +2,7 @@ package com.djassemb00.alphamusic.playback
 
 import android.content.ComponentName
 import android.content.Context
+import android.net.Uri
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
@@ -9,6 +10,7 @@ import androidx.media3.common.Player
 import androidx.media3.session.MediaController
 import androidx.media3.session.SessionToken
 import com.google.common.util.concurrent.ListenableFuture
+import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
 import kotlinx.coroutines.CoroutineScope
@@ -96,6 +98,16 @@ class PlayerController(context: Context) {
 
     /** Plays [songs] starting at [startIndex], replacing the current queue. */
     fun playSongs(songs: List<Song>, startIndex: Int = 0) {
+        val player = controller ?: return
+        if (songs.isEmpty()) return
+        val items = songs.map { it.toMediaItem() }
+        val index = startIndex.coerceIn(items.indices)
+        player.setMediaItems(items, index, 0L)
+        prepareAndPlay(player)
+    }
+
+    /** Plays a queue of online (live) songs starting at [startIndex]. */
+    fun playLiveSongs(songs: List<LiveSong>, startIndex: Int = 0) {
         val player = controller ?: return
         if (songs.isEmpty()) return
         val items = songs.map { it.toMediaItem() }
@@ -236,6 +248,19 @@ class PlayerController(context: Context) {
                     .setArtist(artist)
                     .setAlbumTitle(album)
                     .setArtworkUri(artworkUri)
+                    .build(),
+            )
+            .build()
+
+    private fun LiveSong.toMediaItem(): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(mediaId)
+            .setUri(Uri.parse(streamUrl))
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setArtist(artist)
+                    .setArtworkUri(artworkUrl?.let(Uri::parse))
                     .build(),
             )
             .build()

@@ -1,11 +1,14 @@
 package com.djassemb00.alphamusic.ui.screens
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -17,11 +20,13 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
@@ -41,11 +46,14 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Stream
 import com.djassemb00.alphamusic.data.repository.StreamsRepository
 import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.util.formatTime
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import java.net.URI
 
@@ -57,6 +65,7 @@ fun StreamsScreen(
     modifier: Modifier = Modifier,
 ) {
     val streams by library.streams.collectAsState()
+    val live by library.live.collectAsState()
     var addDialogOpen by remember { mutableStateOf(false) }
     var streamToDelete by remember { mutableStateOf<Stream?>(null) }
 
@@ -69,22 +78,97 @@ fun StreamsScreen(
             }
         },
     ) { padding ->
-        if (streams.isEmpty()) {
-            Column(Modifier.padding(padding).fillMaxSize()) {
-                EmptyState(
-                    title = stringResource(R.string.streams_empty_title),
-                    text = stringResource(R.string.streams_empty_text),
+        LazyColumn(
+            modifier = Modifier
+                .padding(padding)
+                .fillMaxSize(),
+            contentPadding = PaddingValues(bottom = 88.dp),
+        ) {
+            // ------------------------------------------------ live songs
+            item(key = "live-header") {
+                SectionHeader(stringResource(R.string.live_section))
+            }
+            item(key = "live-search") {
+                OutlinedTextField(
+                    value = live.query,
+                    onValueChange = library::onLiveQueryChange,
+                    placeholder = { Text(stringResource(R.string.live_search_hint)) },
+                    leadingIcon = {
+                        Icon(Icons.Default.Search, contentDescription = null)
+                    },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
             }
-        } else {
-            LazyColumn(
-                modifier = Modifier.padding(padding).fillMaxSize(),
-                contentPadding = androidx.compose.foundation.layout.PaddingValues(
-                    start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp,
-                ),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                items(streams, key = { it.id }) { stream ->
+            if (live.loading) {
+                item(key = "live-loading") {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            if (live.error) {
+                item(key = "live-error") {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(
+                            text = stringResource(R.string.live_error),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = { library.refreshLive() }) {
+                            Text(stringResource(R.string.retry))
+                        }
+                    }
+                }
+            }
+            if (!live.loading && !live.error && live.songs.isEmpty() && live.query.isNotBlank()) {
+                item(key = "live-empty") {
+                    Text(
+                        text = stringResource(R.string.live_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            items(live.songs, key = { "live-${it.id}" }) { song ->
+                LiveSongRow(
+                    song = song,
+                    isCurrent = playback.mediaId == song.mediaId,
+                    onClick = {
+                        val index = live.songs.indexOfFirst { it.id == song.id }
+                        library.playerController.playLiveSongs(
+                            live.songs,
+                            index.coerceAtLeast(0),
+                        )
+                    },
+                )
+            }
+
+            // --------------------------------------------------- radio
+            item(key = "radio-header") {
+                SectionHeader(stringResource(R.string.radio_section))
+            }
+            if (streams.isEmpty()) {
+                item(key = "radio-empty") {
+                    EmptyState(
+                        title = stringResource(R.string.streams_empty_title),
+                        text = stringResource(R.string.streams_empty_text),
+                        modifier = Modifier.height(260.dp),
+                    )
+                }
+            } else {
+                items(streams, key = { "stream-${it.id}" }) { stream ->
                     StreamRow(
                         stream = stream,
                         isPlaying = playback.mediaId == "stream-${stream.id}" && playback.isPlaying,
@@ -121,6 +205,78 @@ fun StreamsScreen(
 }
 
 @Composable
+private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
+    Text(
+        text = text,
+        style = MaterialTheme.typography.titleLarge,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 6.dp),
+    )
+}
+
+@Composable
+private fun LiveSongRow(
+    song: LiveSong,
+    isCurrent: Boolean,
+    onClick: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (isCurrent) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp)
+            .clickable(onClick = onClick),
+    ) {
+        Row(
+            modifier = Modifier.padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Artwork(artworkUri = song.artworkUrl, size = 46)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = song.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = if (isCurrent) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurface
+                    },
+                )
+                Text(
+                    text = song.artist,
+                    style = MaterialTheme.typography.bodyMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            if (song.durationMs > 0) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = formatTime(song.durationMs),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            Spacer(Modifier.width(8.dp))
+            Icon(
+                imageVector = Icons.Default.PlayArrow,
+                contentDescription = stringResource(R.string.play),
+                tint = MaterialTheme.colorScheme.primary,
+            )
+        }
+    }
+}
+
+@Composable
 private fun StreamRow(
     stream: Stream,
     isPlaying: Boolean,
@@ -134,7 +290,9 @@ private fun StreamRow(
         } else {
             MaterialTheme.colorScheme.surfaceVariant
         },
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
     ) {
         Row(
             modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -153,7 +311,10 @@ private fun StreamRow(
             }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
                     Text(
                         text = stream.name,
                         style = MaterialTheme.typography.titleMedium,

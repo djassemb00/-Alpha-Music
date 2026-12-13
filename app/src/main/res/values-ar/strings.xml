@@ -4,7 +4,7 @@
 
     <!-- Bottom navigation -->
     <string name="nav_songs">الأغاني</string>
-    <string name="nav_streams">الراديو</string>
+    <string name="nav_streams">مباشر</string>
     <string name="nav_favorites">المفضلة</string>
     <string name="nav_playlists">قوائم التشغيل</string>
 
@@ -84,6 +84,12 @@
     <!-- Radio / streams -->
     <string name="streams_empty_title">لا توجد محطات</string>
     <string name="streams_empty_text">أضف رابط بث راديو عبر الإنترنت للاستماع أونلاين.</string>
+    <string name="live_section">أغاني مباشرة</string>
+    <string name="live_search_hint">ابحث في الأغاني عبر الإنترنت…</string>
+    <string name="live_error">تعذر تحميل الأغاني المباشرة.</string>
+    <string name="live_empty">لا توجد نتائج.</string>
+    <string name="retry">إعادة المحاولة</string>
+    <string name="radio_section">محطات الراديو</string>
     <string name="add_stream">إضافة محطة</string>
     <string name="stream_name">اسم المحطة</string>
     <string name="stream_url">رابط البث</string>

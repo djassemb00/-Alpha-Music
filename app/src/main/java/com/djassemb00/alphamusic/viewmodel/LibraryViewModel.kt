@@ -7,9 +7,12 @@ import com.djassemb00.alphamusic.AlphaMusicApp
 import com.djassemb00.alphamusic.data.db.FavoriteEntity
 import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
+import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
 import com.djassemb00.alphamusic.data.model.toSong
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -31,6 +34,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val playlistsRepository = container.playlistsRepository
     private val streamsRepository = container.streamsRepository
     private val historyRepository = container.historyRepository
+    private val liveMusicRepository = container.liveMusicRepository
     val playerController = container.playerController
 
     /** Local songs from MediaStore. */
@@ -70,11 +74,47 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         .map { list -> list.map { it.toSong() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    // ------------------------------------------------------ live music
+
+    private val _live = MutableStateFlow(LiveMusicState())
+    val live: StateFlow<LiveMusicState> = _live.asStateFlow()
+    private var liveJob: Job? = null
+
+    fun onLiveQueryChange(query: String) {
+        _live.value = _live.value.copy(query = query)
+        liveJob?.cancel()
+        liveJob = viewModelScope.launch {
+            delay(500) // debounce while typing
+            loadLive()
+        }
+    }
+
+    fun refreshLive() {
+        liveJob?.cancel()
+        liveJob = viewModelScope.launch { loadLive() }
+    }
+
+    private suspend fun loadLive() {
+        val query = _live.value.query.trim()
+        _live.value = _live.value.copy(loading = true, error = false)
+        val result = runCatching {
+            if (query.isEmpty()) liveMusicRepository.trending()
+            else liveMusicRepository.search(query)
+        }
+        _live.value = _live.value.copy(
+            loading = false,
+            songs = result.getOrElse { emptyList() },
+            error = result.isFailure,
+        )
+    }
+
     init {
         viewModelScope.launch {
             _favoriteIds.value = favoritesRepository.favoriteIds()
             streamsRepository.seedIfEmpty()
         }
+        // Load the online catalog as soon as the app starts.
+        viewModelScope.launch { loadLive() }
         // Record every local song that starts playing into the history.
         viewModelScope.launch {
             var lastRecorded: String? = null
@@ -144,3 +184,11 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { streamsRepository.delete(stream) }
     }
 }
+
+/** UI state for the online (live) song catalog. */
+data class LiveMusicState(
+    val loading: Boolean = false,
+    val error: Boolean = false,
+    val query: String = "",
+    val songs: List<LiveSong> = emptyList(),
+)

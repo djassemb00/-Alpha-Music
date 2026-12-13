@@ -4,7 +4,7 @@
 
     <!-- Bottom navigation -->
     <string name="nav_songs">Songs</string>
-    <string name="nav_streams">Radio</string>
+    <string name="nav_streams">Live</string>
     <string name="nav_favorites">Favorites</string>
     <string name="nav_playlists">Playlists</string>
 
@@ -84,6 +84,12 @@
     <!-- Radio / streams -->
     <string name="streams_empty_title">No streams</string>
     <string name="streams_empty_text">Add an internet radio stream URL to listen online.</string>
+    <string name="live_section">Live songs</string>
+    <string name="live_search_hint">Search online songs…</string>
+    <string name="live_error">Couldn\'t load live songs.</string>
+    <string name="live_empty">No results found.</string>
+    <string name="retry">Retry</string>
+    <string name="radio_section">Radio stations</string>
     <string name="add_stream">Add stream</string>
     <string name="stream_name">Station name</string>
     <string name="stream_url">Stream URL</string>
