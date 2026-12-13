@@ -20,16 +20,20 @@ android {
     // Release signing comes from keystore/ (checked in for CI convenience —
     // this is an open-source sideload build, not a Play Store upload).
     signingConfigs {
-        val keystoreProps = rootProject.file("keystore/keystore.properties")
-        if (keystoreProps.exists()) {
-            val props = java.util.Properties().apply {
-                keystoreProps.inputStream().use { load(it) }
-            }
+        val keystorePropsFile = rootProject.file("keystore/keystore.properties")
+        if (keystorePropsFile.exists()) {
+            // Minimal key=value reader — keeps the DSL free of java.* references.
+            val props = keystorePropsFile.readLines()
+                .filter { it.contains('=') }
+                .associate { line ->
+                    val idx = line.indexOf('=')
+                    line.substring(0, idx).trim() to line.substring(idx + 1).trim()
+                }
             create("release") {
                 storeFile = rootProject.file("keystore/release.p12")
-                storePassword = props.getProperty("storePassword")
-                keyAlias = props.getProperty("keyAlias")
-                keyPassword = props.getProperty("keyPassword")
+                storePassword = props["storePassword"]
+                keyAlias = props["keyAlias"]
+                keyPassword = props["keyPassword"]
             }
         }
     }
