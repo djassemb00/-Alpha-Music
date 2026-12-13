@@ -18,7 +18,9 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -48,6 +50,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
+import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
@@ -90,6 +93,7 @@ fun PlaylistsScreen(
                 items(playlists, key = { it.id }) { playlist ->
                     PlaylistTile(
                         playlist = playlist,
+                        library = library,
                         onClick = { onOpenPlaylist(playlist.id) },
                         onDelete = { playlistToDelete = playlist },
                     )
@@ -148,9 +152,17 @@ fun PlaylistsScreen(
 @Composable
 private fun PlaylistTile(
     playlist: PlaylistWithCount,
+    library: LibraryViewModel,
     onClick: () -> Unit,
     onDelete: () -> Unit,
 ) {
+    // Cover = artwork of the playlist's first song (when it has one).
+    var artworkUri by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(playlist.id) {
+        artworkUri = library.playlistFirstArtwork(playlist.id)
+    }
+    val artSize = ((LocalConfiguration.current.screenWidthDp - 44) / 2) - 24
+
     Surface(
         shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceVariant,
@@ -163,18 +175,21 @@ private fun PlaylistTile(
         ) {
             Box(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(1f)
+                    .size(artSize.dp)
                     .clip(RoundedCornerShape(14.dp))
                     .background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)),
                 contentAlignment = Alignment.Center,
             ) {
-                Icon(
-                    imageVector = Icons.Default.QueueMusic,
-                    contentDescription = null,
-                    tint = MaterialTheme.colorScheme.primary,
-                    modifier = Modifier.size(56.dp),
-                )
+                if (artworkUri != null) {
+                    Artwork(artworkUri = artworkUri, size = artSize)
+                } else {
+                    Icon(
+                        imageVector = Icons.Default.QueueMusic,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(56.dp),
+                    )
+                }
                 IconButton(
                     onClick = onDelete,
                     modifier = Modifier.align(Alignment.TopEnd).padding(2.dp),

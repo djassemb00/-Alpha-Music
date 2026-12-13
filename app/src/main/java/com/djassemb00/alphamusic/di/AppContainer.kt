@@ -4,6 +4,7 @@ import android.content.Context
 import com.djassemb00.alphamusic.data.db.AppDatabase
 import com.djassemb00.alphamusic.data.repository.FavoritesRepository
 import com.djassemb00.alphamusic.data.repository.HistoryRepository
+import com.djassemb00.alphamusic.data.repository.LiveFavoritesRepository
 import com.djassemb00.alphamusic.data.repository.LiveMusicRepository
 import com.djassemb00.alphamusic.data.repository.MusicRepository
 import com.djassemb00.alphamusic.data.repository.PlaylistsRepository
@@ -20,6 +21,7 @@ class AppContainer(context: Context) {
     val musicRepository = MusicRepository(appContext)
     val historyRepository = HistoryRepository(database)
     val liveMusicRepository = LiveMusicRepository()
+    val liveFavoritesRepository = LiveFavoritesRepository(appContext)
     val favoritesRepository = FavoritesRepository(database)
     val playlistsRepository = PlaylistsRepository(database)
     val streamsRepository = StreamsRepository(database)

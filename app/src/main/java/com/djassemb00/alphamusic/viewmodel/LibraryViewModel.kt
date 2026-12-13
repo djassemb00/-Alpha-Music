@@ -35,7 +35,21 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val streamsRepository = container.streamsRepository
     private val historyRepository = container.historyRepository
     private val liveMusicRepository = container.liveMusicRepository
+    private val liveFavoritesRepository = container.liveFavoritesRepository
     val playerController = container.playerController
+
+    // ---------------------------------------------------- live favorites
+
+    /** Online songs the user marked as favorites (kept outside the DB). */
+    val liveFavorites: StateFlow<List<LiveSong>> = liveFavoritesRepository.favorites
+
+    fun toggleLiveFavorite(song: LiveSong) {
+        liveFavoritesRepository.toggle(song)
+    }
+
+    /** Cover art of a playlist's first song, for the playlists grid. */
+    suspend fun playlistFirstArtwork(playlistId: Long): String? =
+        playlistsRepository.firstArtwork(playlistId)
 
     /** Local songs from MediaStore. */
     val songs: StateFlow<List<Song>> = musicRepository.observeSongs()

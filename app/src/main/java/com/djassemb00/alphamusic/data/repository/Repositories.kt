@@ -12,6 +12,7 @@ import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
 import com.djassemb00.alphamusic.data.model.toFavoriteEntity
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 class FavoritesRepository(private val db: AppDatabase) {
@@ -36,6 +37,10 @@ class PlaylistsRepository(private val db: AppDatabase) {
 
     fun songsIn(playlistId: Long): Flow<List<PlaylistSongEntity>> =
         db.playlistDao().observeSongs(playlistId)
+
+    /** Artwork of the first song, used as the playlist's cover. */
+    suspend fun firstArtwork(playlistId: Long): String? =
+        songsIn(playlistId).first().firstOrNull()?.artworkUri
 
     suspend fun create(name: String): Long =
         db.playlistDao().insertPlaylist(PlaylistEntity(name = name.trim()))

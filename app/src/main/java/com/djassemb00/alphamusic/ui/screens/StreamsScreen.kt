@@ -17,10 +17,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -66,6 +69,8 @@ fun StreamsScreen(
 ) {
     val streams by library.streams.collectAsState()
     val live by library.live.collectAsState()
+    val liveFavorites by library.liveFavorites.collectAsState()
+    val liveFavoriteIds = remember(liveFavorites) { liveFavorites.mapTo(HashSet()) { it.id } }
     var addDialogOpen by remember { mutableStateOf(false) }
     var streamToDelete by remember { mutableStateOf<Stream?>(null) }
 
@@ -86,7 +91,15 @@ fun StreamsScreen(
         ) {
             // ------------------------------------------------ live songs
             item(key = "live-header") {
-                SectionHeader(stringResource(R.string.live_section))
+                LiveSectionHeader(
+                    showActions = live.songs.isNotEmpty(),
+                    onPlayAll = {
+                        library.playerController.playLiveSongs(live.songs, 0)
+                    },
+                    onShuffleAll = {
+                        library.playerController.playLiveSongs(live.songs, 0, shuffle = true)
+                    },
+                )
             }
             item(key = "live-search") {
                 OutlinedTextField(
@@ -145,6 +158,7 @@ fun StreamsScreen(
                 LiveSongRow(
                     song = song,
                     isCurrent = playback.mediaId == song.mediaId,
+                    isFavorite = song.id in liveFavoriteIds,
                     onClick = {
                         val index = live.songs.indexOfFirst { it.id == song.id }
                         library.playerController.playLiveSongs(
@@ -152,6 +166,7 @@ fun StreamsScreen(
                             index.coerceAtLeast(0),
                         )
                     },
+                    onToggleFavorite = { library.toggleLiveFavorite(song) },
                 )
             }
 
@@ -214,11 +229,52 @@ private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** Section header with play-all / shuffle-all actions for live songs. */
+@Composable
+private fun LiveSectionHeader(
+    showActions: Boolean,
+    onPlayAll: () -> Unit,
+    onShuffleAll: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = stringResource(R.string.live_section),
+            style = MaterialTheme.typography.titleLarge,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.weight(1f),
+        )
+        if (showActions) {
+            IconButton(onClick = onShuffleAll) {
+                Icon(
+                    imageVector = Icons.Default.Shuffle,
+                    contentDescription = stringResource(R.string.shuffle),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            IconButton(onClick = onPlayAll) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = stringResource(R.string.play),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
+}
+
 @Composable
 private fun LiveSongRow(
     song: LiveSong,
     isCurrent: Boolean,
+    isFavorite: Boolean,
     onClick: () -> Unit,
+    onToggleFavorite: () -> Unit,
 ) {
     Surface(
         shape = MaterialTheme.shapes.medium,
@@ -266,7 +322,29 @@ private fun LiveSongRow(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
-            Spacer(Modifier.width(8.dp))
+            Spacer(Modifier.width(4.dp))
+            IconButton(onClick = onToggleFavorite) {
+                Icon(
+                    imageVector = if (isFavorite) {
+                        Icons.Default.Favorite
+                    } else {
+                        Icons.Default.FavoriteBorder
+                    },
+                    contentDescription = stringResource(
+                        if (isFavorite) {
+                            R.string.remove_from_favorites
+                        } else {
+                            R.string.add_to_favorites
+                        },
+                    ),
+                    tint = if (isFavorite) {
+                        MaterialTheme.colorScheme.primary
+                    } else {
+                        MaterialTheme.colorScheme.onSurfaceVariant
+                    },
+                    modifier = Modifier.size(22.dp),
+                )
+            }
             Icon(
                 imageVector = Icons.Default.PlayArrow,
                 contentDescription = stringResource(R.string.play),

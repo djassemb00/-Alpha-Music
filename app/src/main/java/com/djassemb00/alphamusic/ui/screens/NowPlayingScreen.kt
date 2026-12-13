@@ -109,6 +109,7 @@ fun NowPlayingScreen(
     val dynamicColor by player.dynamicColor.collectAsState()
     val songs by library.songs.collectAsState()
     val favoriteIds by library.favoriteIds.collectAsState()
+    val liveFavorites by library.liveFavorites.collectAsState()
 
     var sleepDialogOpen by remember { mutableStateOf(false) }
     var eqDialogOpen by remember { mutableStateOf(false) }
@@ -134,7 +135,22 @@ fun NowPlayingScreen(
     )
 
     val currentSong = songs.firstOrNull { it.mediaId == playback.mediaId }
-    val isFavorite = currentSong != null && currentSong.id in favoriteIds
+    // Online songs live outside the local library — resolve them from the
+    // last live queue so the heart works for them too.
+    val currentLiveSong = if (playback.mediaId?.startsWith("live-") == true) {
+        player.controller.liveQueue.firstOrNull { it.mediaId == playback.mediaId }
+    } else {
+        null
+    }
+    val liveFavoriteIds = remember(liveFavorites) { liveFavorites.mapTo(HashSet()) { it.id } }
+    val isFavorite = (currentSong != null && currentSong.id in favoriteIds) ||
+        (currentLiveSong != null && currentLiveSong.id in liveFavoriteIds)
+    val toggleFavorite: () -> Unit = {
+        when {
+            currentSong != null -> library.toggleFavorite(currentSong)
+            currentLiveSong != null -> library.toggleLiveFavorite(currentLiveSong)
+        }
+    }
     val durationMs = playback.durationMs
     val progress = seekPosition ?: if (durationMs > 0) {
         (playback.positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
@@ -247,11 +263,9 @@ fun NowPlayingScreen(
                                     scaleX = breathScale
                                     scaleY = breathScale
                                 }
-                                .pointerInput(currentSong) {
+                                .pointerInput(currentSong?.mediaId ?: currentLiveSong?.mediaId ?: playback.mediaId) {
                                     detectTapGestures(
-                                        onDoubleTap = {
-                                            currentSong?.let { library.toggleFavorite(it) }
-                                        },
+                                        onDoubleTap = { toggleFavorite() },
                                     )
                                 }
                                 .pointerInput(Unit) {
@@ -302,8 +316,8 @@ fun NowPlayingScreen(
                                 )
                             }
                         }
-                        if (currentSong != null) {
-                            IconButton(onClick = { library.toggleFavorite(currentSong) }) {
+                        if (currentSong != null || currentLiveSong != null) {
+                            IconButton(onClick = toggleFavorite) {
                                 Icon(
                                     imageVector = if (isFavorite) {
                                         Icons.Default.Favorite

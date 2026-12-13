@@ -155,6 +155,7 @@ fun HomeScreen(
     val recents by library.recentSongs.collectAsState()
     val favorites by library.favorites.collectAsState()
     val live by library.live.collectAsState()
+    val liveFavorites by library.liveFavorites.collectAsState()
     val query by library.query.collectAsState()
 
     val favoriteSongs = remember(favorites) { favorites.map { it.toSong() } }
@@ -294,6 +295,25 @@ fun HomeScreen(
                                         val index = favoriteSongs.indexOfFirst { it.id == song.id }
                                         library.playerController.playSongs(
                                             favoriteSongs,
+                                            index.coerceAtLeast(0),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+
+                        // ---------------------------------- live favorites
+                        if (liveFavorites.isNotEmpty()) {
+                            item(key = "live-fav-header") {
+                                SectionTitle(stringResource(R.string.live_favorites))
+                            }
+                            item(key = "live-fav-row") {
+                                LiveCarousel(
+                                    songs = liveFavorites,
+                                    onClick = { song ->
+                                        val index = liveFavorites.indexOfFirst { it.id == song.id }
+                                        library.playerController.playLiveSongs(
+                                            liveFavorites,
                                             index.coerceAtLeast(0),
                                         )
                                     },

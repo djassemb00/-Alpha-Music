@@ -128,13 +128,22 @@ class PlayerController(context: Context) {
         prepareAndPlay(player)
     }
 
+    /**
+     * Queue of the last live songs handed to the player — lets the UI
+     * resolve the current online song (e.g. for the favorite heart).
+     */
+    var liveQueue: List<LiveSong> = emptyList()
+        private set
+
     /** Plays a queue of online (live) songs starting at [startIndex]. */
-    fun playLiveSongs(songs: List<LiveSong>, startIndex: Int = 0) {
+    fun playLiveSongs(songs: List<LiveSong>, startIndex: Int = 0, shuffle: Boolean = false) {
         val player = controller ?: return
         if (songs.isEmpty()) return
+        liveQueue = songs
         val items = songs.map { it.toMediaItem() }
         val index = startIndex.coerceIn(items.indices)
         player.setMediaItems(items, index, 0L)
+        if (shuffle) player.shuffleModeEnabled = true
         prepareAndPlay(player)
     }
 

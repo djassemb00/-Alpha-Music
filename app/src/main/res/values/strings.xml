@@ -116,6 +116,7 @@
     <string name="sort_artist">Artist</string>
     <string name="sort_duration">Duration</string>
     <string name="up_next">Up next</string>
+    <string name="live_favorites">Live favorites</string>
     <string name="add_stream">Add stream</string>
     <string name="stream_name">Station name</string>
     <string name="stream_url">Stream URL</string>
