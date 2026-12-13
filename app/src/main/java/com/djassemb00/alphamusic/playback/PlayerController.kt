@@ -1,0 +1,242 @@
+package com.djassemb00.alphamusic.playback
+
+import android.content.ComponentName
+import android.content.Context
+import androidx.core.content.ContextCompat
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MediaMetadata
+import androidx.media3.common.Player
+import androidx.media3.session.MediaController
+import androidx.media3.session.SessionToken
+import com.google.common.util.concurrent.ListenableFuture
+import com.djassemb00.alphamusic.data.model.Song
+import com.djassemb00.alphamusic.data.model.Stream
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+
+/** Snapshot of everything the UI needs to render the player. */
+data class PlaybackUiState(
+    val isPlaying: Boolean = false,
+    val title: String? = null,
+    val artist: String? = null,
+    val artworkUri: String? = null,
+    val mediaId: String? = null,
+    val positionMs: Long = 0L,
+    val durationMs: Long = 0L,
+    val shuffleEnabled: Boolean = false,
+    val repeatMode: Int = Player.REPEAT_MODE_OFF,
+    val queueSize: Int = 0,
+) {
+    val hasMedia: Boolean get() = title != null
+}
+
+/**
+ * Process-wide bridge between the UI and the [MediaController] connected to
+ * [PlaybackService]. Owns the controller lifecycle and mirrors player state
+ * into [state].
+ */
+class PlayerController(context: Context) {
+
+    private val appContext = context.applicationContext
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+    private var controllerFuture: ListenableFuture<MediaController>? = null
+    private var controller: MediaController? = null
+    private var connecting = false
+    private var positionJob: Job? = null
+
+    private val _state = MutableStateFlow(PlaybackUiState())
+    val state: StateFlow<PlaybackUiState> = _state.asStateFlow()
+
+    private val listener = object : Player.Listener {
+        override fun onEvents(player: Player, events: Player.Events) {
+            syncState()
+        }
+    }
+
+    fun connect() {
+        if (controller != null || connecting) return
+        connecting = true
+        val token = SessionToken(appContext, ComponentName(appContext, PlaybackService::class.java))
+        val future = MediaController.Builder(appContext, token).buildAsync()
+        controllerFuture = future
+        val mainExecutor = ContextCompat.getMainExecutor(appContext)
+        future.addListener(
+            {
+                runCatching {
+                    val c = future.get()
+                    controller?.removeListener(listener)
+                    controller = c
+                    c.addListener(listener)
+                    syncState()
+                }
+                connecting = false
+            },
+            mainExecutor,
+        )
+    }
+
+    fun release() {
+        controllerFuture?.let { MediaController.releaseFuture(it) }
+        controllerFuture = null
+        controller?.removeListener(listener)
+        controller = null
+        positionJob?.cancel()
+    }
+
+    // ---------------------------------------------------------------- queue
+
+    /** Plays [songs] starting at [startIndex], replacing the current queue. */
+    fun playSongs(songs: List<Song>, startIndex: Int = 0) {
+        val player = controller ?: return
+        if (songs.isEmpty()) return
+        val items = songs.map { it.toMediaItem() }
+        val index = startIndex.coerceIn(items.indices)
+        player.setMediaItems(items, index, 0L)
+        prepareAndPlay(player)
+    }
+
+    /** Builds a one-item queue for an internet stream. */
+    fun playStream(stream: Stream) {
+        val player = controller ?: return
+        val item = MediaItem.Builder()
+            .setUri(stream.url)
+            .setMediaId("stream-${stream.id}")
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(stream.name)
+                    .setArtist("بث مباشر")
+                    .build(),
+            )
+            .build()
+        player.setMediaItems(listOf(item), 0, 0L)
+        prepareAndPlay(player)
+    }
+
+    private fun prepareAndPlay(player: Player) {
+        if (player.playbackState == Player.STATE_IDLE) {
+            player.prepare()
+        }
+        player.playWhenReady = true
+        player.play()
+        syncState()
+    }
+
+    // ------------------------------------------------------------- controls
+
+    fun playPause() {
+        val player = controller ?: return
+        if (player.isPlaying) player.pause() else {
+            if (player.playbackState == Player.STATE_IDLE) player.prepare()
+            player.play()
+        }
+        syncState()
+    }
+
+    fun pause() {
+        controller?.pause()
+        syncState()
+    }
+
+    fun next() {
+        controller?.seekToNextMediaItem()
+        syncState()
+    }
+
+    fun previous() {
+        val player = controller ?: return
+        if (player.hasPreviousMediaItem()) {
+            player.seekToPreviousMediaItem()
+        } else {
+            player.seekTo(0)
+        }
+        syncState()
+    }
+
+    fun seekTo(positionMs: Long) {
+        controller?.seekTo(positionMs)
+        syncState()
+    }
+
+    fun toggleShuffle() {
+        val player = controller ?: return
+        player.shuffleModeEnabled = !player.shuffleModeEnabled
+        syncState()
+    }
+
+    fun cycleRepeatMode() {
+        val player = controller ?: return
+        player.repeatMode = when (player.repeatMode) {
+            Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+            Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+            else -> Player.REPEAT_MODE_OFF
+        }
+        syncState()
+    }
+
+    // ---------------------------------------------------------------- state
+
+    private fun syncState() {
+        val player = controller
+        if (player == null) {
+            _state.value = PlaybackUiState()
+            positionJob?.cancel()
+            return
+        }
+        val metadata = player.currentMediaItem?.mediaMetadata
+        _state.value = PlaybackUiState(
+            isPlaying = player.isPlaying,
+            title = metadata?.title?.toString(),
+            artist = metadata?.artist?.toString(),
+            artworkUri = metadata?.artworkUri?.toString(),
+            mediaId = player.currentMediaItem?.mediaId,
+            positionMs = player.currentPosition.coerceAtLeast(0L),
+            durationMs = player.duration.takeIf { it > 0 } ?: 0L,
+            shuffleEnabled = player.shuffleModeEnabled,
+            repeatMode = player.repeatMode,
+            queueSize = player.mediaItemCount,
+        )
+        updatePositionTicker(player.isPlaying)
+    }
+
+    private fun updatePositionTicker(playing: Boolean) {
+        if (playing && positionJob?.isActive != true) {
+            positionJob = scope.launch {
+                while (isActive) {
+                    delay(500)
+                    val player = controller ?: break
+                    val current = _state.value
+                    _state.value = current.copy(
+                        positionMs = player.currentPosition.coerceAtLeast(0L),
+                        durationMs = player.duration.takeIf { it > 0 } ?: current.durationMs,
+                    )
+                }
+            }
+        } else if (!playing) {
+            positionJob?.cancel()
+            positionJob = null
+        }
+    }
+
+    private fun Song.toMediaItem(): MediaItem =
+        MediaItem.Builder()
+            .setMediaId(mediaId)
+            .setUri(uri)
+            .setMediaMetadata(
+                MediaMetadata.Builder()
+                    .setTitle(title)
+                    .setArtist(artist)
+                    .setAlbumTitle(album)
+                    .setArtworkUri(artworkUri)
+                    .build(),
+            )
+            .build()
+}

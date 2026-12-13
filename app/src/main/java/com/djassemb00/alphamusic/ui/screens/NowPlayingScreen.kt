@@ -1,0 +1,358 @@
+package com.djassemb00.alphamusic.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.ui.components.Artwork
+import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.util.formatTime
+import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
+import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun NowPlayingScreen(
+    player: PlayerViewModel,
+    library: LibraryViewModel,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val playback by player.playback.collectAsState()
+    val sleepRemainingMs by player.sleepRemainingMs.collectAsState()
+    val songs by library.songs.collectAsState()
+    val favoriteIds by library.favoriteIds.collectAsState()
+
+    var sleepDialogOpen by remember { mutableStateOf(false) }
+    var seekPosition by remember { mutableStateOf<Float?>(null) }
+
+    val currentSong = songs.firstOrNull { it.mediaId == playback.mediaId }
+    val isFavorite = currentSong != null && currentSong.id in favoriteIds
+    val durationMs = playback.durationMs
+    val progress = seekPosition ?: if (durationMs > 0) {
+        (playback.positionMs.toFloat() / durationMs).coerceIn(0f, 1f)
+    } else {
+        0f
+    }
+
+    Scaffold(
+        modifier = modifier,
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.now_playing)) },
+                navigationIcon = {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = stringResource(R.string.previous),
+                        )
+                    }
+                },
+            )
+        },
+    ) { padding ->
+        if (!playback.hasMedia) {
+            EmptyState(
+                title = stringResource(R.string.nothing_playing),
+                text = stringResource(R.string.nothing_playing_text),
+                modifier = Modifier.padding(padding),
+            )
+        } else {
+            Column(
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 24.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Spacer(Modifier.size(16.dp))
+                Artwork(artworkUri = playback.artworkUri, size = 260)
+
+                Spacer(Modifier.size(24.dp))
+                Text(
+                    text = playback.title.orEmpty(),
+                    style = MaterialTheme.typography.headlineSmall,
+                    maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Spacer(Modifier.size(6.dp))
+                Text(
+                    text = playback.artist.orEmpty(),
+                    style = MaterialTheme.typography.bodyLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = TextAlign.Center,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+
+                Spacer(Modifier.size(20.dp))
+                Slider(
+                    value = progress,
+                    onValueChange = { seekPosition = it },
+                    onValueChangeFinished = {
+                        val target = seekPosition
+                        if (target != null && durationMs > 0) {
+                            player.seekTo((target * durationMs).toLong())
+                        }
+                        seekPosition = null
+                    },
+                    enabled = durationMs > 0,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        text = formatTime(playback.positionMs),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = if (durationMs > 0) formatTime(durationMs) else "—",
+                        style = MaterialTheme.typography.labelMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+
+                Spacer(Modifier.size(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    IconButton(onClick = player::toggleShuffle) {
+                        Icon(
+                            imageVector = Icons.Default.Shuffle,
+                            contentDescription = stringResource(R.string.shuffle),
+                            tint = if (playback.shuffleEnabled) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                    IconButton(onClick = player::previous) {
+                        Icon(
+                            imageVector = Icons.Default.SkipPrevious,
+                            contentDescription = stringResource(R.string.previous),
+                            modifier = Modifier.size(36.dp),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    FilledIconButton(
+                        onClick = player::playPause,
+                        modifier = Modifier.size(72.dp),
+                        colors = IconButtonDefaults.filledIconButtonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                        ),
+                    ) {
+                        Icon(
+                            imageVector = if (playback.isPlaying) {
+                                Icons.Default.Pause
+                            } else {
+                                Icons.Default.PlayArrow
+                            },
+                            contentDescription = if (playback.isPlaying) {
+                                stringResource(R.string.pause)
+                            } else {
+                                stringResource(R.string.play)
+                            },
+                            modifier = Modifier.size(40.dp),
+                        )
+                    }
+                    IconButton(onClick = player::next) {
+                        Icon(
+                            imageVector = Icons.Default.SkipNext,
+                            contentDescription = stringResource(R.string.next),
+                            modifier = Modifier.size(36.dp),
+                            tint = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
+                    IconButton(onClick = player::cycleRepeatMode) {
+                        Icon(
+                            imageVector = if (playback.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) {
+                                Icons.Default.RepeatOne
+                            } else {
+                                Icons.Default.Repeat
+                            },
+                            contentDescription = stringResource(R.string.repeat),
+                            tint = when (playback.repeatMode) {
+                                androidx.media3.common.Player.REPEAT_MODE_OFF -> {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                                else -> MaterialTheme.colorScheme.primary
+                            },
+                        )
+                    }
+                }
+
+                Spacer(Modifier.size(16.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceEvenly,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (currentSong != null) {
+                        IconButton(onClick = { library.toggleFavorite(currentSong) }) {
+                            Icon(
+                                imageVector = if (isFavorite) {
+                                    Icons.Default.Favorite
+                                } else {
+                                    Icons.Default.FavoriteBorder
+                                },
+                                contentDescription = stringResource(
+                                    if (isFavorite) {
+                                        R.string.remove_from_favorites
+                                    } else {
+                                        R.string.add_to_favorites
+                                    },
+                                ),
+                                tint = if (isFavorite) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                },
+                            )
+                        }
+                    }
+                    TextButton(onClick = { sleepDialogOpen = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Timer,
+                            contentDescription = stringResource(R.string.sleep_timer),
+                            tint = if (sleepRemainingMs != null) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                        Spacer(Modifier.width(6.dp))
+                        Text(
+                            text = if (sleepRemainingMs != null) {
+                                formatTime(sleepRemainingMs ?: 0L)
+                            } else {
+                                stringResource(R.string.sleep_timer)
+                            },
+                            color = if (sleepRemainingMs != null) {
+                                MaterialTheme.colorScheme.primary
+                            } else {
+                                MaterialTheme.colorScheme.onSurfaceVariant
+                            },
+                        )
+                    }
+                }
+
+                if (sleepRemainingMs != null) {
+                    Text(
+                        text = stringResource(
+                            R.string.sleep_timer_set,
+                            formatTime(sleepRemainingMs ?: 0L),
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+
+                Spacer(Modifier.size(24.dp))
+            }
+        }
+    }
+
+    if (sleepDialogOpen) {
+        SleepTimerDialog(
+            hasTimer = sleepRemainingMs != null,
+            onDismiss = { sleepDialogOpen = false },
+            onSelect = { minutes ->
+                if (minutes != null) player.startSleepTimer(minutes) else player.cancelSleepTimer()
+                sleepDialogOpen = false
+            },
+        )
+    }
+}
+
+@Composable
+private fun SleepTimerDialog(
+    hasTimer: Boolean,
+    onDismiss: () -> Unit,
+    onSelect: (minutes: Int?) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.sleep_timer)) },
+        text = {
+            Column {
+                listOf(15, 30, 45, 60).forEach { minutes ->
+                    TextButton(onClick = { onSelect(minutes) }) {
+                        Text(
+                            text = when (minutes) {
+                                15 -> stringResource(R.string.minutes_15)
+                                30 -> stringResource(R.string.minutes_30)
+                                45 -> stringResource(R.string.minutes_45)
+                                else -> stringResource(R.string.minutes_60)
+                            },
+                        )
+                    }
+                }
+                if (hasTimer) {
+                    TextButton(onClick = { onSelect(null) }) {
+                        Text(
+                            text = stringResource(R.string.cancel_timer),
+                            color = MaterialTheme.colorScheme.error,
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}

@@ -1,0 +1,285 @@
+package com.djassemb00.alphamusic.ui.screens
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.data.model.Stream
+import com.djassemb00.alphamusic.data.repository.StreamsRepository
+import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.ConfirmDialog
+import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
+import java.net.URI
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun StreamsScreen(
+    library: LibraryViewModel,
+    playback: PlaybackUiState,
+    modifier: Modifier = Modifier,
+) {
+    val streams by library.streams.collectAsState()
+    var addDialogOpen by remember { mutableStateOf(false) }
+    var streamToDelete by remember { mutableStateOf<Stream?>(null) }
+
+    Scaffold(
+        modifier = modifier,
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_streams)) }) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { addDialogOpen = true }) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_stream))
+            }
+        },
+    ) { padding ->
+        if (streams.isEmpty()) {
+            Column(Modifier.padding(padding).fillMaxSize()) {
+                EmptyState(
+                    title = stringResource(R.string.streams_empty_title),
+                    text = stringResource(R.string.streams_empty_text),
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                    start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp,
+                ),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(streams, key = { it.id }) { stream ->
+                    StreamRow(
+                        stream = stream,
+                        isPlaying = playback.mediaId == "stream-${stream.id}" && playback.isPlaying,
+                        onPlay = { library.playerController.playStream(stream) },
+                        onDelete = { streamToDelete = stream },
+                    )
+                }
+            }
+        }
+    }
+
+    if (addDialogOpen) {
+        AddStreamDialog(
+            onDismiss = { addDialogOpen = false },
+            onSave = { name, url ->
+                library.addStream(name, url)
+                addDialogOpen = false
+            },
+        )
+    }
+
+    streamToDelete?.let { stream ->
+        ConfirmDialog(
+            title = stringResource(R.string.delete_stream),
+            text = stream.url,
+            confirmLabel = stringResource(R.string.delete),
+            onConfirm = {
+                library.deleteStream(stream)
+                streamToDelete = null
+            },
+            onDismiss = { streamToDelete = null },
+        )
+    }
+}
+
+@Composable
+private fun StreamRow(
+    stream: Stream,
+    isPlaying: Boolean,
+    onPlay: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = if (isPlaying) {
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
+        } else {
+            MaterialTheme.colorScheme.surfaceVariant
+        },
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Radio,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(10.dp).size(24.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(
+                        text = stream.name,
+                        style = MaterialTheme.typography.titleMedium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurface,
+                    )
+                    if (isPlaying) {
+                        Surface(
+                            shape = MaterialTheme.shapes.extraSmall,
+                            color = MaterialTheme.colorScheme.secondary,
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.LiveTv,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(10.dp),
+                                    tint = MaterialTheme.colorScheme.onSecondary,
+                                )
+                                Text(
+                                    text = stringResource(R.string.live),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSecondary,
+                                )
+                            }
+                        }
+                    }
+                }
+                Text(
+                    text = hostOf(stream.url),
+                    style = MaterialTheme.typography.bodySmall,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+                if (stream.isPreset) {
+                    Text(
+                        text = stringResource(R.string.preset_badge),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            }
+            IconButton(onClick = onPlay) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = stringResource(R.string.play),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+            if (!stream.isPreset) {
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = stringResource(R.string.delete),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AddStreamDialog(
+    onDismiss: () -> Unit,
+    onSave: (name: String, url: String) -> Unit,
+) {
+    var name by remember { mutableStateOf("") }
+    var url by remember { mutableStateOf("") }
+    var showError by remember { mutableStateOf(false) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.add_stream)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.stream_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+                OutlinedTextField(
+                    value = url,
+                    onValueChange = {
+                        url = it
+                        showError = false
+                    },
+                    label = { Text(stringResource(R.string.stream_url)) },
+                    singleLine = true,
+                    isError = showError,
+                    supportingText = if (showError) {
+                        { Text(stringResource(R.string.invalid_url)) }
+                    } else {
+                        null
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (StreamsRepository.isValidUrl(url)) {
+                        onSave(
+                            name.ifBlank { hostOf(url) },
+                            url.trim(),
+                        )
+                    } else {
+                        showError = true
+                    }
+                },
+            ) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
+        },
+    )
+}
+
+private fun hostOf(url: String): String = runCatching { URI(url.trim()).host ?: url }.getOrDefault(url)

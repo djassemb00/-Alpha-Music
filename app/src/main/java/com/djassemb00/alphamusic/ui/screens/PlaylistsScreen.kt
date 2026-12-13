@@ -1,0 +1,193 @@
+package com.djassemb00.alphamusic.ui.screens
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FloatingActionButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.data.db.PlaylistWithCount
+import com.djassemb00.alphamusic.ui.components.ConfirmDialog
+import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun PlaylistsScreen(
+    library: LibraryViewModel,
+    onOpenPlaylist: (Long) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val playlists by library.playlists.collectAsState()
+    var createDialogOpen by remember { mutableStateOf(false) }
+    var playlistToDelete by remember { mutableStateOf<PlaylistWithCount?>(null) }
+
+    Scaffold(
+        modifier = modifier,
+        topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_playlists)) }) },
+        floatingActionButton = {
+            FloatingActionButton(onClick = { createDialogOpen = true }) {
+                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_playlist))
+            }
+        },
+    ) { padding ->
+        if (playlists.isEmpty()) {
+            Column(Modifier.padding(padding).fillMaxSize()) {
+                EmptyState(
+                    title = stringResource(R.string.playlists_empty_title),
+                    text = stringResource(R.string.playlists_empty_text),
+                )
+            }
+        } else {
+            LazyColumn(
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                items(playlists, key = { it.id }) { playlist ->
+                    PlaylistRow(
+                        playlist = playlist,
+                        onClick = { onOpenPlaylist(playlist.id) },
+                        onDelete = { playlistToDelete = playlist },
+                    )
+                }
+            }
+        }
+    }
+
+    if (createDialogOpen) {
+        var name by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { createDialogOpen = false },
+            title = { Text(stringResource(R.string.new_playlist)) },
+            text = {
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(stringResource(R.string.playlist_name)) },
+                    singleLine = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        library.createPlaylist(name)
+                        createDialogOpen = false
+                    },
+                    enabled = name.isNotBlank(),
+                ) {
+                    Text(stringResource(R.string.create))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { createDialogOpen = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
+
+    playlistToDelete?.let { playlist ->
+        ConfirmDialog(
+            title = stringResource(R.string.delete_playlist),
+            text = "${playlist.name}\n\n${stringResource(R.string.delete_playlist_text)}",
+            confirmLabel = stringResource(R.string.delete),
+            onConfirm = {
+                library.deletePlaylist(playlist.id)
+                playlistToDelete = null
+            },
+            onDismiss = { playlistToDelete = null },
+        )
+    }
+}
+
+@Composable
+private fun PlaylistRow(
+    playlist: PlaylistWithCount,
+    onClick: () -> Unit,
+    onDelete: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            modifier = Modifier
+                .clickable(onClick = onClick)
+                .padding(horizontal = 14.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.QueueMusic,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(10.dp).size(24.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = playlist.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = if (playlist.songCount == 1) {
+                        stringResource(R.string.songs_count_one)
+                    } else {
+                        stringResource(R.string.songs_count_many, playlist.songCount)
+                    },
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onDelete) {
+                Icon(
+                    imageVector = Icons.Default.Delete,
+                    contentDescription = stringResource(R.string.delete),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
+    }
+}

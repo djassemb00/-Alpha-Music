@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Alpha Music</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_songs">Songs</string>
+    <string name="nav_streams">Radio</string>
+    <string name="nav_favorites">Favorites</string>
+    <string name="nav_playlists">Playlists</string>
+
+    <!-- Songs screen -->
+    <string name="search_hint">Search songs…</string>
+    <string name="unknown_artist">Unknown artist</string>
+    <string name="unknown_album">Unknown album</string>
+    <string name="songs_empty_title">No songs found</string>
+    <string name="songs_empty_text">Music files from your device will appear here.</string>
+    <string name="permission_title">Access to your music</string>
+    <string name="permission_text">Alpha Music needs permission to read the audio files on your device so it can list and play them.</string>
+    <string name="grant_permission">Grant permission</string>
+    <string name="open_settings">Open app settings</string>
+    <string name="notification_permission_text">Grant the notification permission so playback controls stay visible.</string>
+
+    <!-- Player -->
+    <string name="play">Play</string>
+    <string name="pause">Pause</string>
+    <string name="next">Next</string>
+    <string name="previous">Previous</string>
+    <string name="shuffle">Shuffle</string>
+    <string name="repeat">Repeat</string>
+    <string name="repeat_off">Repeat off</string>
+    <string name="repeat_all">Repeat all</string>
+    <string name="repeat_one">Repeat one</string>
+    <string name="now_playing">Now playing</string>
+    <string name="nothing_playing">Nothing is playing</string>
+    <string name="nothing_playing_text">Choose a song or a radio stream to start listening.</string>
+    <string name="sleep_timer">Sleep timer</string>
+    <string name="sleep_timer_set">Sleep timer: %1$s remaining</string>
+    <string name="cancel_timer">Turn off timer</string>
+    <string name="minutes_15">15 minutes</string>
+    <string name="minutes_30">30 minutes</string>
+    <string name="minutes_45">45 minutes</string>
+    <string name="minutes_60">60 minutes</string>
+    <string name="seek_position">Playback position</string>
+
+    <!-- Song actions -->
+    <string name="more_actions">More actions</string>
+    <string name="add_to_favorites">Add to favorites</string>
+    <string name="remove_from_favorites">Remove from favorites</string>
+    <string name="add_to_playlist">Add to playlist</string>
+    <string name="favorite">Favorite</string>
+
+    <!-- Favorites -->
+    <string name="favorites_empty_title">No favorites yet</string>
+    <string name="favorites_empty_text">Tap the heart on any song to keep it here.</string>
+
+    <!-- Playlists -->
+    <string name="new_playlist">New playlist</string>
+    <string name="playlist_name">Playlist name</string>
+    <string name="create">Create</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete">Delete</string>
+    <string name="delete_playlist">Delete playlist</string>
+    <string name="delete_playlist_text">The playlist will be deleted. The songs themselves will not be removed.</string>
+    <string name="playlists_empty_title">No playlists</string>
+    <string name="playlists_empty_text">Create a playlist to organize your songs.</string>
+    <string name="songs_count_one">1 song</string>
+    <string name="songs_count_many">%1$d songs</string>
+    <string name="play_all">Play all</string>
+    <string name="shuffle_play">Shuffle play</string>
+    <string name="playlist_empty_title">Empty playlist</string>
+    <string name="playlist_empty_text">Add songs to this playlist from the songs list.</string>
+    <string name="added_to_playlist">Added to %1$s</string>
+
+    <!-- Radio / streams -->
+    <string name="streams_empty_title">No streams</string>
+    <string name="streams_empty_text">Add an internet radio stream URL to listen online.</string>
+    <string name="add_stream">Add stream</string>
+    <string name="stream_name">Station name</string>
+    <string name="stream_url">Stream URL</string>
+    <string name="save">Save</string>
+    <string name="invalid_url">Enter a valid URL starting with http:// or https://</string>
+    <string name="preset_badge">Preset</string>
+    <string name="live">LIVE</string>
+    <string name="delete_stream">Delete stream</string>
+</resources>

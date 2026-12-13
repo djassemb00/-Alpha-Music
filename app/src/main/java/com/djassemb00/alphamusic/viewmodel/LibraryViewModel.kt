@@ -1,0 +1,125 @@
+package com.djassemb00.alphamusic.viewmodel
+
+import android.app.Application
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.djassemb00.alphamusic.AlphaMusicApp
+import com.djassemb00.alphamusic.data.db.FavoriteEntity
+import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
+import com.djassemb00.alphamusic.data.db.PlaylistWithCount
+import com.djassemb00.alphamusic.data.model.Song
+import com.djassemb00.alphamusic.data.model.Stream
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+/**
+ * Exposes the whole music library: local songs, favorites, playlists and
+ * radio streams, plus the actions that modify them.
+ */
+class LibraryViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val container = (application as AlphaMusicApp).container
+    private val musicRepository = container.musicRepository
+    private val favoritesRepository = container.favoritesRepository
+    private val playlistsRepository = container.playlistsRepository
+    private val streamsRepository = container.streamsRepository
+    val playerController = container.playerController
+
+    /** Local songs from MediaStore. */
+    val songs: StateFlow<List<Song>> = musicRepository.observeSongs()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Ids of favorite songs, kept in sync with the favorites table. */
+    private val _favoriteIds = MutableStateFlow<Set<Long>>(emptySet())
+    val favoriteIds: StateFlow<Set<Long>> = _favoriteIds.asStateFlow()
+
+    /** Songs that match the current search query. */
+    private val _query = MutableStateFlow("")
+    val query: StateFlow<String> = _query.asStateFlow()
+
+    val filteredSongs: StateFlow<List<Song>> = combine(songs, _query) { list, query ->
+        if (query.isBlank()) list
+        else {
+            val q = query.trim()
+            list.filter {
+                it.title.contains(q, true) || it.artist.contains(q, true) ||
+                    it.album.contains(q, true)
+            }
+        }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val favorites: StateFlow<List<FavoriteEntity>> = favoritesRepository.favorites
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val playlists: StateFlow<List<PlaylistWithCount>> = playlistsRepository.playlists
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val streams: StateFlow<List<Stream>> = streamsRepository.streams
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    init {
+        viewModelScope.launch {
+            _favoriteIds.value = favoritesRepository.favoriteIds()
+            streamsRepository.seedIfEmpty()
+        }
+    }
+
+    // ------------------------------------------------------------ search
+
+    fun onQueryChange(value: String) {
+        _query.value = value
+    }
+
+    // --------------------------------------------------------- favorites
+
+    fun toggleFavorite(song: Song) {
+        viewModelScope.launch {
+            val currentlyFavorite = song.id in _favoriteIds.value
+            favoritesRepository.toggle(song, currentlyFavorite)
+            _favoriteIds.value = favoritesRepository.favoriteIds()
+        }
+    }
+
+    // -------------------------------------------------------- playlists
+
+    fun createPlaylist(name: String, onCreated: (Long) -> Unit = {}) {
+        if (name.isBlank()) return
+        viewModelScope.launch {
+            val id = playlistsRepository.create(name)
+            onCreated(id)
+        }
+    }
+
+    suspend fun getPlaylist(playlistId: Long): com.djassemb00.alphamusic.data.db.PlaylistEntity? =
+        playlistsRepository.getPlaylist(playlistId)
+
+    fun deletePlaylist(playlistId: Long) {
+        viewModelScope.launch { playlistsRepository.delete(playlistId) }
+    }
+
+    fun addSongToPlaylist(playlistId: Long, song: Song) {
+        viewModelScope.launch { playlistsRepository.addSong(playlistId, song) }
+    }
+
+    fun removeSongFromPlaylist(playlistId: Long, songId: Long) {
+        viewModelScope.launch { playlistsRepository.removeSong(playlistId, songId) }
+    }
+
+    fun playlistSongs(playlistId: Long): kotlinx.coroutines.flow.Flow<List<PlaylistSongEntity>> =
+        playlistsRepository.songsIn(playlistId)
+
+    // ----------------------------------------------------------- streams
+
+    fun addStream(name: String, url: String) {
+        viewModelScope.launch { streamsRepository.add(name, url) }
+    }
+
+    fun deleteStream(stream: Stream) {
+        viewModelScope.launch { streamsRepository.delete(stream) }
+    }
+}

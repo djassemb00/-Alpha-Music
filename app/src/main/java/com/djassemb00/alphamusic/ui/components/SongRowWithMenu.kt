@@ -1,0 +1,116 @@
+package com.djassemb00.alphamusic.ui.components
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.data.model.Song
+import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
+
+/**
+ * [SongRow] with a favorite toggle and a "more" menu (add to playlist,
+ * optionally remove from the current playlist).
+ */
+@Composable
+fun SongRowWithMenu(
+    song: Song,
+    library: LibraryViewModel,
+    isCurrent: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    subtitle: String? = null,
+    onRemove: (() -> Unit)? = null,
+) {
+    var menuOpen by remember { mutableStateOf(false) }
+    var addToPlaylistOpen by remember { mutableStateOf(false) }
+
+    val favoriteIds by library.favoriteIds.collectAsState()
+    val playlists by library.playlists.collectAsState()
+    val isFavorite = song.id in favoriteIds
+
+    SongRow(
+        song = song,
+        isCurrent = isCurrent,
+        onClick = onClick,
+        modifier = modifier,
+        subtitle = subtitle,
+        trailing = {
+            Box {
+                IconButton(onClick = { library.toggleFavorite(song) }) {
+                    Icon(
+                        imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
+                        contentDescription = stringResource(
+                            if (isFavorite) R.string.remove_from_favorites else R.string.add_to_favorites,
+                        ),
+                        tint = if (isFavorite) {
+                            MaterialTheme.colorScheme.primary
+                        } else {
+                            MaterialTheme.colorScheme.onSurfaceVariant
+                        },
+                    )
+                }
+            }
+            Box {
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(
+                        imageVector = Icons.Default.MoreVert,
+                        contentDescription = stringResource(R.string.more_actions),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.add_to_playlist)) },
+                        leadingIcon = {
+                            Icon(Icons.Default.PlaylistAdd, contentDescription = null)
+                        },
+                        onClick = {
+                            menuOpen = false
+                            addToPlaylistOpen = true
+                        },
+                    )
+                    if (onRemove != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.delete)) },
+                            leadingIcon = {
+                                Icon(Icons.Default.Delete, contentDescription = null)
+                            },
+                            onClick = {
+                                menuOpen = false
+                                onRemove()
+                            },
+                        )
+                    }
+                }
+            }
+        },
+    )
+
+    if (addToPlaylistOpen) {
+        AddToPlaylistDialog(
+            playlists = playlists,
+            onDismiss = { addToPlaylistOpen = false },
+            onCreatePlaylist = { name -> library.createPlaylist(name) },
+            onAddToPlaylist = { playlistId -> library.addSongToPlaylist(playlistId, song) },
+        )
+    }
+}
