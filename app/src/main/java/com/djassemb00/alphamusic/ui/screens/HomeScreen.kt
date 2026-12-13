@@ -480,7 +480,7 @@ private fun LiveCarousel(
 
 @Composable
 private fun CarouselCard(
-    artworkUri: String?,
+    artworkUri: Any?,
     title: String,
     subtitle: String,
     onClick: () -> Unit,
