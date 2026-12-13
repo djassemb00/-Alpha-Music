@@ -15,7 +15,14 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.pointerInput
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -25,6 +32,7 @@ import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Repeat
 import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
@@ -37,6 +45,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
@@ -56,6 +65,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
+import com.djassemb00.alphamusic.playback.QueueEntry
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.ui.components.EqualizerDialog
@@ -81,6 +91,8 @@ fun NowPlayingScreen(
 
     var sleepDialogOpen by remember { mutableStateOf(false) }
     var eqDialogOpen by remember { mutableStateOf(false) }
+    var queueOpen by remember { mutableStateOf(false) }
+    var queueEntries by remember { mutableStateOf<List<QueueEntry>>(emptyList()) }
     var seekPosition by remember { mutableStateOf<Float?>(null) }
 
     // Backdrop tinted with the color extracted from the album artwork.
@@ -123,6 +135,19 @@ fun NowPlayingScreen(
                         )
                     }
                 },
+                actions = {
+                    IconButton(
+                        onClick = {
+                            queueEntries = player.controller.queueSnapshot()
+                            queueOpen = true
+                        },
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.QueueMusic,
+                            contentDescription = stringResource(R.string.queue_title),
+                        )
+                    }
+                },
             )
         },
     ) { padding ->
@@ -145,10 +170,25 @@ fun NowPlayingScreen(
                 Artwork(
                     artworkUri = playback.artworkUri,
                     size = 260,
-                    modifier = Modifier.graphicsLayer {
-                        scaleX = breathScale
-                        scaleY = breathScale
-                    },
+                    modifier = Modifier
+                        .graphicsLayer {
+                            scaleX = breathScale
+                            scaleY = breathScale
+                        }
+                        // Swipe left/right on the artwork to skip tracks.
+                        .pointerInput(Unit) {
+                            var dragTotal = 0f
+                            detectHorizontalDragGestures(
+                                onDragEnd = {
+                                    when {
+                                        dragTotal > 64f -> player.next()
+                                        dragTotal < -64f -> player.previous()
+                                    }
+                                    dragTotal = 0f
+                                },
+                                onHorizontalDrag = { _, amount -> dragTotal += amount },
+                            )
+                        },
                 )
 
                 Spacer(Modifier.size(24.dp))
@@ -364,6 +404,77 @@ fun NowPlayingScreen(
 
     if (eqDialogOpen) {
         EqualizerDialog(onDismiss = { eqDialogOpen = false })
+    }
+
+    if (queueOpen) {
+        ModalBottomSheet(
+            onDismissRequest = { queueOpen = false },
+        ) {
+            Text(
+                text = stringResource(R.string.queue_title),
+                style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+            )
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(max = 440.dp),
+            ) {
+                items(queueEntries, key = { it.index }) { entry ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                player.controller.seekToItem(entry.index)
+                                queueOpen = false
+                            }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (entry.isCurrent) {
+                            Icon(
+                                imageVector = Icons.Default.PlayArrow,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.size(24.dp),
+                            )
+                        } else {
+                            Text(
+                                text = (entry.index + 1).toString(),
+                                style = MaterialTheme.typography.labelLarge,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.size(24.dp),
+                                textAlign = TextAlign.Center,
+                            )
+                        }
+                        Spacer(Modifier.size(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = entry.title,
+                                style = MaterialTheme.typography.bodyLarge,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                color = if (entry.isCurrent) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                            )
+                            if (entry.artist.isNotBlank()) {
+                                Text(
+                                    text = entry.artist,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+            Spacer(Modifier.height(24.dp))
+        }
     }
 }
 

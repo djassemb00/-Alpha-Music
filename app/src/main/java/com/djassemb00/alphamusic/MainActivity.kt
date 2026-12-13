@@ -35,6 +35,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -53,12 +54,14 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.annotation.StringRes
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
@@ -66,6 +69,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
+import com.djassemb00.alphamusic.data.repository.SettingsRepository
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.MiniPlayer
 import com.djassemb00.alphamusic.ui.screens.FavoritesScreen
@@ -73,6 +77,7 @@ import com.djassemb00.alphamusic.ui.screens.HomeScreen
 import com.djassemb00.alphamusic.ui.screens.NowPlayingScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistDetailScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistsScreen
+import com.djassemb00.alphamusic.ui.screens.SettingsScreen
 import com.djassemb00.alphamusic.ui.screens.StreamsScreen
 import com.djassemb00.alphamusic.ui.theme.AlphaMusicTheme
 import com.djassemb00.alphamusic.util.audioPermission
@@ -103,6 +108,7 @@ private val navTabs = listOf(
     NavTab(Routes.STREAMS, Icons.Default.Public, R.string.nav_streams),
     NavTab(Routes.FAVORITES, Icons.Default.Favorite, R.string.nav_favorites),
     NavTab(Routes.PLAYLISTS, Icons.Default.QueueMusic, R.string.nav_playlists),
+    NavTab(Routes.SETTINGS, Icons.Default.Settings, R.string.nav_settings),
 )
 
 private object Routes {
@@ -110,6 +116,7 @@ private object Routes {
     const val STREAMS = "streams"
     const val FAVORITES = "favorites"
     const val PLAYLISTS = "playlists"
+    const val SETTINGS = "settings"
     const val PLAYLIST_DETAIL = "playlist/{playlistId}"
     const val NOW_PLAYING = "now_playing"
     fun playlist(id: Long) = "playlist/$id"
@@ -123,8 +130,21 @@ private fun AppRoot() {
     val playback by player.playback.collectAsState()
     val dynamicColor by player.dynamicColor.collectAsState()
 
-    AlphaMusicTheme(dynamicColor = dynamicColor) {
-        AppContent(library, player, playback)
+    val settings = (LocalContext.current.applicationContext as AlphaMusicApp)
+        .container.settingsRepository
+    val themeMode by settings.themeMode.collectAsState()
+    val dynamicColorsOn by settings.dynamicColors.collectAsState()
+    val darkTheme = when (themeMode) {
+        SettingsRepository.MODE_LIGHT -> false
+        SettingsRepository.MODE_DARK -> true
+        else -> isSystemInDarkTheme()
+    }
+
+    AlphaMusicTheme(
+        darkTheme = darkTheme,
+        dynamicColor = if (dynamicColorsOn) dynamicColor else null,
+    ) {
+        AppContent(library, player, playback, settings)
     }
 }
 
@@ -133,6 +153,7 @@ private fun AppContent(
     library: LibraryViewModel,
     player: PlayerViewModel,
     playback: PlaybackUiState,
+    settings: SettingsRepository,
 ) {
     // Ask for the audio + notification permissions once, on first launch.
     val permissionLauncher = rememberLauncherForActivityResult(
@@ -209,6 +230,9 @@ private fun AppContent(
                     library = library,
                     onOpenPlaylist = { id -> navController.navigate(Routes.playlist(id)) },
                 )
+            }
+            composable(Routes.SETTINGS) {
+                SettingsScreen(settings = settings)
             }
             composable(
                 route = Routes.PLAYLIST_DETAIL,
@@ -325,7 +349,11 @@ private fun SideNavRail(
                 }
                 Spacer(Modifier.height(4.dp))
 
-                navTabs.forEach { tab ->
+                navTabs.forEachIndexed { index, tab ->
+                    if (index == navTabs.lastIndex) {
+                        // Push the settings entry to the bottom of the rail.
+                        Spacer(Modifier.weight(1f))
+                    }
                     val selected = currentRoute == tab.route ||
                         (tab.route == Routes.PLAYLISTS &&
                             currentRoute?.startsWith("playlist/") == true)
@@ -336,8 +364,6 @@ private fun SideNavRail(
                     )
                     Spacer(Modifier.height(4.dp))
                 }
-
-                Spacer(Modifier.weight(1f))
             }
         }
     }

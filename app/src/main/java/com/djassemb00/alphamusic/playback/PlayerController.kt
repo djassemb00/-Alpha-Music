@@ -43,6 +43,15 @@ data class PlaybackUiState(
     val hasMedia: Boolean get() = title != null
 }
 
+/** One row of the playback queue, shown in the Now Playing queue sheet. */
+data class QueueEntry(
+    val index: Int,
+    val mediaId: String,
+    val title: String,
+    val artist: String,
+    val isCurrent: Boolean,
+)
+
 /**
  * Process-wide bridge between the UI and the [MediaController] connected to
  * [PlaybackService]. Owns the controller lifecycle and mirrors player state
@@ -205,6 +214,32 @@ class PlayerController(context: Context) {
             else -> Player.REPEAT_MODE_OFF
         }
         syncState()
+    }
+
+    /** Snapshot of the whole playback queue for the queue sheet. */
+    fun queueSnapshot(): List<QueueEntry> {
+        val player = controller ?: return emptyList()
+        return (0 until player.mediaItemCount).map { i ->
+            val item = player.getMediaItemAt(i)
+            QueueEntry(
+                index = i,
+                mediaId = item.mediaId,
+                title = item.mediaMetadata.title?.toString()
+                    .orEmpty()
+                    .ifBlank { "—" },
+                artist = item.mediaMetadata.artist?.toString().orEmpty(),
+                isCurrent = i == player.currentMediaItemIndex,
+            )
+        }
+    }
+
+    /** Jumps to an item of the current queue by index. */
+    fun seekToItem(index: Int) {
+        val player = controller ?: return
+        if (index in 0 until player.mediaItemCount) {
+            player.seekTo(index, 0L)
+            syncState()
+        }
     }
 
     // ---------------------------------------------------------------- state

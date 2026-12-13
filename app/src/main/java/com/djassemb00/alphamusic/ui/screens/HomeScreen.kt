@@ -26,6 +26,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Public
@@ -34,6 +36,8 @@ import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material3.Button
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -95,6 +99,14 @@ private val LIGHT_KEYS = listOf(
     "latin", "world", "خفيف", "بوب", "شعبي",
 )
 
+/** Sort orders available from the home screen's top bar. */
+private enum class SortMode(@StringRes val labelRes: Int) {
+    DEFAULT(R.string.sort_default),
+    TITLE(R.string.sort_title),
+    ARTIST(R.string.sort_artist),
+    DURATION(R.string.sort_duration),
+}
+
 /**
  * Assigns a song to exactly one mood bucket: genre tags when available,
  * otherwise a duration-based partition so the chips always return results.
@@ -131,7 +143,9 @@ fun HomeScreen(
     val context = LocalContext.current
     var hasPermission by remember { mutableStateOf(hasAudioPermission(context)) }
     var searchActive by remember { mutableStateOf(false) }
+    var sortMenuOpen by remember { mutableStateOf(false) }
     var mood by rememberSaveable { mutableStateOf(Mood.ALL) }
+    var sortMode by rememberSaveable { mutableStateOf(SortMode.DEFAULT) }
 
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
@@ -145,8 +159,14 @@ fun HomeScreen(
 
     val favoriteSongs = remember(favorites) { favorites.map { it.toSong() } }
 
-    val displayed = remember(songs, mood) {
-        if (mood == Mood.ALL) songs else songs.filter { moodBucket(it) == mood }
+    val displayed = remember(songs, mood, sortMode) {
+        val filtered = if (mood == Mood.ALL) songs else songs.filter { moodBucket(it) == mood }
+        when (sortMode) {
+            SortMode.TITLE -> filtered.sortedBy { it.title.lowercase() }
+            SortMode.ARTIST -> filtered.sortedBy { it.artist.lowercase() }
+            SortMode.DURATION -> filtered.sortedBy { it.durationMs }
+            SortMode.DEFAULT -> filtered
+        }
     }
 
     val greeting = when (LocalTime.now().hour) {
@@ -198,6 +218,35 @@ fun HomeScreen(
                         }
                     },
                     actions = {
+                        IconButton(onClick = { sortMenuOpen = true }) {
+                            Icon(
+                                imageVector = Icons.AutoMirrored.Filled.Sort,
+                                contentDescription = stringResource(R.string.sort),
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = sortMenuOpen,
+                            onDismissRequest = { sortMenuOpen = false },
+                        ) {
+                            SortMode.entries.forEach { mode ->
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(mode.labelRes)) },
+                                    onClick = {
+                                        sortMode = mode
+                                        sortMenuOpen = false
+                                    },
+                                    trailingIcon = {
+                                        if (mode == sortMode) {
+                                            Icon(
+                                                imageVector = Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                        }
                         IconButton(onClick = { searchActive = true }) {
                             Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search_hint))
                         }
