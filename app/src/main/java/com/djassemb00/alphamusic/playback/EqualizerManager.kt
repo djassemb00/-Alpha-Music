@@ -149,7 +149,7 @@ object EqualizerManager {
                 val s = i.toShort()
                 EqBand(
                     index = s,
-                    freqLabel = freqLabel(runCatching { eq.getBandFreq(s) }.getOrDefault(0)),
+                    freqLabel = freqLabel(runCatching { eq.getCenterFreq(s) }.getOrDefault(0)),
                     level = runCatching { eq.getBandLevel(s) }.getOrDefault(0).toInt(),
                     minLevel = min,
                     maxLevel = max,
@@ -157,7 +157,7 @@ object EqualizerManager {
             }
         }.getOrDefault(emptyList())
         val presetNames = runCatching {
-            (eq.presetNames ?: emptyArray()).toList()
+            (0 until eq.numberOfPresets).map { i -> eq.getPresetName(i.toShort()) }
         }.getOrDefault(emptyList())
         _state.value = EqualizerState(
             available = true,
