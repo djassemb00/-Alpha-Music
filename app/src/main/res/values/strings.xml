@@ -41,6 +41,9 @@
     <string name="nothing_playing">Nothing is playing</string>
     <string name="nothing_playing_text">Choose a song or a radio stream to start listening.</string>
     <string name="sleep_timer">Sleep timer</string>
+    <string name="equalizer">Equalizer</string>
+    <string name="eq_enable">Enable</string>
+    <string name="eq_hint">Start playing a song to use the equalizer.</string>
     <string name="sleep_timer_set">Sleep timer: %1$s remaining</string>
     <string name="cancel_timer">Turn off timer</string>
     <string name="minutes_15">15 minutes</string>

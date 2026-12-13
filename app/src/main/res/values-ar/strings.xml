@@ -41,6 +41,9 @@
     <string name="nothing_playing">لا يوجد شيء قيد التشغيل</string>
     <string name="nothing_playing_text">اختر أغنية أو محطة راديو لبدء الاستماع.</string>
     <string name="sleep_timer">مؤقت النوم</string>
+    <string name="equalizer">الميزان الصوتي</string>
+    <string name="eq_enable">تفعيل</string>
+    <string name="eq_hint">شغّل أغنية أولاً لاستخدام الميزان الصوتي.</string>
     <string name="sleep_timer_set">مؤقت النوم: تبقى %1$s</string>
     <string name="cancel_timer">إلغاء المؤقت</string>
     <string name="minutes_15">15 دقيقة</string>

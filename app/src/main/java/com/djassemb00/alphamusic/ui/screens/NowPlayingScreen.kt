@@ -9,10 +9,18 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.InfiniteRepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.repeatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Pause
@@ -41,6 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -48,6 +58,7 @@ import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.ui.components.EqualizerDialog
 import com.djassemb00.alphamusic.util.formatTime
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
@@ -64,11 +75,30 @@ fun NowPlayingScreen(
 ) {
     val playback by player.playback.collectAsState()
     val sleepRemainingMs by player.sleepRemainingMs.collectAsState()
+    val dynamicColor by player.dynamicColor.collectAsState()
     val songs by library.songs.collectAsState()
     val favoriteIds by library.favoriteIds.collectAsState()
 
     var sleepDialogOpen by remember { mutableStateOf(false) }
+    var eqDialogOpen by remember { mutableStateOf(false) }
     var seekPosition by remember { mutableStateOf<Float?>(null) }
+
+    // Backdrop tinted with the color extracted from the album artwork.
+    val bgTarget = dynamicColor?.let { accent ->
+        blend(MaterialTheme.colorScheme.background, accent, if (isSystemInDarkTheme()) 0.30f else 0.12f)
+    } ?: MaterialTheme.colorScheme.background
+    val containerColor by animateColorAsState(bgTarget, label = "playerBackdrop")
+
+    // Subtle "breathing" motion on the artwork while playing.
+    val breathScale by rememberInfiniteTransition(label = "artwork").animateFloat(
+        initialValue = 1f,
+        targetValue = 1.04f,
+        animationSpec = repeatable(
+            animation = tween(2400),
+            repeatMode = InfiniteRepeatMode.Reverse,
+        ),
+        label = "breath",
+    )
 
     val currentSong = songs.firstOrNull { it.mediaId == playback.mediaId }
     val isFavorite = currentSong != null && currentSong.id in favoriteIds
@@ -81,6 +111,7 @@ fun NowPlayingScreen(
 
     Scaffold(
         modifier = modifier,
+        containerColor = containerColor,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.now_playing)) },
@@ -111,7 +142,14 @@ fun NowPlayingScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Spacer(Modifier.size(16.dp))
-                Artwork(artworkUri = playback.artworkUri, size = 260)
+                Artwork(
+                    artworkUri = playback.artworkUri,
+                    size = 260,
+                    modifier = Modifier.graphicsLayer {
+                        scaleX = breathScale
+                        scaleY = breathScale
+                    },
+                )
 
                 Spacer(Modifier.size(24.dp))
                 Text(
@@ -264,6 +302,13 @@ fun NowPlayingScreen(
                             )
                         }
                     }
+                    IconButton(onClick = { eqDialogOpen = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Equalizer,
+                            contentDescription = stringResource(R.string.equalizer),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     TextButton(onClick = { sleepDialogOpen = true }) {
                         Icon(
                             imageVector = Icons.Default.Timer,
@@ -316,6 +361,10 @@ fun NowPlayingScreen(
             },
         )
     }
+
+    if (eqDialogOpen) {
+        EqualizerDialog(onDismiss = { eqDialogOpen = false })
+    }
 }
 
 @Composable
@@ -356,3 +405,10 @@ private fun SleepTimerDialog(
         },
     )
 }
+
+/** Linear blend of two colors: [amount] of [tint] over [base]. */
+private fun blend(base: Color, tint: Color, amount: Float): Color = Color(
+    red = base.red + (tint.red - base.red) * amount,
+    green = base.green + (tint.green - base.green) * amount,
+    blue = base.blue + (tint.blue - base.blue) * amount,
+)

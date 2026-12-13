@@ -1,11 +1,13 @@
 package com.djassemb00.alphamusic.viewmodel
 
 import android.app.Application
+import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.djassemb00.alphamusic.AlphaMusicApp
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.playback.PlayerController
+import com.djassemb00.alphamusic.ui.theme.ArtworkColorExtractor
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,10 +28,32 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private val _sleepRemainingMs = MutableStateFlow<Long?>(null)
     val sleepRemainingMs: StateFlow<Long?> = _sleepRemainingMs.asStateFlow()
 
+    /** Accent color extracted from the current album artwork, if any. */
+    private val _dynamicColor = MutableStateFlow<Color?>(null)
+    val dynamicColor: StateFlow<Color?> = _dynamicColor.asStateFlow()
+
     private var sleepJob: Job? = null
+    private var lastArtworkUri: String? = null
+    private var colorJob: Job? = null
 
     init {
         controller.connect()
+        // Re-extract the accent color whenever the artwork changes.
+        viewModelScope.launch {
+            playback.collect { state ->
+                if (state.artworkUri != lastArtworkUri) {
+                    lastArtworkUri = state.artworkUri
+                    val uri = state.artworkUri
+                    colorJob?.cancel()
+                    colorJob = viewModelScope.launch {
+                        _dynamicColor.value = ArtworkColorExtractor.extract(
+                            getApplication(),
+                            uri,
+                        )
+                    }
+                }
+            }
+        }
     }
 
     // -------------------------------------------------------- transport

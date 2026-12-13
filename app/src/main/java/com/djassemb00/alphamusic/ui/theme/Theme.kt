@@ -7,6 +7,7 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 
@@ -47,10 +48,24 @@ private val AppTypography = Typography(
 @Composable
 fun AlphaMusicTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
+    dynamicColor: Color? = null,
     content: @Composable () -> Unit,
 ) {
+    val base = if (darkTheme) DarkColors else LightColors
+    val colorScheme = if (dynamicColor != null) {
+        base.copy(
+            primary = dynamicColor,
+            onPrimary = if (dynamicColor.luminance() > 0.45f) {
+                Color(0xFF141420)
+            } else {
+                Color.White
+            },
+        )
+    } else {
+        base
+    }
     MaterialTheme(
-        colorScheme = if (darkTheme) DarkColors else LightColors,
+        colorScheme = colorScheme,
         typography = AppTypography,
         content = content,
     )

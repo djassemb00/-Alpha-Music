@@ -56,9 +56,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            AlphaMusicTheme {
-                AppRoot()
-            }
+            AppRoot()
         }
     }
 }
@@ -92,7 +90,19 @@ private fun AppRoot() {
     val player: PlayerViewModel = viewModel()
 
     val playback by player.playback.collectAsState()
+    val dynamicColor by player.dynamicColor.collectAsState()
 
+    AlphaMusicTheme(dynamicColor = dynamicColor) {
+        AppContent(library, player, playback)
+    }
+}
+
+@Composable
+private fun AppContent(
+    library: LibraryViewModel,
+    player: PlayerViewModel,
+    playback: com.djassemb00.alphamusic.playback.PlaybackUiState,
+) {
     // Ask for the audio + notification permissions once, on first launch.
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),

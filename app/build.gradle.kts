@@ -68,6 +68,9 @@ dependencies {
     // Artwork loading
     implementation("io.coil-kt:coil-compose:2.6.0")
 
+    // Palette: extract accent colors from album artwork (Material You)
+    implementation("androidx.palette:palette-ktx:1.0.0")
+
     // Playback (ExoPlayer + MediaSession: background service, notification,
     // headset / Bluetooth button support)
     implementation("androidx.media3:media3-exoplayer:1.5.1")

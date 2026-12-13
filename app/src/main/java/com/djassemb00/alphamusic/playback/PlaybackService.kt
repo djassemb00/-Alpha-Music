@@ -4,7 +4,9 @@ import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.Player
+import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.session.MediaSession
 import androidx.media3.session.MediaSessionService
 
@@ -14,14 +16,18 @@ import androidx.media3.session.MediaSessionService
  * Media3 turns this into the app's background playback pipeline: a media
  * notification with playback controls, audio focus handling, and support for
  * headset / Bluetooth media buttons (MEDIA_BUTTON intents are routed to the
- * session automatically).
+ * session automatically). It also hooks the audio session up to the
+ * in-app equalizer.
  */
+@OptIn(UnstableApi::class)
 class PlaybackService : MediaSessionService() {
 
     private var mediaSession: MediaSession? = null
 
     override fun onCreate() {
         super.onCreate()
+
+        EqualizerManager.init(this)
 
         val audioAttributes = AudioAttributes.Builder()
             .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -33,6 +39,19 @@ class PlaybackService : MediaSessionService() {
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
             .build()
+
+        player.addAnalyticsListener(object : AnalyticsListener {
+            override fun onAudioSessionIdChanged(
+                eventTime: AnalyticsListener.EventTime,
+                audioSessionId: Int,
+            ) {
+                if (audioSessionId != C.AUDIO_SESSION_ID_UNSET) {
+                    EqualizerManager.attach(audioSessionId)
+                } else {
+                    EqualizerManager.detach()
+                }
+            }
+        })
 
         mediaSession = MediaSession.Builder(this, player).build()
     }
@@ -48,6 +67,7 @@ class PlaybackService : MediaSessionService() {
     }
 
     override fun onDestroy() {
+        EqualizerManager.detach()
         mediaSession?.run {
             player.release()
             release()
