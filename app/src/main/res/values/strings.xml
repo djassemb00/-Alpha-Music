@@ -14,6 +14,13 @@
     <string name="unknown_album">Unknown album</string>
     <string name="songs_empty_title">No songs found</string>
     <string name="songs_empty_text">Music files from your device will appear here.</string>
+    <string name="filter_all">All</string>
+    <string name="filter_light">Light</string>
+    <string name="filter_energetic">Energetic</string>
+    <string name="filter_calm">Calm</string>
+    <string name="section_recent">Recently played</string>
+    <string name="section_recommended">Recommended</string>
+    <string name="no_mood_songs">No songs in this category.</string>
     <string name="permission_title">Access to your music</string>
     <string name="permission_text">Alpha Music needs permission to read the audio files on your device so it can list and play them.</string>
     <string name="grant_permission">Grant permission</string>

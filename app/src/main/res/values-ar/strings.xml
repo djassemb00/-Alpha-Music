@@ -14,6 +14,13 @@
     <string name="unknown_album">ألبوم غير معروف</string>
     <string name="songs_empty_title">لا توجد أغانٍ</string>
     <string name="songs_empty_text">ستظهر ملفات الموسيقى الموجودة على جهازك هنا.</string>
+    <string name="filter_all">الكل</string>
+    <string name="filter_light">خفيف</string>
+    <string name="filter_energetic">حماسي</string>
+    <string name="filter_calm">هادئ</string>
+    <string name="section_recent">شوهد مؤخراً</string>
+    <string name="section_recommended">الأغاني المقترحة</string>
+    <string name="no_mood_songs">لا توجد أغانٍ في هذا التصنيف.</string>
     <string name="permission_title">الوصول إلى موسيقاك</string>
     <string name="permission_text">يحتاج التطبيق إلى إذن لقراءة ملفات الصوت على جهازك لعرضها وتشغيلها.</string>
     <string name="grant_permission">منح الإذن</string>

@@ -38,7 +38,10 @@ class MusicRepository(private val context: Context) {
         awaitClose { resolver.unregisterContentObserver(observer) }
     }.flowOn(Dispatchers.IO)
 
-    private fun querySongs(): List<Song> {
+    private fun querySongs(): List<Song> = runCatching { querySongsInternal() }.getOrDefault(emptyList())
+
+    private fun querySongsInternal(): List<Song> {
+        val genreMap = queryGenreMap()
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
@@ -85,9 +88,47 @@ class MusicRepository(private val context: Context) {
                     durationMs = cursor.getLong(durationCol),
                     uri = contentUri,
                     artworkUri = artworkUri,
+                    genres = genreMap[id].orEmpty(),
                 )
             }
         }
         return songs
+    }
+
+    /**
+     * Maps audio ids to their MediaStore genre tags. Genre membership is
+     * queried once per genre (there are typically only a handful).
+     */
+    private fun queryGenreMap(): Map<Long, List<String>> {
+        val result = mutableMapOf<Long, MutableList<String>>()
+        val resolver = context.contentResolver
+        resolver.query(
+            MediaStore.Audio.Genres.EXTERNAL_CONTENT_URI,
+            arrayOf(MediaStore.Audio.Genres._ID, MediaStore.Audio.Genres.NAME),
+            null,
+            null,
+            null,
+        )?.use { genres ->
+            val idIdx = genres.getColumnIndexOrThrow(MediaStore.Audio.Genres._ID)
+            val nameIdx = genres.getColumnIndexOrThrow(MediaStore.Audio.Genres.NAME)
+            while (genres.moveToNext()) {
+                val genreId = genres.getLong(idIdx)
+                val name = genres.getString(nameIdx) ?: continue
+                val membersUri = MediaStore.Audio.Genres.Members.getContentUri("external", genreId)
+                resolver.query(
+                    membersUri,
+                    arrayOf(MediaStore.Audio.Genres.Members.AUDIO_ID),
+                    null,
+                    null,
+                    null,
+                )?.use { members ->
+                    val audioIdx = members.getColumnIndexOrThrow(MediaStore.Audio.Genres.Members.AUDIO_ID)
+                    while (members.moveToNext()) {
+                        result.getOrPut(members.getLong(audioIdx)) { mutableListOf() }.add(name)
+                    }
+                }
+            }
+        }
+        return result
     }
 }

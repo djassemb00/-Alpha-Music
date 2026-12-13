@@ -9,11 +9,13 @@ import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
+import com.djassemb00.alphamusic.data.model.toSong
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -28,6 +30,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val favoritesRepository = container.favoritesRepository
     private val playlistsRepository = container.playlistsRepository
     private val streamsRepository = container.streamsRepository
+    private val historyRepository = container.historyRepository
     val playerController = container.playerController
 
     /** Local songs from MediaStore. */
@@ -62,10 +65,28 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     val streams: StateFlow<List<Stream>> = streamsRepository.streams
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Recently played songs (newest first), for the home screen carousel. */
+    val recentSongs: StateFlow<List<Song>> = historyRepository.recents
+        .map { list -> list.map { it.toSong() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     init {
         viewModelScope.launch {
             _favoriteIds.value = favoritesRepository.favoriteIds()
             streamsRepository.seedIfEmpty()
+        }
+        // Record every local song that starts playing into the history.
+        viewModelScope.launch {
+            var lastRecorded: String? = null
+            playerController.state.collect { state ->
+                val mediaId = state.mediaId ?: return@collect
+                if (state.isPlaying && mediaId != lastRecorded && !mediaId.startsWith("stream-")) {
+                    lastRecorded = mediaId
+                    songs.value.firstOrNull { it.mediaId == mediaId }?.let { song ->
+                        historyRepository.recordPlay(song)
+                    }
+                }
+            }
         }
     }
 

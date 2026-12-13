@@ -59,6 +59,22 @@ interface PlaylistDao {
 }
 
 @Dao
+interface RecentDao {
+
+    @Query("SELECT * FROM recent_plays ORDER BY playedAt DESC")
+    fun observeAll(): Flow<List<RecentPlayEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(recent: RecentPlayEntity)
+
+    @Query(
+        """DELETE FROM recent_plays WHERE songId NOT IN
+           (SELECT songId FROM recent_plays ORDER BY playedAt DESC LIMIT 20)""",
+    )
+    suspend fun trim()
+}
+
+@Dao
 interface StreamDao {
 
     @Query("SELECT * FROM streams ORDER BY isPreset DESC, id ASC")

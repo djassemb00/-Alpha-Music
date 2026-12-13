@@ -13,6 +13,8 @@ data class Song(
     val durationMs: Long,
     val uri: Uri,
     val artworkUri: Uri?,
+    /** Genre tags from MediaStore, used by the mood filter chips. */
+    val genres: List<String> = emptyList(),
 ) {
     val mediaId: String get() = id.toString()
 }

@@ -6,6 +6,7 @@ import com.djassemb00.alphamusic.data.db.FavoriteEntity
 import com.djassemb00.alphamusic.data.db.PlaylistEntity
 import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
+import com.djassemb00.alphamusic.data.db.RecentPlayEntity
 import com.djassemb00.alphamusic.data.db.StreamEntity
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
@@ -64,6 +65,29 @@ class PlaylistsRepository(private val db: AppDatabase) {
 
     suspend fun removeSong(playlistId: Long, songId: Long) =
         db.playlistDao().removeSong(playlistId, songId)
+}
+
+/** Keeps the "Recently played" list (top 20) up to date. */
+class HistoryRepository(private val db: AppDatabase) {
+
+    val recents: Flow<List<RecentPlayEntity>> = db.recentDao().observeAll()
+
+    suspend fun recordPlay(song: Song) {
+        val dao = db.recentDao()
+        dao.insert(
+            RecentPlayEntity(
+                songId = song.id,
+                playedAt = System.currentTimeMillis(),
+                title = song.title,
+                artist = song.artist,
+                album = song.album,
+                artworkUri = song.artworkUri?.toString(),
+                durationMs = song.durationMs,
+                contentUri = song.uri.toString(),
+            ),
+        )
+        dao.trim()
+    }
 }
 
 class StreamsRepository(private val db: AppDatabase) {

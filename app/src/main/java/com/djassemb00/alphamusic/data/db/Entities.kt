@@ -52,6 +52,19 @@ data class StreamEntity(
     val isPreset: Boolean = false,
 )
 
+/** Snapshot of a recently played song, ordered by [playedAt] descending. */
+@Entity(tableName = "recent_plays")
+data class RecentPlayEntity(
+    @PrimaryKey val songId: Long,
+    val playedAt: Long,
+    val title: String,
+    val artist: String,
+    val album: String,
+    val artworkUri: String?,
+    val durationMs: Long,
+    val contentUri: String,
+)
+
 /** A playlist together with how many songs it contains. */
 data class PlaylistWithCount(
     val id: Long,
