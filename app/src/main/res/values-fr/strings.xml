@@ -121,6 +121,11 @@
     <string name="artist_page">Page de l\'artiste</string>
     <string name="recent_live">Joué récemment</string>
     <string name="global_top_played">Les plus joués dans le monde</string>
+    <string name="playback_speed">Vitesse</string>
+    <string name="remaining_time">Afficher le temps restant</string>
+    <string name="remaining_time_desc">Au lieu de la durée totale dans le lecteur</string>
+    <string name="shortcut_random">Lecture aléatoire</string>
+    <string name="shortcut_favorites">Favoris</string>
     <string name="sort">Trier</string>
     <string name="sort_default">Par défaut</string>
     <string name="sort_title">Titre</string>

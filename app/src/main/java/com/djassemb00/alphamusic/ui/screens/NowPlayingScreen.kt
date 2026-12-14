@@ -38,6 +38,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -50,8 +51,11 @@ import androidx.compose.material.icons.filled.RepeatOne
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
@@ -141,8 +145,10 @@ fun NowPlayingScreen(
     var sleepDialogOpen by remember { mutableStateOf(false) }
     var eqDialogOpen by remember { mutableStateOf(false) }
     var queueOpen by remember { mutableStateOf(false) }
+    var speedMenuOpen by remember { mutableStateOf(false) }
     var queueEntries by remember { mutableStateOf<List<QueueEntry>>(emptyList()) }
     var seekPosition by remember { mutableStateOf<Float?>(null) }
+    val showRemainingTime by player.showRemainingTime.collectAsState()
     var lyricsExpanded by remember { mutableStateOf(false) }
 
     // Backdrop tinted with the color extracted from the album artwork.
@@ -236,6 +242,50 @@ fun NowPlayingScreen(
                     }
                 },
                 actions = {
+                    Box {
+                        IconButton(onClick = { speedMenuOpen = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Speed,
+                                contentDescription = stringResource(R.string.playback_speed),
+                                tint = if (playback.playbackSpeed == 1f) {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                } else {
+                                    MaterialTheme.colorScheme.primary
+                                },
+                            )
+                        }
+                        DropdownMenu(
+                            expanded = speedMenuOpen,
+                            onDismissRequest = { speedMenuOpen = false },
+                        ) {
+                            listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = if (speed % 1f == 0f) {
+                                                "${speed.toInt()}×"
+                                            } else {
+                                                "${speed}×"
+                                            },
+                                        )
+                                    },
+                                    onClick = {
+                                        player.controller.setPlaybackSpeed(speed)
+                                        speedMenuOpen = false
+                                    },
+                                    trailingIcon = {
+                                        if (playback.playbackSpeed == speed) {
+                                            Icon(
+                                                imageVector = Icons.Default.Check,
+                                                contentDescription = null,
+                                                tint = MaterialTheme.colorScheme.primary,
+                                            )
+                                        }
+                                    },
+                                )
+                            }
+                        }
+                    }
                     IconButton(
                         onClick = {
                             queueEntries = player.controller.queueSnapshot()
@@ -427,7 +477,15 @@ fun NowPlayingScreen(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = if (durationMs > 0) formatTime(durationMs) else "—",
+                            text = when {
+                                durationMs <= 0 -> "—"
+                                showRemainingTime -> "−" + formatTime(
+                                    (durationMs - (seekPosition?.let {
+                                        (it * durationMs).toLong()
+                                    } ?: playback.positionMs)).coerceAtLeast(0L),
+                                )
+                                else -> formatTime(durationMs)
+                            },
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

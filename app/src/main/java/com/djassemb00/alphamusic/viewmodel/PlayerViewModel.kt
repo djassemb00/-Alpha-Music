@@ -34,6 +34,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private val _dynamicColor = MutableStateFlow<Color?>(null)
     val dynamicColor: StateFlow<Color?> = _dynamicColor.asStateFlow()
 
+    /** Whether the player shows remaining time instead of the total (#21). */
+    val showRemainingTime: StateFlow<Boolean> =
+        (application as AlphaMusicApp).container.settingsRepository.showRemainingTime
+
     private var sleepJob: Job? = null
     private var lastArtworkUri: String? = null
     private var colorJob: Job? = null

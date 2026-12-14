@@ -26,6 +26,10 @@ class SettingsRepository(context: Context) {
     private val _crossfadeMs = MutableStateFlow(prefs.getInt(KEY_CROSSFADE, 0))
     val crossfadeMs: StateFlow<Int> = _crossfadeMs.asStateFlow()
 
+    /** Show the remaining time instead of the total duration (#21). */
+    private val _showRemainingTime = MutableStateFlow(prefs.getBoolean(KEY_REMAINING, false))
+    val showRemainingTime: StateFlow<Boolean> = _showRemainingTime.asStateFlow()
+
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
         _themeMode.value = mode
@@ -41,6 +45,11 @@ class SettingsRepository(context: Context) {
         _crossfadeMs.value = ms
     }
 
+    fun setShowRemainingTime(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_REMAINING, enabled).apply()
+        _showRemainingTime.value = enabled
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -49,5 +58,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_THEME = "theme_mode"
         private const val KEY_DYNAMIC = "dynamic_colors"
         private const val KEY_CROSSFADE = "crossfade_ms"
+        private const val KEY_REMAINING = "show_remaining_time"
     }
 }

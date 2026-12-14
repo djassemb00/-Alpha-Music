@@ -55,7 +55,8 @@ class LiveMusicRepository {
         throw lastError ?: IllegalStateException("Live music service unreachable")
     }
 
-    private fun parse(body: String, host: String): List<LiveSong> {
+    /** Parses a `{data:[…]}` catalog response; internal for unit tests. */
+    internal fun parse(body: String, host: String): List<LiveSong> {
         val data = JSONObject(body).getJSONArray("data")
         val songs = ArrayList<LiveSong>(data.length())
         for (i in 0 until data.length()) {

@@ -98,6 +98,11 @@ dependencies {
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-session:1.5.1")
 
+    // Unit tests: JSON parsing regression guards for the Audius catalog.
+    // org.json is stubbed in android.jar, so tests use the real artifact.
+    testImplementation("junit:junit:4.13.2")
+    testImplementation("org.json:json:20240303")
+
     // Local database (favorites, playlists, streams)
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")

@@ -49,6 +49,16 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     fun deleteLocalSongs(ids: List<Long>): android.content.IntentSender? =
         musicRepository.createDeleteIntentSender(ids)
 
+    /** Shuffles through the whole local library (app icon shortcut #29). */
+    fun playRandomLocal() {
+        val list = songs.value
+        if (list.isEmpty()) return
+        playerController.playSongs(list, (0 until list.size).random())
+        if (!playerController.state.value.shuffleEnabled) {
+            playerController.toggleShuffle()
+        }
+    }
+
     // ---------------------------------------------------- live favorites
 
     /** Online songs the user marked as favorites (kept outside the DB). */

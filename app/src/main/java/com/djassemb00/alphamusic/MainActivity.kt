@@ -1,6 +1,7 @@
 package com.djassemb00.alphamusic
 
 import android.os.Bundle
+import android.content.Intent
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
@@ -45,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -93,6 +95,7 @@ import com.djassemb00.alphamusic.util.audioPermission
 import com.djassemb00.alphamusic.util.notificationPermissionOrNull
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
+import java.util.function.Consumer
 
 class MainActivity : ComponentActivity() {
 
@@ -104,6 +107,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+/** Actions delivered by the app icon long-press shortcuts (see res/xml/shortcuts.xml). */
+private const val ACTION_PLAY_RANDOM = "com.djassemb00.alphamusic.ACTION_PLAY_RANDOM"
+private const val ACTION_SHOW_FAVORITES = "com.djassemb00.alphamusic.ACTION_SHOW_FAVORITES"
 
 private data class NavTab(
     val route: String,
@@ -190,6 +197,26 @@ private fun AppContent(
     val currentRoute = backStackEntry?.destination?.route
     // The rail (and mini player) hide while the full-screen player is open.
     val showNavRail = currentRoute != Routes.NOW_PLAYING
+
+    // Long-press app icon shortcuts (#29): play random / open favorites.
+    val activity = LocalContext.current as? ComponentActivity
+    fun handleShortcutIntent(intent: Intent?) {
+        when (intent?.action) {
+            ACTION_PLAY_RANDOM -> library.playRandomLocal()
+            ACTION_SHOW_FAVORITES -> navController.navigate(Routes.FAVORITES) {
+                launchSingleTop = true
+            }
+        }
+        activity?.setIntent(Intent())
+    }
+    LaunchedEffect(activity) {
+        handleShortcutIntent(activity?.intent)
+    }
+    DisposableEffect(activity) {
+        val listener = Consumer<Intent> { handleShortcutIntent(it) }
+        activity?.addOnNewIntentListener(listener)
+        onDispose { activity?.removeOnNewIntentListener(listener) }
+    }
 
     // Rail state: expanded (with labels) or collapsed to the right edge.
     var railExpanded by rememberSaveable { mutableStateOf(true) }

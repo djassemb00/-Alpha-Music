@@ -121,6 +121,11 @@
     <string name="artist_page">صفحة الفنان</string>
     <string name="recent_live">شوهد مؤخراً</string>
     <string name="global_top_played">الأكثر تشغيلاً عالمياً</string>
+    <string name="playback_speed">السرعة</string>
+    <string name="remaining_time">عرض الوقت المتبقي</string>
+    <string name="remaining_time_desc">بدل المدة الإجمالية في المشغّل</string>
+    <string name="shortcut_random">تشغيل عشوائي</string>
+    <string name="shortcut_favorites">المفضلة</string>
     <string name="sort">ترتيب</string>
     <string name="sort_default">الافتراضي</string>
     <string name="sort_title">الاسم</string>

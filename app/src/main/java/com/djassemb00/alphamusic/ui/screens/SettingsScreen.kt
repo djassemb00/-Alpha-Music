@@ -43,6 +43,7 @@ fun SettingsScreen(
     val themeMode by settings.themeMode.collectAsState()
     val dynamicColors by settings.dynamicColors.collectAsState()
     val crossfadeMs by settings.crossfadeMs.collectAsState()
+    val showRemainingTime by settings.showRemainingTime.collectAsState()
     val context = LocalContext.current
     val version = remember {
         runCatching {
@@ -135,6 +136,35 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.remaining_time),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.remaining_time_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.padding(4.dp))
+                    Switch(
+                        checked = showRemainingTime,
+                        onCheckedChange = settings::setShowRemainingTime,
+                    )
+                }
+            }
 
             Spacer(Modifier.padding(6.dp))
             SectionLabel(stringResource(R.string.about))

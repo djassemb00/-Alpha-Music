@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Long-press app icon shortcuts (#29): play random + open favorites. -->
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="play_random"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_random"
+        android:shortcutLongLabel="@string/shortcut_random">
+        <intent
+            android:action="com.djassemb00.alphamusic.ACTION_PLAY_RANDOM"
+            android:targetPackage="com.djassemb00.alphamusic"
+            android:targetClass="com.djassemb00.alphamusic.MainActivity" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="favorites"
+        android:enabled="true"
+        android:icon="@mipmap/ic_launcher"
+        android:shortcutShortLabel="@string/shortcut_favorites"
+        android:shortcutLongLabel="@string/shortcut_favorites">
+        <intent
+            android:action="com.djassemb00.alphamusic.ACTION_SHOW_FAVORITES"
+            android:targetPackage="com.djassemb00.alphamusic"
+            android:targetClass="com.djassemb00.alphamusic.MainActivity" />
+    </shortcut>
+</shortcuts>

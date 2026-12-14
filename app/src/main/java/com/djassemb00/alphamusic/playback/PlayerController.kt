@@ -39,6 +39,8 @@ data class PlaybackUiState(
     val shuffleEnabled: Boolean = false,
     val repeatMode: Int = Player.REPEAT_MODE_OFF,
     val queueSize: Int = 0,
+    /** Current playback speed (1.0 = normal), for the speed menu. */
+    val playbackSpeed: Float = 1f,
 ) {
     val hasMedia: Boolean get() = title != null
 }
@@ -319,6 +321,13 @@ class PlayerController(context: Context) {
         }
     }
 
+    /** Sets the playback speed (0.5×–2×) for podcasts and lectures (#19). */
+    fun setPlaybackSpeed(speed: Float) {
+        val player = controller ?: return
+        player.setPlaybackParameters(androidx.media3.common.PlaybackParameters(speed))
+        syncState()
+    }
+
     /** Moves a queue item — drag & drop reordering in the queue sheet. */
     fun moveQueueItem(fromIndex: Int, toIndex: Int) {
         val player = controller ?: return
@@ -350,6 +359,7 @@ class PlayerController(context: Context) {
             shuffleEnabled = player.shuffleModeEnabled,
             repeatMode = player.repeatMode,
             queueSize = player.mediaItemCount,
+            playbackSpeed = player.playbackParameters.speed,
         )
         updatePositionTicker(player.isPlaying)
     }
