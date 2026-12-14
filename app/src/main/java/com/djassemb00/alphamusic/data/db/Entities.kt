@@ -29,12 +29,13 @@ data class PlaylistEntity(
 
 @Entity(
     tableName = "playlist_songs",
-    primaryKeys = ["playlistId", "songId"],
+    primaryKeys = ["playlistId", "mediaId"],
     indices = [Index("playlistId")],
 )
 data class PlaylistSongEntity(
     val playlistId: Long,
-    val songId: Long,
+    /** Local songs store their MediaStore id; online songs store "live-<id>". */
+    val mediaId: String,
     val position: Int,
     val title: String,
     val artist: String,
@@ -55,7 +56,8 @@ data class StreamEntity(
 /** Snapshot of a recently played song, ordered by [playedAt] descending. */
 @Entity(tableName = "recent_plays")
 data class RecentPlayEntity(
-    @PrimaryKey val songId: Long,
+    /** Local songs store their MediaStore id; online songs store "live-<id>". */
+    @PrimaryKey val mediaId: String,
     val playedAt: Long,
     val title: String,
     val artist: String,
@@ -63,6 +65,8 @@ data class RecentPlayEntity(
     val artworkUri: String?,
     val durationMs: Long,
     val contentUri: String,
+    /** How many times the song has been played (for the history stats). */
+    val playCount: Int = 1,
 )
 
 /** A playlist together with how many songs it contains. */

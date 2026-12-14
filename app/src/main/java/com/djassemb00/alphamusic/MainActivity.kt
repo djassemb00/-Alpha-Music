@@ -30,6 +30,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
@@ -73,6 +74,7 @@ import com.djassemb00.alphamusic.data.repository.SettingsRepository
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.MiniPlayer
 import com.djassemb00.alphamusic.ui.screens.FavoritesScreen
+import com.djassemb00.alphamusic.ui.screens.HistoryScreen
 import com.djassemb00.alphamusic.ui.screens.HomeScreen
 import com.djassemb00.alphamusic.ui.screens.NowPlayingScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistDetailScreen
@@ -108,6 +110,7 @@ private val navTabs = listOf(
     NavTab(Routes.STREAMS, Icons.Default.Public, R.string.nav_streams),
     NavTab(Routes.FAVORITES, Icons.Default.Favorite, R.string.nav_favorites),
     NavTab(Routes.PLAYLISTS, Icons.Default.QueueMusic, R.string.nav_playlists),
+    NavTab(Routes.HISTORY, Icons.Default.History, R.string.nav_history),
     NavTab(Routes.SETTINGS, Icons.Default.Settings, R.string.nav_settings),
 )
 
@@ -118,6 +121,7 @@ private object Routes {
     const val PLAYLISTS = "playlists"
     const val SETTINGS = "settings"
     const val PLAYLIST_DETAIL = "playlist/{playlistId}"
+    const val HISTORY = "history"
     const val NOW_PLAYING = "now_playing"
     fun playlist(id: Long) = "playlist/$id"
 }
@@ -218,6 +222,7 @@ private fun AppContent(
                     playback = playback,
                     onOpenTab = openTab,
                     onOpenPlaylist = { id -> navController.navigate(Routes.playlist(id)) },
+                    onOpenHistory = { navController.navigate(Routes.HISTORY) },
                 )
             }
             composable(Routes.STREAMS) {
@@ -230,6 +235,13 @@ private fun AppContent(
                 PlaylistsScreen(
                     library = library,
                     onOpenPlaylist = { id -> navController.navigate(Routes.playlist(id)) },
+                )
+            }
+            composable(Routes.HISTORY) {
+                HistoryScreen(
+                    library = library,
+                    playback = playback,
+                    onBack = { navController.popBackStack() },
                 )
             }
             composable(Routes.SETTINGS) {

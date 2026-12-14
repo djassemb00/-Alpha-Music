@@ -23,8 +23,8 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -34,9 +34,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.PlaylistEntity
+import com.djassemb00.alphamusic.data.model.isLive
+import com.djassemb00.alphamusic.data.model.toLiveSong
 import com.djassemb00.alphamusic.data.model.toSong
+import com.djassemb00.alphamusic.playback.Playable
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
 import com.djassemb00.alphamusic.ui.components.SongRowWithMenu
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 
@@ -57,7 +61,21 @@ fun PlaylistDetailScreen(
         playlist = library.getPlaylist(playlistId)
     }
 
-    val songs = remember(storedSongs) { storedSongs.map { it.toSong() } }
+    // Unified queue: local files and online songs keep their stored order.
+    val playables = remember(storedSongs) {
+        storedSongs.map { entity ->
+            if (entity.isLive) {
+                Playable.Online(entity.toLiveSong())
+            } else {
+                Playable.Local(entity.toSong())
+            }
+        }
+    }
+
+    fun playAt(mediaId: String) {
+        val index = playables.indexOfFirst { it.mediaId == mediaId }
+        library.playerController.playMixed(playables, index.coerceAtLeast(0))
+    }
 
     Scaffold(
         modifier = modifier,
@@ -73,9 +91,9 @@ fun PlaylistDetailScreen(
                     }
                 },
                 actions = {
-                    if (songs.isNotEmpty()) {
+                    if (playables.isNotEmpty()) {
                         IconButton(
-                            onClick = { library.playerController.playSongs(songs, 0) },
+                            onClick = { library.playerController.playMixed(playables, 0) },
                         ) {
                             Icon(
                                 imageVector = Icons.Default.PlayArrow,
@@ -84,7 +102,7 @@ fun PlaylistDetailScreen(
                         }
                         FilledTonalIconButton(
                             onClick = {
-                                library.playerController.playSongs(songs, 0)
+                                library.playerController.playMixed(playables, 0)
                                 library.playerController.toggleShuffle()
                             },
                             modifier = Modifier.padding(horizontal = 4.dp),
@@ -100,7 +118,7 @@ fun PlaylistDetailScreen(
             )
         },
     ) { padding ->
-        if (songs.isEmpty()) {
+        if (playables.isEmpty()) {
             EmptyState(
                 title = stringResource(R.string.playlist_empty_title),
                 text = stringResource(R.string.playlist_empty_text),
@@ -112,19 +130,28 @@ fun PlaylistDetailScreen(
                 contentPadding = PaddingValues(vertical = 4.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp),
             ) {
-                items(songs, key = { it.id }) { song ->
-                    SongRowWithMenu(
-                        song = song,
-                        library = library,
-                        isCurrent = playback.mediaId == song.mediaId,
-                        onClick = {
-                            val index = songs.indexOfFirst { it.id == song.id }
-                            library.playerController.playSongs(songs, index.coerceAtLeast(0))
-                        },
-                        onRemove = {
-                            library.removeSongFromPlaylist(playlistId, song.id)
-                        },
-                    )
+                items(storedSongs, key = { it.mediaId }) { entity ->
+                    if (entity.isLive) {
+                        LiveSongRowWithMenu(
+                            song = entity.toLiveSong(),
+                            library = library,
+                            isCurrent = playback.mediaId == entity.mediaId,
+                            onClick = { playAt(entity.mediaId) },
+                            onRemove = {
+                                library.removeSongFromPlaylist(playlistId, entity.mediaId)
+                            },
+                        )
+                    } else {
+                        SongRowWithMenu(
+                            song = entity.toSong(),
+                            library = library,
+                            isCurrent = playback.mediaId == entity.mediaId,
+                            onClick = { playAt(entity.mediaId) },
+                            onRemove = {
+                                library.removeSongFromPlaylist(playlistId, entity.mediaId)
+                            },
+                        )
+                    }
                 }
             }
         }

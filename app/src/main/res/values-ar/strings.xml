@@ -122,6 +122,15 @@
     <string name="show_more">عرض المزيد</string>
     <string name="show_less">عرض أقل</string>
     <string name="search_section_local">على جهازك</string>
+    <string name="nav_history">السجل</string>
+    <string name="history_title">سجل الاستماع</string>
+    <string name="total_listening">إجمالي وقت الاستماع</string>
+    <string name="most_played">الأكثر تشغيلاً</string>
+    <string name="plays_count">عدد مرات التشغيل: %1$d</string>
+    <string name="history_empty_title">لا يوجد سجل بعد</string>
+    <string name="history_empty_text">الأغاني التي تشغّلها ستظهر هنا.</string>
+    <string name="show_all">عرض الكل</string>
+    <string name="sort_date_added">أُضيفت حديثاً</string>
     <string name="add_stream">إضافة محطة</string>
     <string name="stream_name">اسم المحطة</string>
     <string name="stream_url">رابط البث</string>

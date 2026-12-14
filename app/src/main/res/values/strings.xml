@@ -122,6 +122,15 @@
     <string name="show_more">Show more</string>
     <string name="show_less">Show less</string>
     <string name="search_section_local">On this device</string>
+    <string name="nav_history">History</string>
+    <string name="history_title">Listening history</string>
+    <string name="total_listening">Total listening</string>
+    <string name="most_played">Most played</string>
+    <string name="plays_count">Played %1$d times</string>
+    <string name="history_empty_title">No history yet</string>
+    <string name="history_empty_text">Songs you play will appear here.</string>
+    <string name="show_all">Show all</string>
+    <string name="sort_date_added">Recently added</string>
     <string name="add_stream">Add stream</string>
     <string name="stream_name">Station name</string>
     <string name="stream_url">Stream URL</string>

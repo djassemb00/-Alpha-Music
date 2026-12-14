@@ -52,6 +52,19 @@ data class QueueEntry(
     val isCurrent: Boolean,
 )
 
+/** A queue item that may be a local file or an online (live) song. */
+sealed class Playable {
+    abstract val mediaId: String
+
+    data class Local(val song: Song) : Playable() {
+        override val mediaId: String get() = song.mediaId
+    }
+
+    data class Online(val song: LiveSong) : Playable() {
+        override val mediaId: String get() = song.mediaId
+    }
+}
+
 /**
  * Process-wide bridge between the UI and the [MediaController] connected to
  * [PlaybackService]. Owns the controller lifecycle and mirrors player state
@@ -144,6 +157,25 @@ class PlayerController(context: Context) {
         val index = startIndex.coerceIn(items.indices)
         player.setMediaItems(items, index, 0L)
         if (shuffle) player.shuffleModeEnabled = true
+        prepareAndPlay(player)
+    }
+
+    /**
+     * Plays a queue that may mix local and online songs (e.g. a playlist
+     * containing both), preserving their order.
+     */
+    fun playMixed(items: List<Playable>, startIndex: Int = 0) {
+        val player = controller ?: return
+        if (items.isEmpty()) return
+        liveQueue = items.filterIsInstance<Playable.Online>().map { it.song }
+        val mediaItems = items.map {
+            when (it) {
+                is Playable.Local -> it.song.toMediaItem()
+                is Playable.Online -> it.song.toMediaItem()
+            }
+        }
+        val index = startIndex.coerceIn(mediaItems.indices)
+        player.setMediaItems(mediaItems, index, 0L)
         prepareAndPlay(player)
     }
 

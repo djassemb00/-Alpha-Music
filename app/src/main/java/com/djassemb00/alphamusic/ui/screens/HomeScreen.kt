@@ -74,6 +74,7 @@ import com.djassemb00.alphamusic.data.model.toSong
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
 import com.djassemb00.alphamusic.ui.components.SongRowWithMenu
 import com.djassemb00.alphamusic.util.audioPermission
 import com.djassemb00.alphamusic.util.hasAudioPermission
@@ -108,6 +109,7 @@ private enum class SortMode(@StringRes val labelRes: Int) {
     TITLE(R.string.sort_title),
     ARTIST(R.string.sort_artist),
     DURATION(R.string.sort_duration),
+    DATE_ADDED(R.string.sort_date_added),
 }
 
 /**
@@ -142,6 +144,7 @@ fun HomeScreen(
     playback: PlaybackUiState,
     onOpenTab: (String) -> Unit,
     onOpenPlaylist: (Long) -> Unit,
+    onOpenHistory: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -182,6 +185,7 @@ fun HomeScreen(
             SortMode.TITLE -> filtered.sortedBy { it.title.lowercase() }
             SortMode.ARTIST -> filtered.sortedBy { it.artist.lowercase() }
             SortMode.DURATION -> filtered.sortedBy { it.durationMs }
+            SortMode.DATE_ADDED -> filtered.sortedByDescending { it.dateAdded }
             SortMode.DEFAULT -> filtered
         }
     }
@@ -367,7 +371,16 @@ fun HomeScreen(
                         // --------------------------------------- recents
                         if (recents.isNotEmpty()) {
                             item(key = "recent-header") {
-                                SectionTitle(stringResource(R.string.section_recent))
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                    verticalAlignment = Alignment.CenterVertically,
+                                ) {
+                                    SectionTitle(stringResource(R.string.section_recent))
+                                    TextButton(onClick = onOpenHistory) {
+                                        Text(stringResource(R.string.show_all))
+                                    }
+                                }
                             }
                             item(key = "recent-row") {
                                 SongCarousel(
@@ -456,8 +469,10 @@ fun HomeScreen(
                                 SectionTitle(stringResource(R.string.live_section))
                             }
                             items(searchLive.songs, key = { "s-live-${it.id}" }) { song ->
-                                SearchLiveRow(
+                                LiveSongRowWithMenu(
                                     song = song,
+                                    library = library,
+                                    isCurrent = playback.mediaId == song.mediaId,
                                     onClick = {
                                         val index = searchLive.songs.indexOfFirst { it.id == song.id }
                                         library.playerController.playLiveSongs(
@@ -465,6 +480,7 @@ fun HomeScreen(
                                             index.coerceAtLeast(0),
                                         )
                                     },
+                                    showDuration = false,
                                 )
                             }
                         }
@@ -658,51 +674,6 @@ private fun CarouselCard(
             overflow = TextOverflow.Ellipsis,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-    }
-}
-
-/** Compact row for a live-catalog result inside unified search. */
-@Composable
-private fun SearchLiveRow(
-    song: LiveSong,
-    onClick: () -> Unit,
-) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceVariant,
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clickable(onClick = onClick),
-    ) {
-        Row(
-            modifier = Modifier.padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Artwork(artworkUri = song.artworkUrl, size = 46)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = song.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurface,
-                )
-                Text(
-                    text = song.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = stringResource(R.string.play),
-                tint = MaterialTheme.colorScheme.primary,
-            )
-        }
     }
 }
 

@@ -8,6 +8,7 @@ import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
 import com.djassemb00.alphamusic.data.db.RecentPlayEntity
 import com.djassemb00.alphamusic.data.db.StreamEntity
+import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
 import com.djassemb00.alphamusic.data.model.toFavoriteEntity
@@ -55,7 +56,7 @@ class PlaylistsRepository(private val db: AppDatabase) {
             listOf(
                 PlaylistSongEntity(
                     playlistId = playlistId,
-                    songId = song.id,
+                    mediaId = song.mediaId,
                     position = dao.nextPosition(playlistId),
                     title = song.title,
                     artist = song.artist,
@@ -68,30 +69,86 @@ class PlaylistsRepository(private val db: AppDatabase) {
         )
     }
 
-    suspend fun removeSong(playlistId: Long, songId: Long) =
-        db.playlistDao().removeSong(playlistId, songId)
+    /** Adds an online (live) song; [PlaylistSongEntity.contentUri] keeps its stream endpoint. */
+    suspend fun addLiveSong(playlistId: Long, song: LiveSong) {
+        val dao = db.playlistDao()
+        dao.insertSongs(
+            listOf(
+                PlaylistSongEntity(
+                    playlistId = playlistId,
+                    mediaId = song.mediaId,
+                    position = dao.nextPosition(playlistId),
+                    title = song.title,
+                    artist = song.artist,
+                    album = "",
+                    artworkUri = song.artworkUrl,
+                    durationMs = song.durationMs,
+                    contentUri = song.streamUrl,
+                ),
+            ),
+        )
+    }
+
+    suspend fun removeSong(playlistId: Long, mediaId: String) =
+        db.playlistDao().removeSong(playlistId, mediaId)
 }
 
-/** Keeps the "Recently played" list (top 20) up to date. */
+/** Keeps the full listening history (local + online) with play counts. */
 class HistoryRepository(private val db: AppDatabase) {
 
     val recents: Flow<List<RecentPlayEntity>> = db.recentDao().observeAll()
 
-    suspend fun recordPlay(song: Song) {
+    /** Most-played songs (top 5) for the history screen. */
+    val topPlayed: Flow<List<RecentPlayEntity>> = db.recentDao().observeTop()
+
+    /** Sum of (duration × play count) across the whole history. */
+    val totalListeningMs: Flow<Long> = db.recentDao().observeTotalListeningMs()
+
+    suspend fun recordPlay(song: Song) = record(
+        mediaId = song.mediaId,
+        title = song.title,
+        artist = song.artist,
+        album = song.album,
+        artworkUri = song.artworkUri?.toString(),
+        durationMs = song.durationMs,
+        contentUri = song.uri.toString(),
+    )
+
+    suspend fun recordLivePlay(song: LiveSong) = record(
+        mediaId = song.mediaId,
+        title = song.title,
+        artist = song.artist,
+        album = "",
+        artworkUri = song.artworkUrl,
+        durationMs = song.durationMs,
+        contentUri = song.streamUrl,
+    )
+
+    private suspend fun record(
+        mediaId: String,
+        title: String,
+        artist: String,
+        album: String,
+        artworkUri: String?,
+        durationMs: Long,
+        contentUri: String,
+    ) {
         val dao = db.recentDao()
-        dao.insert(
-            RecentPlayEntity(
-                songId = song.id,
-                playedAt = System.currentTimeMillis(),
-                title = song.title,
-                artist = song.artist,
-                album = song.album,
-                artworkUri = song.artworkUri?.toString(),
-                durationMs = song.durationMs,
-                contentUri = song.uri.toString(),
-            ),
-        )
-        dao.trim()
+        val now = System.currentTimeMillis()
+        if (dao.bump(mediaId, now) == 0) {
+            dao.insert(
+                RecentPlayEntity(
+                    mediaId = mediaId,
+                    playedAt = now,
+                    title = title,
+                    artist = artist,
+                    album = album,
+                    artworkUri = artworkUri,
+                    durationMs = durationMs,
+                    contentUri = contentUri,
+                ),
+            )
+        }
     }
 }
 

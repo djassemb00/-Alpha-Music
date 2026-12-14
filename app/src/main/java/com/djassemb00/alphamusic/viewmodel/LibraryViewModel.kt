@@ -7,9 +7,11 @@ import com.djassemb00.alphamusic.AlphaMusicApp
 import com.djassemb00.alphamusic.data.db.FavoriteEntity
 import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
+import com.djassemb00.alphamusic.data.db.RecentPlayEntity
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
+import com.djassemb00.alphamusic.data.model.isLive
 import com.djassemb00.alphamusic.data.model.toSong
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -83,10 +85,22 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     val streams: StateFlow<List<Stream>> = streamsRepository.streams
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
-    /** Recently played songs (newest first), for the home screen carousel. */
+    /** Recently played local songs (newest first), for the home screen carousel. */
     val recentSongs: StateFlow<List<Song>> = historyRepository.recents
-        .map { list -> list.map { it.toSong() } }
+        .map { list -> list.filter { !it.isLive }.map { it.toSong() } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Full play history (newest first) for the history screen. */
+    val recentHistory: StateFlow<List<RecentPlayEntity>> = historyRepository.recents
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Most-played songs (top 5) for the history screen. */
+    val topPlayed: StateFlow<List<RecentPlayEntity>> = historyRepository.topPlayed
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Total listening time in milliseconds. */
+    val totalListeningMs: StateFlow<Long> = historyRepository.totalListeningMs
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0L)
 
     // ------------------------------------------------------ live music
 
@@ -170,8 +184,14 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 val mediaId = state.mediaId ?: return@collect
                 if (state.isPlaying && mediaId != lastRecorded && !mediaId.startsWith("stream-")) {
                     lastRecorded = mediaId
-                    songs.value.firstOrNull { it.mediaId == mediaId }?.let { song ->
-                        historyRepository.recordPlay(song)
+                    if (mediaId.startsWith("live-")) {
+                        playerController.liveQueue
+                            .firstOrNull { it.mediaId == mediaId }
+                            ?.let { historyRepository.recordLivePlay(it) }
+                    } else {
+                        songs.value.firstOrNull { it.mediaId == mediaId }?.let { song ->
+                            historyRepository.recordPlay(song)
+                        }
                     }
                 }
             }
@@ -215,8 +235,12 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch { playlistsRepository.addSong(playlistId, song) }
     }
 
-    fun removeSongFromPlaylist(playlistId: Long, songId: Long) {
-        viewModelScope.launch { playlistsRepository.removeSong(playlistId, songId) }
+    fun addLiveSongToPlaylist(playlistId: Long, song: LiveSong) {
+        viewModelScope.launch { playlistsRepository.addLiveSong(playlistId, song) }
+    }
+
+    fun removeSongFromPlaylist(playlistId: Long, mediaId: String) {
+        viewModelScope.launch { playlistsRepository.removeSong(playlistId, mediaId) }
     }
 
     fun playlistSongs(playlistId: Long): kotlinx.coroutines.flow.Flow<List<PlaylistSongEntity>> =

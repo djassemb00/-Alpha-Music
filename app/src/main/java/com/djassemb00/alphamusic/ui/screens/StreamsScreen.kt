@@ -56,6 +56,7 @@ import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
 import com.djassemb00.alphamusic.util.formatTime
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import java.net.URI
@@ -155,10 +156,10 @@ fun StreamsScreen(
                 }
             }
             items(live.songs, key = { "live-${it.id}" }) { song ->
-                LiveSongRow(
+                LiveSongRowWithMenu(
                     song = song,
+                    library = library,
                     isCurrent = playback.mediaId == song.mediaId,
-                    isFavorite = song.id in liveFavoriteIds,
                     onClick = {
                         val index = live.songs.indexOfFirst { it.id == song.id }
                         library.playerController.playLiveSongs(
@@ -166,7 +167,6 @@ fun StreamsScreen(
                             index.coerceAtLeast(0),
                         )
                     },
-                    onToggleFavorite = { library.toggleLiveFavorite(song) },
                 )
             }
 
@@ -264,92 +264,6 @@ private fun LiveSectionHeader(
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
-        }
-    }
-}
-
-@Composable
-private fun LiveSongRow(
-    song: LiveSong,
-    isCurrent: Boolean,
-    isFavorite: Boolean,
-    onClick: () -> Unit,
-    onToggleFavorite: () -> Unit,
-) {
-    Surface(
-        shape = MaterialTheme.shapes.medium,
-        color = if (isCurrent) {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)
-        } else {
-            MaterialTheme.colorScheme.surfaceVariant
-        },
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 4.dp)
-            .clickable(onClick = onClick),
-    ) {
-        Row(
-            modifier = Modifier.padding(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Artwork(artworkUri = song.artworkUrl, size = 46)
-            Spacer(Modifier.width(12.dp))
-            Column(Modifier.weight(1f)) {
-                Text(
-                    text = song.title,
-                    style = MaterialTheme.typography.bodyLarge,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = if (isCurrent) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurface
-                    },
-                )
-                Text(
-                    text = song.artist,
-                    style = MaterialTheme.typography.bodyMedium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            if (song.durationMs > 0) {
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = formatTime(song.durationMs),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
-            Spacer(Modifier.width(4.dp))
-            IconButton(onClick = onToggleFavorite) {
-                Icon(
-                    imageVector = if (isFavorite) {
-                        Icons.Default.Favorite
-                    } else {
-                        Icons.Default.FavoriteBorder
-                    },
-                    contentDescription = stringResource(
-                        if (isFavorite) {
-                            R.string.remove_from_favorites
-                        } else {
-                            R.string.add_to_favorites
-                        },
-                    ),
-                    tint = if (isFavorite) {
-                        MaterialTheme.colorScheme.primary
-                    } else {
-                        MaterialTheme.colorScheme.onSurfaceVariant
-                    },
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-            Icon(
-                imageVector = Icons.Default.PlayArrow,
-                contentDescription = stringResource(R.string.play),
-                tint = MaterialTheme.colorScheme.primary,
-            )
         }
     }
 }

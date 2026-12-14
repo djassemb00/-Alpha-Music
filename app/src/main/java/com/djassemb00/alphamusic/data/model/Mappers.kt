@@ -27,9 +27,9 @@ fun FavoriteEntity.toSong(): Song = Song(
     artworkUri = artworkUri?.let(Uri::parse),
 )
 
-/** Restores a stored snapshot back into a playable [Song]. */
+/** Restores a stored snapshot back into a playable local [Song]. */
 fun PlaylistSongEntity.toSong(): Song = Song(
-    id = songId,
+    id = mediaId.toLongOrNull() ?: 0L,
     title = title,
     artist = artist,
     album = album,
@@ -38,13 +38,29 @@ fun PlaylistSongEntity.toSong(): Song = Song(
     artworkUri = artworkUri?.let(Uri::parse),
 )
 
-/** Restores a stored snapshot back into a playable [Song]. */
+/** Restores a stored snapshot back into a playable local [Song]. */
 fun RecentPlayEntity.toSong(): Song = Song(
-    id = songId,
+    id = mediaId.toLongOrNull() ?: 0L,
     title = title,
     artist = artist,
     album = album,
     durationMs = durationMs,
     uri = Uri.parse(contentUri),
     artworkUri = artworkUri?.let(Uri::parse),
+)
+
+/** True when the snapshot stores an online (live) song. */
+val PlaylistSongEntity.isLive: Boolean get() = mediaId.startsWith("live-")
+
+/** True when the snapshot stores an online (live) song. */
+val RecentPlayEntity.isLive: Boolean get() = mediaId.startsWith("live-")
+
+/** Restores an online snapshot back into a playable [LiveSong]. */
+fun PlaylistSongEntity.toLiveSong(): LiveSong = LiveSong(
+    id = mediaId.removePrefix("live-"),
+    title = title,
+    artist = artist,
+    durationMs = durationMs,
+    artworkUrl = artworkUri,
+    streamUrl = contentUri,
 )

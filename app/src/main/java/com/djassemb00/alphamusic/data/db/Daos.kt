@@ -27,7 +27,7 @@ interface PlaylistDao {
 
     @Query(
         """SELECT p.id AS id, p.name AS name, p.createdAt AS createdAt,
-           COUNT(s.songId) AS songCount
+           COUNT(s.mediaId) AS songCount
            FROM playlists p LEFT JOIN playlist_songs s ON s.playlistId = p.id
            GROUP BY p.id ORDER BY p.createdAt DESC""",
     )
@@ -51,8 +51,8 @@ interface PlaylistDao {
     @Insert
     suspend fun insertSongs(songs: List<PlaylistSongEntity>)
 
-    @Query("DELETE FROM playlist_songs WHERE playlistId = :playlistId AND songId = :songId")
-    suspend fun removeSong(playlistId: Long, songId: Long)
+    @Query("DELETE FROM playlist_songs WHERE playlistId = :playlistId AND mediaId = :mediaId")
+    suspend fun removeSong(playlistId: Long, mediaId: String)
 
     @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_songs WHERE playlistId = :playlistId")
     suspend fun nextPosition(playlistId: Long): Int
@@ -67,11 +67,20 @@ interface RecentDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(recent: RecentPlayEntity)
 
+    /** Counts another play; returns 1 when the row already existed. */
     @Query(
-        """DELETE FROM recent_plays WHERE songId NOT IN
-           (SELECT songId FROM recent_plays ORDER BY playedAt DESC LIMIT 20)""",
+        """UPDATE recent_plays SET playedAt = :playedAt,
+           playCount = playCount + 1 WHERE mediaId = :mediaId""",
     )
-    suspend fun trim()
+    suspend fun bump(mediaId: String, playedAt: Long): Int
+
+    /** Most-played songs for the history screen. */
+    @Query("SELECT * FROM recent_plays ORDER BY playCount DESC, playedAt DESC LIMIT 5")
+    fun observeTop(): Flow<List<RecentPlayEntity>>
+
+    /** Total listening time — every play counts the song's full duration. */
+    @Query("SELECT COALESCE(SUM(durationMs * playCount), 0) FROM recent_plays")
+    fun observeTotalListeningMs(): Flow<Long>
 }
 
 @Dao

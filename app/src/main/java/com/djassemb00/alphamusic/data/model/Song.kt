@@ -15,6 +15,8 @@ data class Song(
     val artworkUri: Uri?,
     /** Genre tags from MediaStore, used by the mood filter chips. */
     val genres: List<String> = emptyList(),
+    /** When the file was added (MediaStore DATE_ADDED, ms), for sorting. */
+    val dateAdded: Long = 0L,
 ) {
     val mediaId: String get() = id.toString()
 }
