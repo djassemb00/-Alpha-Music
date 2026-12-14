@@ -64,3 +64,13 @@ fun PlaylistSongEntity.toLiveSong(): LiveSong = LiveSong(
     artworkUrl = artworkUri,
     streamUrl = contentUri,
 )
+
+/** Restores an online history snapshot back into a playable [LiveSong]. */
+fun RecentPlayEntity.toLiveSong(): LiveSong = LiveSong(
+    id = mediaId.removePrefix("live-"),
+    title = title,
+    artist = artist,
+    durationMs = durationMs,
+    artworkUrl = artworkUri,
+    streamUrl = contentUri,
+)

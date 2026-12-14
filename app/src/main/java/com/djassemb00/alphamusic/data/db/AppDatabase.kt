@@ -44,6 +44,62 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // v3: playlist_songs/recent_plays key moves from the local songId
+        // (Long) to a textual mediaId so online ("live-…") songs fit too,
+        // and recent_plays gains a playCount for the history stats.
+        private val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS playlist_songs_new (
+                        playlistId INTEGER NOT NULL,
+                        mediaId TEXT NOT NULL,
+                        position INTEGER NOT NULL,
+                        title TEXT NOT NULL,
+                        artist TEXT NOT NULL,
+                        album TEXT NOT NULL,
+                        artworkUri TEXT,
+                        durationMs INTEGER NOT NULL,
+                        contentUri TEXT NOT NULL,
+                        PRIMARY KEY(playlistId, mediaId)
+                    )""",
+                )
+                db.execSQL(
+                    """INSERT INTO playlist_songs_new
+                       (playlistId, mediaId, position, title, artist, album, artworkUri, durationMs, contentUri)
+                       SELECT playlistId, CAST(songId AS TEXT), position, title, artist, album, artworkUri, durationMs, contentUri
+                       FROM playlist_songs""",
+                )
+                db.execSQL("DROP TABLE playlist_songs")
+                db.execSQL("ALTER TABLE playlist_songs_new RENAME TO playlist_songs")
+                db.execSQL(
+                    "CREATE INDEX IF NOT EXISTS index_playlist_songs_playlistId ON playlist_songs (playlistId)",
+                )
+
+                db.execSQL("ALTER TABLE recent_plays RENAME TO recent_plays_old")
+                db.execSQL(
+                    """CREATE TABLE recent_plays (
+                        mediaId TEXT NOT NULL,
+                        playedAt INTEGER NOT NULL,
+                        title TEXT NOT NULL,
+                        artist TEXT NOT NULL,
+                        album TEXT NOT NULL,
+                        artworkUri TEXT,
+                        durationMs INTEGER NOT NULL,
+                        contentUri TEXT NOT NULL,
+                        playCount INTEGER NOT NULL,
+                        PRIMARY KEY(mediaId)
+                    )""",
+                )
+                db.execSQL(
+                    """INSERT INTO recent_plays
+                       (mediaId, playedAt, title, artist, album, artworkUri, durationMs, contentUri, playCount)
+                       SELECT CAST(songId AS TEXT), playedAt, title, artist, album, artworkUri, durationMs, contentUri, 1
+                       FROM recent_plays_old""",
+                )
+                db.execSQL("DROP TABLE recent_plays_old")
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
