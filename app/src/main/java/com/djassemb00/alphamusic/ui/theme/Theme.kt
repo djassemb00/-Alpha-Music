@@ -45,13 +45,30 @@ private val AppTypography = Typography(
     labelSmall = Typography().labelSmall.copy(letterSpacing = 0.4.sp),
 )
 
+/** Pure-black palette for OLED screens — the AMOLED theme option. */
+private val AmoledColors = DarkColors.copy(
+    background = Color.Black,
+    surface = Color.Black,
+    surfaceVariant = Color(0xFF141419),
+    surfaceContainerLowest = Color.Black,
+    surfaceContainerLow = Color(0xFF050505),
+    surfaceContainer = Color(0xFF0A0A0C),
+    surfaceContainerHigh = Color(0xFF101014),
+    surfaceContainerHighest = Color(0xFF16161B),
+)
+
 @Composable
 fun AlphaMusicTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Color? = null,
+    amoled: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val base = if (darkTheme) DarkColors else LightColors
+    val base = when {
+        amoled && darkTheme -> AmoledColors
+        darkTheme -> DarkColors
+        else -> LightColors
+    }
     val colorScheme = if (dynamicColor != null) {
         base.copy(
             primary = dynamicColor,

@@ -7,6 +7,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -148,18 +150,20 @@ private fun AppRoot() {
     val dynamicColorsOn by settings.dynamicColors.collectAsState()
     val darkTheme = when (themeMode) {
         SettingsRepository.MODE_LIGHT -> false
-        SettingsRepository.MODE_DARK -> true
+        SettingsRepository.MODE_DARK, SettingsRepository.MODE_AMOLED -> true
         else -> isSystemInDarkTheme()
     }
 
     AlphaMusicTheme(
         darkTheme = darkTheme,
         dynamicColor = if (dynamicColorsOn) dynamicColor else null,
+        amoled = themeMode == SettingsRepository.MODE_AMOLED,
     ) {
         AppContent(library, player, playback, settings)
     }
 }
 
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 private fun AppContent(
     library: LibraryViewModel,
@@ -216,7 +220,10 @@ private fun AppContent(
         }
     }
 
-    Box(Modifier.fillMaxSize()) {
+    SharedTransitionLayout(modifier = Modifier.fillMaxSize()) {
+        // Shared scope for the mini-player ⇄ full-screen artwork expansion.
+        val sharedScope = this
+        Box(Modifier.fillMaxSize()) {
         NavHost(
             navController = navController,
             startDestination = Routes.HOME,
@@ -308,6 +315,8 @@ private fun AppContent(
                     player = player,
                     library = library,
                     onBack = { navController.popBackStack() },
+                    sharedTransitionScope = sharedScope,
+                    animatedVisibilityScope = this@composable,
                 )
             }
         }
@@ -325,6 +334,8 @@ private fun AppContent(
                 modifier = Modifier
                     .align(miniPlayerAlignment)
                     .padding(miniPlayerPadding),
+                sharedTransitionScope = sharedScope,
+                animatedVisibilityScope = backStackEntry,
             )
 
             SideNavRail(
@@ -359,6 +370,7 @@ private fun AppContent(
                 }
             }
         }
+    }
     }
 }
 

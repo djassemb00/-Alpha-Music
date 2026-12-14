@@ -105,6 +105,7 @@
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
+    <string name="theme_amoled">AMOLED</string>
     <string name="dynamic_colors">Couleurs dynamiques</string>
     <string name="dynamic_colors_desc">Teinter le thème avec la pochette de l\'album</string>
     <string name="about">À propos</string>

@@ -14,7 +14,7 @@ class SettingsRepository(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences("app_settings", Context.MODE_PRIVATE)
 
-    /** One of [MODE_SYSTEM], [MODE_LIGHT] or [MODE_DARK]. */
+    /** One of [MODE_SYSTEM], [MODE_LIGHT], [MODE_DARK] or [MODE_AMOLED]. */
     private val _themeMode = MutableStateFlow(prefs.getString(KEY_THEME, MODE_SYSTEM) ?: MODE_SYSTEM)
     val themeMode: StateFlow<String> = _themeMode.asStateFlow()
 
@@ -36,6 +36,7 @@ class SettingsRepository(context: Context) {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
         const val MODE_DARK = "dark"
+        const val MODE_AMOLED = "amoled"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_DYNAMIC = "dynamic_colors"
     }

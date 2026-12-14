@@ -79,6 +79,11 @@ fun SettingsScreen(
                     selected = themeMode == SettingsRepository.MODE_DARK,
                     onClick = { settings.setThemeMode(SettingsRepository.MODE_DARK) },
                 )
+                ThemeChip(
+                    label = stringResource(R.string.theme_amoled),
+                    selected = themeMode == SettingsRepository.MODE_AMOLED,
+                    onClick = { settings.setThemeMode(SettingsRepository.MODE_AMOLED) },
+                )
             }
 
             Surface(

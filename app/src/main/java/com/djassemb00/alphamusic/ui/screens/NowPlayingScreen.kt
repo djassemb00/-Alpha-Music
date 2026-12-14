@@ -1,5 +1,8 @@
 package com.djassemb00.alphamusic.ui.screens
 
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.RepeatMode
@@ -87,6 +90,7 @@ import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.repository.Lyrics
 import com.djassemb00.alphamusic.playback.QueueEntry
 import com.djassemb00.alphamusic.ui.components.Artwork
+import com.djassemb00.alphamusic.ui.components.ArtworkBackdrop
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.ui.components.EqualizerDialog
 import com.djassemb00.alphamusic.util.formatTime
@@ -101,13 +105,15 @@ import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
  * time preview, transport controls with active-state pills, and an
  * "up next" card.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalSharedTransitionApi::class)
 @Composable
 fun NowPlayingScreen(
     player: PlayerViewModel,
     library: LibraryViewModel,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
     val playback by player.playback.collectAsState()
     val sleepRemainingMs by player.sleepRemainingMs.collectAsState()
@@ -200,6 +206,18 @@ fun NowPlayingScreen(
     // Artwork sized to the screen: big, but always fully visible.
     val artworkSize = (LocalConfiguration.current.screenWidthDp - 64).coerceIn(220, 360)
 
+    // Shared-element link with the mini player (cinematic expansion).
+    val artworkSharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedElement(
+                sharedContentState = rememberSharedContentState("artwork-${playback.mediaId}"),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+
     Scaffold(
         modifier = modifier,
         containerColor = containerColor,
@@ -239,16 +257,24 @@ fun NowPlayingScreen(
                 .fillMaxSize()
                 .padding(padding),
         ) {
-            // Immersive backdrop: artwork-tinted top fading into the base color.
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .background(
-                        Brush.verticalGradient(
-                            listOf(containerColor, MaterialTheme.colorScheme.background),
+            // Immersive backdrop: blurred artwork (API 31+) tinted by the
+            // animated color; where the blur is unavailable (older devices
+            // or no artwork) the plain gradient shows through unchanged.
+            Box(modifier = Modifier.fillMaxSize()) {
+                ArtworkBackdrop(artworkUri = playback.artworkUri)
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .background(
+                            Brush.verticalGradient(
+                                listOf(
+                                    containerColor.copy(alpha = 0.55f),
+                                    MaterialTheme.colorScheme.background,
+                                ),
+                            ),
                         ),
-                    ),
-            )
+                )
+            }
 
             if (!playback.hasMedia) {
                 EmptyState(
@@ -277,7 +303,7 @@ fun NowPlayingScreen(
                         Artwork(
                             artworkUri = playback.artworkUri,
                             size = artworkSize,
-                            modifier = Modifier
+                            modifier = artworkSharedModifier
                                 .graphicsLayer {
                                     scaleX = breathScale
                                     scaleY = breathScale

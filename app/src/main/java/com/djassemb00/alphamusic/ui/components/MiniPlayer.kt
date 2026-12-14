@@ -1,6 +1,9 @@
 package com.djassemb00.alphamusic.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
+import androidx.compose.animation.ExperimentalSharedTransitionApi
+import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
@@ -34,7 +37,10 @@ import com.djassemb00.alphamusic.playback.PlaybackUiState
 /**
  * Compact persistent player docked above the bottom navigation bar.
  * Slides in when playback starts and out when nothing is playing.
+ * Its artwork is the origin of the cinematic shared-element expansion
+ * into the full-screen player.
  */
+@OptIn(ExperimentalSharedTransitionApi::class)
 @Composable
 fun MiniPlayer(
     state: PlaybackUiState,
@@ -42,7 +48,21 @@ fun MiniPlayer(
     onNext: () -> Unit,
     onOpenNowPlaying: () -> Unit,
     modifier: Modifier = Modifier,
+    sharedTransitionScope: SharedTransitionScope? = null,
+    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
+    // Shared-element link matching the artwork on the full-screen player.
+    val artworkModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
+        with(sharedTransitionScope) {
+            Modifier.sharedElement(
+                sharedContentState = rememberSharedContentState("artwork-${state.mediaId}"),
+                animatedVisibilityScope = animatedVisibilityScope,
+            )
+        }
+    } else {
+        Modifier
+    }
+
     AnimatedVisibility(
         visible = state.hasMedia,
         enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
@@ -67,7 +87,11 @@ fun MiniPlayer(
                         .padding(horizontal = 12.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Artwork(artworkUri = state.artworkUri, size = 40)
+                    Artwork(
+                        artworkUri = state.artworkUri,
+                        size = 40,
+                        modifier = artworkModifier,
+                    )
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(

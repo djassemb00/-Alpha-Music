@@ -105,6 +105,7 @@
     <string name="theme_system">النظام</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>
+    <string name="theme_amoled">أسود AMOLED</string>
     <string name="dynamic_colors">الألوان الديناميكية</string>
     <string name="dynamic_colors_desc">تلوين الواجهة بلون غلاف الألبوم</string>
     <string name="about">حول التطبيق</string>
