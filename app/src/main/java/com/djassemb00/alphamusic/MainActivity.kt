@@ -50,6 +50,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -157,16 +158,50 @@ private fun AppRoot() {
         .container.settingsRepository
     val themeMode by settings.themeMode.collectAsState()
     val dynamicColorsOn by settings.dynamicColors.collectAsState()
+    val accentHex by settings.accentColor.collectAsState()
+    val nightEnabled by settings.nightScheduleEnabled.collectAsState()
+    val nightStartMin by settings.nightStartMin.collectAsState()
+    val nightEndMin by settings.nightEndMin.collectAsState()
+
+    // Re-evaluate the night schedule every minute (#26).
+    var minuteOfDay by remember {
+        mutableStateOf(
+            java.util.Calendar.getInstance().let {
+                it.get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                    it.get(java.util.Calendar.MINUTE)
+            },
+        )
+    }
+    LaunchedEffect(nightEnabled) {
+        while (true) {
+            kotlinx.coroutines.delay(60_000L)
+            val now = java.util.Calendar.getInstance()
+            minuteOfDay = now.get(java.util.Calendar.HOUR_OF_DAY) * 60 +
+                now.get(java.util.Calendar.MINUTE)
+        }
+    }
+    val withinNight = if (nightStartMin <= nightEndMin) {
+        minuteOfDay in nightStartMin until nightEndMin
+    } else {
+        minuteOfDay >= nightStartMin || minuteOfDay < nightEndMin
+    }
+
     val darkTheme = when (themeMode) {
         SettingsRepository.MODE_LIGHT -> false
         SettingsRepository.MODE_DARK, SettingsRepository.MODE_AMOLED -> true
-        else -> isSystemInDarkTheme()
+        else -> isSystemInDarkTheme() || (nightEnabled && withinNight)
+    }
+
+    // Manual accent color (#25): dynamic artwork color still wins above.
+    val accentColor = accentHex.takeIf { it.isNotBlank() }?.let { hex ->
+        runCatching { Color(android.graphics.Color.parseColor("#$hex")) }.getOrNull()
     }
 
     AlphaMusicTheme(
         darkTheme = darkTheme,
         dynamicColor = if (dynamicColorsOn) dynamicColor else null,
         amoled = themeMode == SettingsRepository.MODE_AMOLED,
+        accentColor = accentColor,
     ) {
         AppContent(library, player, playback, settings)
     }

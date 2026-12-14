@@ -62,6 +62,7 @@ fun AlphaMusicTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     dynamicColor: Color? = null,
     amoled: Boolean = false,
+    accentColor: Color? = null,
     content: @Composable () -> Unit,
 ) {
     val base = when {
@@ -69,10 +70,12 @@ fun AlphaMusicTheme(
         darkTheme -> DarkColors
         else -> LightColors
     }
-    val colorScheme = if (dynamicColor != null) {
+    // Dynamic artwork color wins, then the manual accent (#25).
+    val accent = dynamicColor ?: accentColor
+    val colorScheme = if (accent != null) {
         base.copy(
-            primary = dynamicColor,
-            onPrimary = if (dynamicColor.luminance() > 0.45f) {
+            primary = accent,
+            onPrimary = if (accent.luminance() > 0.45f) {
                 Color(0xFF141420)
             } else {
                 Color.White

@@ -126,6 +126,13 @@
     <string name="remaining_time_desc">Instead of the total duration in the player</string>
     <string name="shortcut_random">Play random</string>
     <string name="shortcut_favorites">Favorites</string>
+    <string name="accent_color">Accent color</string>
+    <string name="accent_none">Auto</string>
+    <string name="night_schedule">Night schedule</string>
+    <string name="night_schedule_desc">Dark theme automatically in the chosen hours</string>
+    <string name="night_from">From</string>
+    <string name="night_to">To</string>
+    <string name="ok">OK</string>
     <string name="sort">Sort</string>
     <string name="sort_default">Default</string>
     <string name="sort_title">Title</string>

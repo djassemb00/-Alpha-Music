@@ -126,6 +126,13 @@
     <string name="remaining_time_desc">بدل المدة الإجمالية في المشغّل</string>
     <string name="shortcut_random">تشغيل عشوائي</string>
     <string name="shortcut_favorites">المفضلة</string>
+    <string name="accent_color">لون التمييز</string>
+    <string name="accent_none">تلقائي</string>
+    <string name="night_schedule">جدول الوضع الليلي</string>
+    <string name="night_schedule_desc">الوضع الداكن تلقائياً في الساعات المختارة</string>
+    <string name="night_from">من</string>
+    <string name="night_to">إلى</string>
+    <string name="ok">حسناً</string>
     <string name="sort">ترتيب</string>
     <string name="sort_default">الافتراضي</string>
     <string name="sort_title">الاسم</string>

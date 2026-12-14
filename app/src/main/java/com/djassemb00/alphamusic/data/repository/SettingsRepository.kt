@@ -30,6 +30,22 @@ class SettingsRepository(context: Context) {
     private val _showRemainingTime = MutableStateFlow(prefs.getBoolean(KEY_REMAINING, false))
     val showRemainingTime: StateFlow<Boolean> = _showRemainingTime.asStateFlow()
 
+    /** Manual accent color as RRGGBB hex ("" = follow dynamic/brand, #25). */
+    private val _accentColor = MutableStateFlow(prefs.getString(KEY_ACCENT, "") ?: "")
+    val accentColor: StateFlow<String> = _accentColor.asStateFlow()
+
+    /** Night schedule: dark theme inside the chosen hours (#26). */
+    private val _nightScheduleEnabled = MutableStateFlow(prefs.getBoolean(KEY_NIGHT, false))
+    val nightScheduleEnabled: StateFlow<Boolean> = _nightScheduleEnabled.asStateFlow()
+
+    /** Night window start in minutes after midnight (default 19:00). */
+    private val _nightStartMin = MutableStateFlow(prefs.getInt(KEY_NIGHT_START, 19 * 60))
+    val nightStartMin: StateFlow<Int> = _nightStartMin.asStateFlow()
+
+    /** Night window end in minutes after midnight (default 07:00). */
+    private val _nightEndMin = MutableStateFlow(prefs.getInt(KEY_NIGHT_END, 7 * 60))
+    val nightEndMin: StateFlow<Int> = _nightEndMin.asStateFlow()
+
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
         _themeMode.value = mode
@@ -50,6 +66,26 @@ class SettingsRepository(context: Context) {
         _showRemainingTime.value = enabled
     }
 
+    fun setAccentColor(hex: String) {
+        prefs.edit().putString(KEY_ACCENT, hex).apply()
+        _accentColor.value = hex
+    }
+
+    fun setNightScheduleEnabled(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NIGHT, enabled).apply()
+        _nightScheduleEnabled.value = enabled
+    }
+
+    fun setNightStartMin(min: Int) {
+        prefs.edit().putInt(KEY_NIGHT_START, min).apply()
+        _nightStartMin.value = min
+    }
+
+    fun setNightEndMin(min: Int) {
+        prefs.edit().putInt(KEY_NIGHT_END, min).apply()
+        _nightEndMin.value = min
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -59,5 +95,9 @@ class SettingsRepository(context: Context) {
         private const val KEY_DYNAMIC = "dynamic_colors"
         private const val KEY_CROSSFADE = "crossfade_ms"
         private const val KEY_REMAINING = "show_remaining_time"
+        private const val KEY_ACCENT = "accent_color"
+        private const val KEY_NIGHT = "night_schedule"
+        private const val KEY_NIGHT_START = "night_start_min"
+        private const val KEY_NIGHT_END = "night_end_min"
     }
 }

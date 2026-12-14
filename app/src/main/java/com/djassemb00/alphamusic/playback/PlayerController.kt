@@ -16,6 +16,7 @@ import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
+import com.djassemb00.alphamusic.widget.AlphaMusicWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -348,7 +349,8 @@ class PlayerController(context: Context) {
             return
         }
         val metadata = player.currentMediaItem?.mediaMetadata
-        _state.value = PlaybackUiState(
+        val previous = _state.value
+        val next = PlaybackUiState(
             isPlaying = player.isPlaying,
             title = metadata?.title?.toString(),
             artist = metadata?.artist?.toString(),
@@ -361,6 +363,14 @@ class PlayerController(context: Context) {
             queueSize = player.mediaItemCount,
             playbackSpeed = player.playbackParameters.speed,
         )
+        _state.value = next
+        // Keep the home screen widget in step with what is playing (#27).
+        if (previous.isPlaying != next.isPlaying ||
+            previous.mediaId != next.mediaId ||
+            previous.title != next.title
+        ) {
+            AlphaMusicWidgetProvider.updateSelf(appContext)
+        }
         updatePositionTicker(player.isPlaying)
     }
 

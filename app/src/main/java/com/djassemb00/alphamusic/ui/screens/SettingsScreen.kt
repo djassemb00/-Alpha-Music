@@ -1,5 +1,6 @@
 package com.djassemb00.alphamusic.ui.screens
 
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -8,20 +9,29 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.ExperimentalTimePickerApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -34,7 +44,7 @@ import com.djassemb00.alphamusic.data.repository.SettingsRepository
  * App settings: theme mode (system / light / dark), the dynamic album-art
  * color effect, and an about section.
  */
-@OptIn(ExperimentalMaterial3Api::class)
+@OptIn(ExperimentalMaterial3Api::class, ExperimentalTimePickerApi::class)
 @Composable
 fun SettingsScreen(
     settings: SettingsRepository,
@@ -44,6 +54,12 @@ fun SettingsScreen(
     val dynamicColors by settings.dynamicColors.collectAsState()
     val crossfadeMs by settings.crossfadeMs.collectAsState()
     val showRemainingTime by settings.showRemainingTime.collectAsState()
+    val accentHex by settings.accentColor.collectAsState()
+    val nightEnabled by settings.nightScheduleEnabled.collectAsState()
+    val nightStartMin by settings.nightStartMin.collectAsState()
+    val nightEndMin by settings.nightEndMin.collectAsState()
+    var showStartPicker by remember { mutableStateOf(false) }
+    var showEndPicker by remember { mutableStateOf(false) }
     val context = LocalContext.current
     val version = remember {
         runCatching {
@@ -117,6 +133,42 @@ fun SettingsScreen(
                 }
             }
 
+            SectionLabel(stringResource(R.string.accent_color))
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                // First chip = auto (dynamic artwork color, then brand).
+                listOf(
+                    "", "5B3DF5", "E91E63", "F44336", "FF9800",
+                    "4CAF50", "00BFA6", "2196F3", "9C27B0",
+                ).forEach { hex ->
+                    val selected = accentHex.equals(hex, ignoreCase = true)
+                    Surface(
+                        shape = CircleShape,
+                        color = if (hex.isEmpty()) {
+                            MaterialTheme.colorScheme.surfaceVariant
+                        } else {
+                            androidx.compose.ui.graphics.Color(
+                                android.graphics.Color.parseColor("#$hex"),
+                            )
+                        },
+                        modifier = Modifier
+                            .size(32.dp)
+                            .border(
+                                width = 2.dp,
+                                color = if (selected) {
+                                    MaterialTheme.colorScheme.primary
+                                } else {
+                                    MaterialTheme.colorScheme.outline.copy(alpha = 0.4f)
+                                },
+                                shape = CircleShape,
+                            )
+                            .clickable { settings.setAccentColor(hex) },
+                    ) {}
+                }
+            }
+
             SectionLabel(stringResource(R.string.crossfade))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(0, 2_000, 5_000, 8_000).forEach { ms ->
@@ -164,6 +216,73 @@ fun SettingsScreen(
                         onCheckedChange = settings::setShowRemainingTime,
                     )
                 }
+            }
+
+            SectionLabel(stringResource(R.string.night_schedule))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.night_schedule),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = if (nightEnabled) {
+                                "${fmtMinutes(nightStartMin)} – ${fmtMinutes(nightEndMin)}"
+                            } else {
+                                stringResource(R.string.night_schedule_desc)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.padding(4.dp))
+                    Switch(
+                        checked = nightEnabled,
+                        onCheckedChange = settings::setNightScheduleEnabled,
+                    )
+                }
+            }
+            if (nightEnabled) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { showStartPicker = true }) {
+                        Text(
+                            text = "${stringResource(R.string.night_from)} " +
+                                fmtMinutes(nightStartMin),
+                        )
+                    }
+                    TextButton(onClick = { showEndPicker = true }) {
+                        Text(
+                            text = "${stringResource(R.string.night_to)} " +
+                                fmtMinutes(nightEndMin),
+                        )
+                    }
+                }
+            }
+
+            if (showStartPicker) {
+                NightTimePicker(
+                    initialHour = nightStartMin / 60,
+                    initialMinute = nightStartMin % 60,
+                    onConfirm = { h, m -> settings.setNightStartMin(h * 60 + m) },
+                    onDismiss = { showStartPicker = false },
+                )
+            }
+            if (showEndPicker) {
+                NightTimePicker(
+                    initialHour = nightEndMin / 60,
+                    initialMinute = nightEndMin % 60,
+                    onConfirm = { h, m -> settings.setNightEndMin(h * 60 + m) },
+                    onDismiss = { showEndPicker = false },
+                )
             }
 
             Spacer(Modifier.padding(6.dp))
@@ -216,5 +335,50 @@ private fun ThemeChip(
         selected = selected,
         onClick = onClick,
         label = { Text(label) },
+    )
+}
+
+/** Formats minutes-after-midnight as a 24h `HH:mm` label. */
+private fun fmtMinutes(totalMinutes: Int): String = String.format(
+    java.util.Locale.US,
+    "%02d:%02d",
+    (totalMinutes / 60) % 24,
+    totalMinutes % 60,
+)
+
+/** Small 24-hour time picker dialog used by the night schedule (#26). */
+@OptIn(ExperimentalTimePickerApi::class)
+@Composable
+private fun NightTimePicker(
+    initialHour: Int,
+    initialMinute: Int,
+    onConfirm: (Int, Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val state = rememberTimePickerState(
+        initialHour = initialHour,
+        initialMinute = initialMinute,
+        is24Hour = true,
+    )
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    onConfirm(state.hour, state.minute)
+                    onDismiss()
+                },
+            ) {
+                Text(stringResource(R.string.ok))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) {
+                Text(stringResource(R.string.cancel))
+            }
+        },
+        text = {
+            TimePicker(state = state)
+        },
     )
 }
