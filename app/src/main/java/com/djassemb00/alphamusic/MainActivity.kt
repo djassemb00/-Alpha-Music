@@ -93,9 +93,9 @@ import com.djassemb00.alphamusic.ui.screens.StreamsScreen
 import com.djassemb00.alphamusic.ui.theme.AlphaMusicTheme
 import com.djassemb00.alphamusic.util.audioPermission
 import com.djassemb00.alphamusic.util.notificationPermissionOrNull
+import androidx.core.util.Consumer
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
-import java.util.function.Consumer
 
 class MainActivity : ComponentActivity() {
 
