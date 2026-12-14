@@ -1,7 +1,6 @@
 package com.djassemb00.alphamusic.ui.components
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.animation.fadeIn
@@ -49,26 +48,25 @@ fun MiniPlayer(
     onOpenNowPlaying: () -> Unit,
     modifier: Modifier = Modifier,
     sharedTransitionScope: SharedTransitionScope? = null,
-    animatedVisibilityScope: AnimatedVisibilityScope? = null,
 ) {
-    // Shared-element link matching the artwork on the full-screen player.
-    val artworkModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
-        with(sharedTransitionScope) {
-            Modifier.sharedElement(
-                sharedContentState = rememberSharedContentState("artwork-${state.mediaId}"),
-                animatedVisibilityScope = animatedVisibilityScope,
-            )
-        }
-    } else {
-        Modifier
-    }
-
     AnimatedVisibility(
         visible = state.hasMedia,
         enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
         exit = slideOutVertically(targetOffsetY = { it }) + fadeOut(),
         modifier = modifier,
     ) {
+        // Shared-element link matching the artwork on the full-screen player.
+        val artworkModifier = if (sharedTransitionScope != null) {
+            with(sharedTransitionScope) {
+                Modifier.sharedElement(
+                    state = rememberSharedContentState("artwork-${state.mediaId}"),
+                    animatedVisibilityScope = this@AnimatedVisibility,
+                )
+            }
+        } else {
+            Modifier
+        }
+
         val progress = if (state.durationMs > 0) {
             (state.positionMs.toFloat() / state.durationMs).coerceIn(0f, 1f)
         } else {

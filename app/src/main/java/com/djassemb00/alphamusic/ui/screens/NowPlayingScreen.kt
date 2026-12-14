@@ -210,7 +210,7 @@ fun NowPlayingScreen(
     val artworkSharedModifier = if (sharedTransitionScope != null && animatedVisibilityScope != null) {
         with(sharedTransitionScope) {
             Modifier.sharedElement(
-                sharedContentState = rememberSharedContentState("artwork-${playback.mediaId}"),
+                state = rememberSharedContentState("artwork-${playback.mediaId}"),
                 animatedVisibilityScope = animatedVisibilityScope,
             )
         }

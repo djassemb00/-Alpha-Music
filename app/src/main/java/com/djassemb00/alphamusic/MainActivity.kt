@@ -335,7 +335,6 @@ private fun AppContent(
                     .align(miniPlayerAlignment)
                     .padding(miniPlayerPadding),
                 sharedTransitionScope = sharedScope,
-                animatedVisibilityScope = backStackEntry,
             )
 
             SideNavRail(
