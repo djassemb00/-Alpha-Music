@@ -118,6 +118,7 @@
     <string name="up_next">Up next</string>
     <string name="live_favorites">Live favorites</string>
     <string name="lyrics">Lyrics</string>
+    <string name="lyrics_not_found">No lyrics found for this song</string>
     <string name="show_more">Show more</string>
     <string name="show_less">Show less</string>
     <string name="search_section_local">On this device</string>

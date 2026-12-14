@@ -46,6 +46,10 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
     private val _lyricsLoading = MutableStateFlow(false)
     val lyricsLoading: StateFlow<Boolean> = _lyricsLoading.asStateFlow()
 
+    /** True once a lyrics lookup finished without finding anything. */
+    private val _lyricsNotFound = MutableStateFlow(false)
+    val lyricsNotFound: StateFlow<Boolean> = _lyricsNotFound.asStateFlow()
+
     private var lyricsJob: Job? = null
     private var lyricsMediaId: String? = null
 
@@ -54,19 +58,23 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         if (mediaId == null || mediaId == lyricsMediaId) return
         lyricsMediaId = mediaId
         _lyrics.value = null
+        _lyricsNotFound.value = false
         lyricsJob?.cancel()
         if (title.isNullOrBlank()) {
             _lyricsLoading.value = false
+            _lyricsNotFound.value = true
             return
         }
         lyricsJob = viewModelScope.launch {
             _lyricsLoading.value = true
-            _lyrics.value = lyricsRepository.lyricsFor(
+            val result = lyricsRepository.lyricsFor(
                 mediaId = mediaId,
                 title = title,
                 artist = artist.orEmpty(),
                 durationMs = durationMs,
             )
+            _lyrics.value = result
+            _lyricsNotFound.value = result == null
             _lyricsLoading.value = false
         }
     }

@@ -37,6 +37,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.QueueMusic
@@ -116,6 +117,7 @@ fun NowPlayingScreen(
     val liveFavorites by library.liveFavorites.collectAsState()
     val lyrics by player.lyrics.collectAsState()
     val lyricsLoading by player.lyricsLoading.collectAsState()
+    val lyricsNotFound by player.lyricsNotFound.collectAsState()
 
     // Fetch lyrics whenever the current song changes.
     LaunchedEffect(playback.mediaId, playback.title) {
@@ -539,9 +541,10 @@ fun NowPlayingScreen(
                     }
 
                     // Lyrics card: synced lines highlight with playback.
-                    if (lyricsLoading || lyrics != null) {
+                    if (lyricsLoading || lyrics != null || lyricsNotFound) {
                         LyricsCard(
                             lyrics = lyrics,
+                            notFound = lyricsNotFound,
                             positionMs = playback.positionMs,
                             expanded = lyricsExpanded,
                             onToggleExpanded = { lyricsExpanded = !lyricsExpanded },
@@ -699,6 +702,7 @@ fun NowPlayingScreen(
 @Composable
 private fun LyricsCard(
     lyrics: Lyrics?,
+    notFound: Boolean,
     positionMs: Long,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
@@ -728,6 +732,29 @@ private fun LyricsCard(
             Spacer(Modifier.size(4.dp))
 
             when {
+                lyrics == null && notFound -> {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 16.dp),
+                        horizontalArrangement = Arrangement.Center,
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.MusicNote,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.size(8.dp))
+                        Text(
+                            text = stringResource(R.string.lyrics_not_found),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+
                 lyrics == null -> {
                     LinearProgressIndicator(Modifier.fillMaxWidth())
                 }

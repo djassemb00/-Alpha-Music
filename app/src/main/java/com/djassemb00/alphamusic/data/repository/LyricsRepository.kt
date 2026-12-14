@@ -57,23 +57,45 @@ class LyricsRepository {
             httpGet(url)?.let { return parse(it) }
         }
 
-        // 2) Fallback: free-text search, first result that has lyrics.
-        return runCatching {
-            val q = URLEncoder.encode("$title $artist".trim(), "UTF-8")
-            val body = httpGet("https://lrclib.net/api/search?q=$q") ?: return null
-            val results = JSONObject(body).getJSONArray("results")
-            for (i in 0 until results.length()) {
-                val track = results.getJSONObject(i)
-                if (!track.optString("syncedLyrics").isNotBlank() &&
-                    !track.optString("plainLyrics").isNotBlank()
-                ) {
-                    continue
-                }
-                return parse(track.toString())
-            }
-            null
-        }.getOrNull()
+        // 2) Fallback: free-text search — "title artist" first, then the
+        // title alone, preferring a result whose title matches the song.
+        val queries = listOf("$title $artist".trim(), title.trim())
+            .distinct()
+            .filter { it.isNotEmpty() }
+        for (query in queries) {
+            searchBestMatch(query, title)?.let { return it }
+        }
+        return null
     }
+
+    /**
+     * One lrclib search pass: returns the first result whose title matches
+     * [wantedTitle], otherwise the first result that has any lyrics.
+     */
+    private fun searchBestMatch(query: String, wantedTitle: String): Lyrics? = runCatching {
+        val q = URLEncoder.encode(query, "UTF-8")
+        val body = httpGet("https://lrclib.net/api/search?q=$q") ?: return null
+        val results = JSONObject(body).getJSONArray("results")
+        val wanted = wantedTitle.trim().lowercase()
+        var firstWithLyrics: Lyrics? = null
+        for (i in 0 until results.length()) {
+            val track = results.getJSONObject(i)
+            if (track.optString("syncedLyrics").isBlank() &&
+                track.optString("plainLyrics").isBlank()
+            ) {
+                continue
+            }
+            val candidate = parse(track.toString()) ?: continue
+            val trackTitle = track.optString("title").trim().lowercase()
+            val matches = wanted.isNotEmpty() &&
+                (trackTitle == wanted ||
+                    trackTitle.contains(wanted) ||
+                    wanted.contains(trackTitle))
+            if (matches) return candidate
+            if (firstWithLyrics == null) firstWithLyrics = candidate
+        }
+        firstWithLyrics
+    }.getOrNull()
 
     private fun httpGet(url: String): String? {
         val connection = URL(url).openConnection() as HttpURLConnection

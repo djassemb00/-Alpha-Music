@@ -118,6 +118,7 @@
     <string name="up_next">التالي</string>
     <string name="live_favorites">المفضلة المباشرة</string>
     <string name="lyrics">الكلمات</string>
+    <string name="lyrics_not_found">لا توجد كلمات لهذه الأغنية</string>
     <string name="show_more">عرض المزيد</string>
     <string name="show_less">عرض أقل</string>
     <string name="search_section_local">على جهازك</string>
