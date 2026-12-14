@@ -24,7 +24,9 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
@@ -66,9 +68,65 @@ fun PlaylistsScreen(
     var createDialogOpen by remember { mutableStateOf(false) }
     var playlistToDelete by remember { mutableStateOf<PlaylistWithCount?>(null) }
 
+    // M3U import / export (#10).
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var exportingPlaylist by remember { mutableStateOf<PlaylistWithCount?>(null) }
+
+    val importLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.OpenDocument(),
+    ) { uri ->
+        if (uri != null) {
+            library.importM3u(uri) { added, skipped ->
+                val message = if (added < 0) {
+                    context.getString(R.string.m3u_import_failed)
+                } else {
+                    context.getString(R.string.m3u_import_result, added, skipped)
+                }
+                android.widget.Toast.makeText(
+                    context,
+                    message,
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+    }
+
+    val exportLauncher = androidx.activity.compose.rememberLauncherForActivityResult(
+        androidx.activity.result.contract.ActivityResultContracts.CreateDocument("audio/x-mpegurl"),
+    ) { uri ->
+        val playlist = exportingPlaylist
+        if (uri != null && playlist != null) {
+            library.exportPlaylist(playlist.id, uri) { count ->
+                val message = if (count == null) {
+                    context.getString(R.string.m3u_export_failed)
+                } else {
+                    context.getString(R.string.m3u_export_done, count)
+                }
+                android.widget.Toast.makeText(
+                    context,
+                    message,
+                    android.widget.Toast.LENGTH_SHORT,
+                ).show()
+            }
+        }
+        exportingPlaylist = null
+    }
+
     Scaffold(
         modifier = modifier,
-        topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_playlists)) }) },
+        topBar = {
+            TopAppBar(
+                title = { Text(stringResource(R.string.nav_playlists)) },
+                actions = {
+                    IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
+                        Icon(
+                            imageVector = Icons.Default.FileOpen,
+                            contentDescription = stringResource(R.string.import_m3u),
+                        )
+                    }
+                },
+            )
+        },
         floatingActionButton = {
             FloatingActionButton(onClick = { createDialogOpen = true }) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_playlist))
@@ -96,6 +154,10 @@ fun PlaylistsScreen(
                         library = library,
                         onClick = { onOpenPlaylist(playlist.id) },
                         onDelete = { playlistToDelete = playlist },
+                        onExport = {
+                            exportingPlaylist = playlist
+                            exportLauncher.launch("${playlist.name}.m3u")
+                        },
                     )
                 }
             }
@@ -155,6 +217,7 @@ private fun PlaylistTile(
     library: LibraryViewModel,
     onClick: () -> Unit,
     onDelete: () -> Unit,
+    onExport: () -> Unit,
 ) {
     // Cover = artwork of the playlist's first song (when it has one).
     var artworkUri by remember { mutableStateOf<String?>(null) }
@@ -188,6 +251,16 @@ private fun PlaylistTile(
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(56.dp),
+                    )
+                }
+                IconButton(
+                    onClick = onExport,
+                    modifier = Modifier.align(Alignment.TopStart).padding(2.dp),
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.Share,
+                        contentDescription = stringResource(R.string.export_m3u),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
                 IconButton(

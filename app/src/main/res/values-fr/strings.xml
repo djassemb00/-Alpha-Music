@@ -162,4 +162,16 @@
     <string name="preset_badge">Préréglage</string>
     <string name="live">DIRECT</string>
     <string name="delete_stream">Supprimer le flux</string>
+
+    <!-- Round 9: duplicate songs (#9) and M3U playlists (#10) -->
+    <string name="duplicates_title">Titres en double</string>
+    <string name="duplicates_empty">Aucun doublon — votre bibliothèque est propre !</string>
+    <string name="duplicates_summary">%1$d groupes · %2$d copies en trop</string>
+    <string name="duplicates_confirm">Supprimer les copies en trop</string>
+    <string name="import_m3u">Importer M3U</string>
+    <string name="export_m3u">Exporter M3U</string>
+    <string name="m3u_import_result">Ajoutés %1$d · ignorés %2$d</string>
+    <string name="m3u_import_failed">Échec de l’import — fichier invalide</string>
+    <string name="m3u_export_done">Playlist exportée (%1$d titres)</string>
+    <string name="m3u_export_failed">Échec de l’export</string>
 </resources>

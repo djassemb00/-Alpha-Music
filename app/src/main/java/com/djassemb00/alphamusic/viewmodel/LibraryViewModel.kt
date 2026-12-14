@@ -21,6 +21,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -269,6 +270,147 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     fun playlistSongs(playlistId: Long): kotlinx.coroutines.flow.Flow<List<PlaylistSongEntity>> =
         playlistsRepository.songsIn(playlistId)
+
+    // ------------------------------------------------------ duplicates (#9)
+
+    /**
+     * Groups local songs that look like copies of each other: same
+     * normalized title, artist and duration (to the second). Each group is
+     * sorted so the lowest MediaStore id is kept as the survivor.
+     */
+    fun findDuplicates(): List<List<Song>> = songs.value
+        .groupBy { song ->
+            val title = song.title.trim().lowercase()
+            val artist = song.artist.trim().lowercase()
+            "$title|$artist|${song.durationMs / 1000}"
+        }
+        .values
+        .filter { it.size > 1 }
+        .map { group -> group.sortedBy { it.id } }
+
+    /**
+     * Merges playlist and favorite references of every duplicate into its
+     * keeper, then asks the system to delete the extra files (#9). The
+     * callback receives the confirmation [android.content.IntentSender]
+     * (null on old APIs where rows were deleted directly, or when there
+     * was nothing to delete).
+     */
+    fun removeDuplicates(onReady: (android.content.IntentSender?) -> Unit) {
+        viewModelScope.launch {
+            val duplicateIds = mutableSetOf<Long>()
+            findDuplicates().forEach { group ->
+                val keeper = group.first()
+                group.drop(1).forEach { duplicate ->
+                    playlistsRepository.repointToKeeper(keeper, duplicate)
+                    val favoriteIds = _favoriteIds.value
+                    if (duplicate.id in favoriteIds) {
+                        if (keeper.id !in favoriteIds) {
+                            favoritesRepository.toggle(keeper, true)
+                        }
+                        favoritesRepository.toggle(duplicate, false)
+                    }
+                    duplicateIds += duplicate.id
+                }
+            }
+            _favoriteIds.value = favoritesRepository.favoriteIds()
+            onReady(musicRepository.createDeleteIntentSender(duplicateIds.toList()))
+        }
+    }
+
+    // ------------------------------------------------------- M3U files (#10)
+
+    /** Writes a playlist to [uri] as extended M3U; reports songs written. */
+    fun exportPlaylist(playlistId: Long, uri: android.net.Uri, onDone: (Int?) -> Unit) {
+        viewModelScope.launch {
+            val count = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val rows = playlistsRepository.songsIn(playlistId).first()
+                    val text = buildString {
+                        appendLine(com.djassemb00.alphamusic.data.util.M3u.HEADER)
+                        rows.forEach { row ->
+                            val location = if (row.mediaId.startsWith("live-")) {
+                                row.contentUri
+                            } else {
+                                row.mediaId.toLongOrNull()
+                                    ?.let { musicRepository.pathForId(it) }
+                                    ?: return@forEach
+                            }
+                            appendLine(
+                                com.djassemb00.alphamusic.data.util.M3u.renderLine(
+                                    durationMs = row.durationMs,
+                                    artist = row.artist,
+                                    title = row.title,
+                                    location = location,
+                                ),
+                            )
+                        }
+                    }
+                    check(musicRepository.writeText(uri, text)) { "write failed" }
+                    text.lineSequence().count { it.isNotBlank() && !it.startsWith("#") }
+                }.getOrNull()
+            }
+            onDone(count)
+        }
+    }
+
+    /**
+     * Reads an M3U picked with SAF: http(s) lines become live entries and
+     * local paths are resolved against MediaStore. Creates a playlist named
+     * after the file. [onDone] gets (-1, 0) when the file is unusable.
+     */
+    fun importM3u(uri: android.net.Uri, onDone: (added: Int, skipped: Int) -> Unit) {
+        viewModelScope.launch {
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val text = musicRepository.readText(uri)
+                val entries = text?.let {
+                    com.djassemb00.alphamusic.data.util.M3u.parse(it)
+                }
+                if (entries.isNullOrEmpty()) {
+                    return@withContext null
+                }
+                val name = musicRepository.displayName(uri)
+                    ?.substringBeforeLast('.')
+                    ?.takeIf { it.isNotBlank() }
+                    ?: "M3U"
+                val playlistId = playlistsRepository.create(name)
+                var added = 0
+                var skipped = 0
+                entries.forEach { entry ->
+                    val isUrl = entry.path.startsWith("http://") ||
+                        entry.path.startsWith("https://")
+                    val resolved = if (isUrl) {
+                        playlistsRepository.addLiveSong(
+                            playlistId,
+                            LiveSong(
+                                id = "m3u-${entry.path.hashCode()}",
+                                title = entry.title ?: entry.path,
+                                artist = entry.artist ?: "",
+                                durationMs = entry.durationSec.coerceAtLeast(0) * 1000,
+                                artworkUrl = null,
+                                streamUrl = entry.path,
+                            ),
+                        )
+                        true
+                    } else {
+                        val song = musicRepository.findByPath(entry.path)
+                        if (song != null) {
+                            playlistsRepository.addSong(playlistId, song)
+                            true
+                        } else {
+                            false
+                        }
+                    }
+                    if (resolved) added++ else skipped++
+                }
+                added to skipped
+            }
+            if (result == null) {
+                onDone(-1, 0)
+            } else {
+                onDone(result.first, result.second)
+            }
+        }
+    }
 
     // --------------------------------------------------- artists & albums
 

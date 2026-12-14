@@ -27,11 +27,13 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CopyAll
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
@@ -41,6 +43,7 @@ import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -160,6 +163,10 @@ fun HomeScreen(
     var mood by rememberSaveable { mutableStateOf(Mood.ALL) }
     var sortMode by rememberSaveable { mutableStateOf(SortMode.DEFAULT) }
 
+    // Duplicate songs dialog (#9).
+    var duplicatesOpen by rememberSaveable { mutableStateOf(false) }
+    var duplicateGroups by remember { mutableStateOf(emptyList<List<Song>>()) }
+
     // Multi-select deletion of local songs (long-press to enter).
     var selectionMode by remember { mutableStateOf(false) }
     var selectedIds by remember { mutableStateOf(setOf<Long>()) }
@@ -262,6 +269,17 @@ fun HomeScreen(
                         }
                     },
                     actions = {
+                        IconButton(
+                            onClick = {
+                                duplicateGroups = library.findDuplicates()
+                                duplicatesOpen = true
+                            },
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.CopyAll,
+                                contentDescription = stringResource(R.string.duplicates_title),
+                            )
+                        }
                         IconButton(onClick = { sortMenuOpen = true }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Sort,
@@ -599,6 +617,67 @@ fun HomeScreen(
                 }
             }
         }
+    }
+
+    if (duplicatesOpen) {
+        AlertDialog(
+            onDismissRequest = { duplicatesOpen = false },
+            title = { Text(stringResource(R.string.duplicates_title)) },
+            text = {
+                if (duplicateGroups.isEmpty()) {
+                    Text(stringResource(R.string.duplicates_empty))
+                } else {
+                    val extraCopies = duplicateGroups.sumOf { it.size - 1 }
+                    Column {
+                        Text(
+                            text = stringResource(
+                                R.string.duplicates_summary,
+                                duplicateGroups.size,
+                                extraCopies,
+                            ),
+                            style = MaterialTheme.typography.bodyMedium,
+                        )
+                        Spacer(Modifier.height(8.dp))
+                        Column(
+                            modifier = Modifier
+                                .height(240.dp)
+                                .verticalScroll(rememberScrollState()),
+                        ) {
+                            duplicateGroups.forEach { group ->
+                                val song = group.first()
+                                Text(
+                                    text = "${song.title} — ${song.artist}  ×${group.size}",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.padding(vertical = 2.dp),
+                                )
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        duplicatesOpen = false
+                        library.removeDuplicates { sender ->
+                            if (sender != null) {
+                                deleteLauncher.launch(
+                                    IntentSenderRequest.Builder(sender).build(),
+                                )
+                            }
+                        }
+                    },
+                ) {
+                    Text(stringResource(R.string.duplicates_confirm))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { duplicatesOpen = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 }
 

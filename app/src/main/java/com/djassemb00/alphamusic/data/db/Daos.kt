@@ -56,6 +56,24 @@ interface PlaylistDao {
 
     @Query("SELECT COALESCE(MAX(position), -1) + 1 FROM playlist_songs WHERE playlistId = :playlistId")
     suspend fun nextPosition(playlistId: Long): Int
+
+    /** All rows pointing at one media id, across playlists (duplicate merge #9). */
+    @Query("SELECT * FROM playlist_songs WHERE mediaId = :mediaId")
+    suspend fun rowsForMediaId(mediaId: String): List<PlaylistSongEntity>
+
+    /** Re-points a playlist row from a duplicate id to its keeper (#9). */
+    @Query(
+        """UPDATE playlist_songs
+           SET mediaId = :newId, contentUri = :newUri, artworkUri = :newArt
+           WHERE playlistId = :playlistId AND mediaId = :oldId""",
+    )
+    suspend fun repointSong(
+        playlistId: Long,
+        oldId: String,
+        newId: String,
+        newUri: String,
+        newArt: String?,
+    )
 }
 
 @Dao

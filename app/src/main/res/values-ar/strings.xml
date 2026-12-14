@@ -162,4 +162,16 @@
     <string name="preset_badge">مدمجة</string>
     <string name="live">مباشر</string>
     <string name="delete_stream">حذف المحطة</string>
+
+    <!-- Round 9: duplicate songs (#9) and M3U playlists (#10) -->
+    <string name="duplicates_title">أغاني مكررة</string>
+    <string name="duplicates_empty">لا توجد نسخ مكررة — مكتبتك نظيفة!</string>
+    <string name="duplicates_summary">%1$d مجموعات · %2$d نسخ زائدة</string>
+    <string name="duplicates_confirm">حذف النسخ الزائدة</string>
+    <string name="import_m3u">استيراد M3U</string>
+    <string name="export_m3u">تصدير M3U</string>
+    <string name="m3u_import_result">أُضيفت %1$d · فُقدت %2$d</string>
+    <string name="m3u_import_failed">تعذّر الاستيراد — ملف غير صالح</string>
+    <string name="m3u_export_done">تم تصدير القائمة (%1$d أغنية)</string>
+    <string name="m3u_export_failed">تعذّر التصدير</string>
 </resources>

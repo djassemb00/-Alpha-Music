@@ -91,6 +91,31 @@ class PlaylistsRepository(private val db: AppDatabase) {
 
     suspend fun removeSong(playlistId: Long, mediaId: String) =
         db.playlistDao().removeSong(playlistId, mediaId)
+
+    /**
+     * Re-points every playlist reference from [duplicate] to [keeper] (#9):
+     * rows whose playlist already contains the keeper are dropped, the rest
+     * are updated in place so no playlist loses a slot.
+     */
+    suspend fun repointToKeeper(keeper: Song, duplicate: Song) {
+        val dao = db.playlistDao()
+        val playlistsHoldingKeeper = dao.rowsForMediaId(keeper.mediaId)
+            .map { it.playlistId }
+            .toSet()
+        dao.rowsForMediaId(duplicate.mediaId).forEach { row ->
+            if (row.playlistId in playlistsHoldingKeeper) {
+                dao.removeSong(row.playlistId, row.mediaId)
+            } else {
+                dao.repointSong(
+                    playlistId = row.playlistId,
+                    oldId = row.mediaId,
+                    newId = keeper.mediaId,
+                    newUri = keeper.uri.toString(),
+                    newArt = keeper.artworkUri?.toString(),
+                )
+            }
+        }
+    }
 }
 
 /** Keeps the full listening history (local + online) with play counts. */

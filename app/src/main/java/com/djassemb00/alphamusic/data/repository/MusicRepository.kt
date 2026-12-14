@@ -160,4 +160,86 @@ class MusicRepository(private val context: Context) {
         }
         return result
     }
+
+    // ---------------------------------------------------- M3U support (#10)
+
+    /** Filesystem path of a MediaStore item, or null when unavailable. */
+    fun pathForId(id: Long): String? = runCatching {
+        context.contentResolver.query(
+            ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, id),
+            arrayOf(MediaStore.Audio.Media.DATA),
+            null,
+            null,
+            null,
+        )?.use { cursor -> if (cursor.moveToFirst()) cursor.getString(0) else null }
+    }.getOrNull()
+
+    /** Resolves an absolute file path back to a library song (M3U import). */
+    fun findByPath(path: String): Song? = runCatching {
+        val projection = arrayOf(
+            MediaStore.Audio.Media._ID,
+            MediaStore.Audio.Media.TITLE,
+            MediaStore.Audio.Media.ARTIST,
+            MediaStore.Audio.Media.ALBUM,
+            MediaStore.Audio.Media.DURATION,
+            MediaStore.Audio.Media.ALBUM_ID,
+            MediaStore.Audio.Media.DATE_ADDED,
+        )
+        context.contentResolver.query(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            projection,
+            "${MediaStore.Audio.Media.DATA} = ?",
+            arrayOf(path),
+            null,
+        )?.use { cursor ->
+            if (!cursor.moveToFirst()) return@use null
+            val id = cursor.getLong(0)
+            val albumId = cursor.getLong(5)
+            Song(
+                id = id,
+                title = cursor.getString(1).orEmpty(),
+                artist = cursor.getString(2).orEmpty(),
+                album = cursor.getString(3).orEmpty(),
+                durationMs = cursor.getLong(4),
+                uri = ContentUris.withAppendedId(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    id,
+                ),
+                artworkUri = if (albumId > 0) {
+                    ContentUris.withAppendedId(artworkBaseUri, albumId)
+                } else {
+                    null
+                },
+                dateAdded = cursor.getLong(6) * 1000,
+            )
+        }
+    }.getOrNull()
+
+    /** Reads a document picked with SAF as UTF-8 text (M3U import). */
+    fun readText(uri: Uri): String? = runCatching {
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            input.readBytes().toString(Charsets.UTF_8)
+        }
+    }.getOrNull()
+
+    /** Writes UTF-8 bytes to a SAF document (M3U export). */
+    fun writeText(uri: Uri, text: String): Boolean = runCatching {
+        context.contentResolver.openOutputStream(uri)?.use { output ->
+            output.write(text.toByteArray(Charsets.UTF_8))
+            true
+        } ?: false
+    }.getOrDefault(false)
+
+    /** Display name of a SAF document, used as the imported playlist name. */
+    fun displayName(uri: Uri): String? = runCatching {
+        context.contentResolver.query(
+            uri,
+            arrayOf(android.provider.OpenableColumns.DISPLAY_NAME),
+            null,
+            null,
+            null,
+        )?.use { cursor ->
+            if (cursor.moveToFirst()) cursor.getString(0) else null
+        }
+    }.getOrNull()
 }
