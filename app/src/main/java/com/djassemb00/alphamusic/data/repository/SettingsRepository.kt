@@ -61,7 +61,7 @@ class SettingsRepository(context: Context) {
     }
 
     fun setGaplessEnabled(enabled: Boolean) {
-        prefs.edit { putBoolean(KEY_GAPLESS, enabled) }
+        prefs.edit().putBoolean(KEY_GAPLESS, enabled).apply()
         _gaplessEnabled.value = enabled
     }
 

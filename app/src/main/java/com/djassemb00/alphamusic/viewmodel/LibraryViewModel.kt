@@ -116,6 +116,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     /** Most-played songs (top 5) for the history screen. */
     val topPlayed: StateFlow<List<RecentPlayEntity>> = historyRepository.topPlayed
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
      * Songs similar to what the listener plays most (#15): artists are
@@ -143,7 +144,6 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 .map { it.first }
                 .toList()
         }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Online songs from the listening history (newest first) — live tab. */
     val recentLive: StateFlow<List<LiveSong>> = historyRepository.recents
