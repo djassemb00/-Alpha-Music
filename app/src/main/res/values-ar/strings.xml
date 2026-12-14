@@ -7,6 +7,8 @@
     <string name="nav_streams">مباشر</string>
     <string name="nav_favorites">المفضلة</string>
     <string name="nav_playlists">قوائم التشغيل</string>
+    <string name="nav_artists">الفنانون</string>
+    <string name="nav_albums">الألبومات</string>
 
     <!-- Songs screen -->
     <string name="search_hint">ابحث عن أغنية…</string>

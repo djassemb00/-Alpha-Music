@@ -246,6 +246,22 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     fun playlistSongs(playlistId: Long): kotlinx.coroutines.flow.Flow<List<PlaylistSongEntity>> =
         playlistsRepository.songsIn(playlistId)
 
+    // --------------------------------------------------- artists & albums
+
+    /** Artist/album chosen for the detail screen, set right before navigating. */
+    var selectedArtist: String? = null
+        private set
+    var selectedAlbum: String? = null
+        private set
+
+    fun openArtist(name: String) {
+        selectedArtist = name
+    }
+
+    fun openAlbum(name: String) {
+        selectedAlbum = name
+    }
+
     // ----------------------------------------------------------- streams
 
     fun addStream(name: String, url: String) {

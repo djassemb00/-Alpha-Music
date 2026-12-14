@@ -73,6 +73,10 @@ import androidx.navigation.navArgument
 import com.djassemb00.alphamusic.data.repository.SettingsRepository
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.MiniPlayer
+import com.djassemb00.alphamusic.ui.screens.AlbumDetailScreen
+import com.djassemb00.alphamusic.ui.screens.AlbumsScreen
+import com.djassemb00.alphamusic.ui.screens.ArtistDetailScreen
+import com.djassemb00.alphamusic.ui.screens.ArtistsScreen
 import com.djassemb00.alphamusic.ui.screens.FavoritesScreen
 import com.djassemb00.alphamusic.ui.screens.HistoryScreen
 import com.djassemb00.alphamusic.ui.screens.HomeScreen
@@ -122,6 +126,10 @@ private object Routes {
     const val SETTINGS = "settings"
     const val PLAYLIST_DETAIL = "playlist/{playlistId}"
     const val HISTORY = "history"
+    const val ARTISTS = "artists"
+    const val ARTIST_DETAIL = "artist"
+    const val ALBUMS = "albums"
+    const val ALBUM_DETAIL = "album"
     const val NOW_PLAYING = "now_playing"
     fun playlist(id: Long) = "playlist/$id"
 }
@@ -239,6 +247,42 @@ private fun AppContent(
             }
             composable(Routes.HISTORY) {
                 HistoryScreen(
+                    library = library,
+                    playback = playback,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.ARTISTS) {
+                ArtistsScreen(
+                    library = library,
+                    playback = playback,
+                    onBack = { navController.popBackStack() },
+                    onOpenArtist = { name ->
+                        library.openArtist(name)
+                        navController.navigate(Routes.ARTIST_DETAIL)
+                    },
+                )
+            }
+            composable(Routes.ARTIST_DETAIL) {
+                ArtistDetailScreen(
+                    library = library,
+                    playback = playback,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.ALBUMS) {
+                AlbumsScreen(
+                    library = library,
+                    playback = playback,
+                    onBack = { navController.popBackStack() },
+                    onOpenAlbum = { name ->
+                        library.openAlbum(name)
+                        navController.navigate(Routes.ALBUM_DETAIL)
+                    },
+                )
+            }
+            composable(Routes.ALBUM_DETAIL) {
+                AlbumDetailScreen(
                     library = library,
                     playback = playback,
                     onBack = { navController.popBackStack() },

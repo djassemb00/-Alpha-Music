@@ -27,9 +27,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.QueueMusic
@@ -525,6 +527,8 @@ private fun ShortcutsGrid(
     val tiles = listOf(
         Tile(R.string.nav_favorites, Icons.Default.Favorite, "favorites"),
         Tile(R.string.nav_playlists, Icons.Default.QueueMusic, "playlists"),
+        Tile(R.string.nav_artists, Icons.Default.Person, "artists"),
+        Tile(R.string.nav_albums, Icons.Default.Album, "albums"),
         Tile(R.string.nav_streams, Icons.Default.Public, "streams"),
         Tile(R.string.radio_section, Icons.Default.Radio, "streams"),
     )

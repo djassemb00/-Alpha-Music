@@ -7,6 +7,8 @@
     <string name="nav_streams">Live</string>
     <string name="nav_favorites">Favorites</string>
     <string name="nav_playlists">Playlists</string>
+    <string name="nav_artists">Artists</string>
+    <string name="nav_albums">Albums</string>
 
     <!-- Songs screen -->
     <string name="search_hint">Search songs…</string>
