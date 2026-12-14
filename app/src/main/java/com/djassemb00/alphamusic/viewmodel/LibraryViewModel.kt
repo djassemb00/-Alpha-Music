@@ -12,6 +12,7 @@ import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
 import com.djassemb00.alphamusic.data.model.isLive
+import com.djassemb00.alphamusic.data.model.toLiveSong
 import com.djassemb00.alphamusic.data.model.toSong
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
@@ -104,6 +105,11 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     /** Most-played songs (top 5) for the history screen. */
     val topPlayed: StateFlow<List<RecentPlayEntity>> = historyRepository.topPlayed
+
+    /** Online songs from the listening history (newest first) — live tab. */
+    val recentLive: StateFlow<List<LiveSong>> = historyRepository.recents
+        .map { list -> list.filter { it.isLive }.map { it.toLiveSong() } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Total listening time in milliseconds. */
@@ -270,6 +276,41 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         selectedAlbum = name
     }
 
+    // ------------------------------------------------------ live artist
+
+    /** Audius artist chosen for the live artist page. */
+    var selectedLiveArtistId: String? = null
+        private set
+    var selectedLiveArtistName: String? = null
+        private set
+
+    private val _liveArtistState = MutableStateFlow(LiveArtistState())
+    val liveArtistState: StateFlow<LiveArtistState> = _liveArtistState.asStateFlow()
+
+    /** Loads the artist's tracks from Audius and remembers the selection. */
+    fun openLiveArtist(song: LiveSong) {
+        val id = song.artistId ?: return
+        selectedLiveArtistId = id
+        selectedLiveArtistName = song.artist
+        loadLiveArtistTracks(id)
+    }
+
+    /** Retries the last artist page load. */
+    fun retryLiveArtist() {
+        selectedLiveArtistId?.let(::loadLiveArtistTracks)
+    }
+
+    private fun loadLiveArtistTracks(id: String) {
+        _liveArtistState.value = LiveArtistState(loading = true)
+        viewModelScope.launch {
+            _liveArtistState.value = try {
+                LiveArtistState(songs = liveMusicRepository.artistTracks(id))
+            } catch (e: Exception) {
+                LiveArtistState(error = true)
+            }
+        }
+    }
+
     // ----------------------------------------------------------- streams
 
     fun addStream(name: String, url: String) {
@@ -286,5 +327,12 @@ data class LiveMusicState(
     val loading: Boolean = false,
     val error: Boolean = false,
     val query: String = "",
+    val songs: List<LiveSong> = emptyList(),
+)
+
+/** UI state for an Audius artist page. */
+data class LiveArtistState(
+    val loading: Boolean = false,
+    val error: Boolean = false,
     val songs: List<LiveSong> = emptyList(),
 )

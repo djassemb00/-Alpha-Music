@@ -31,6 +31,10 @@ data class LiveSong(
     val durationMs: Long,
     val artworkUrl: String?,
     val streamUrl: String,
+    /** Audius user id of the artist — enables the artist page. */
+    val artistId: String? = null,
+    /** Audius play count, used by the "top played worldwide" section. */
+    val playCount: Long = 0L,
 ) {
     val mediaId: String get() = "live-$id"
 }

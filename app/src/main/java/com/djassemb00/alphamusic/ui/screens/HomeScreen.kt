@@ -150,6 +150,7 @@ fun HomeScreen(
     onOpenTab: (String) -> Unit,
     onOpenPlaylist: (Long) -> Unit,
     onOpenHistory: () -> Unit,
+    onOpenLiveArtist: (LiveSong) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -517,6 +518,7 @@ fun HomeScreen(
                                         )
                                     },
                                     showDuration = false,
+                                    onOpenArtist = { onOpenLiveArtist(song) },
                                 )
                             }
                         }

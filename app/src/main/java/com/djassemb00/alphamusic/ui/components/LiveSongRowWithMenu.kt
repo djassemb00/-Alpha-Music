@@ -14,6 +14,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material3.DropdownMenu
@@ -40,7 +41,7 @@ import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 
 /**
  * Row for an online (live) song with a favorite toggle and a "more" menu
- * (add to playlist, optionally remove from the current playlist).
+ * (artist page, add to playlist, optionally remove from the current playlist).
  */
 @Composable
 fun LiveSongRowWithMenu(
@@ -51,6 +52,8 @@ fun LiveSongRowWithMenu(
     modifier: Modifier = Modifier,
     showDuration: Boolean = true,
     onRemove: (() -> Unit)? = null,
+    onOpenArtist: (() -> Unit)? = null,
+    playCountLabel: String? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var addToPlaylistOpen by remember { mutableStateOf(false) }
@@ -97,6 +100,21 @@ fun LiveSongRowWithMenu(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            if (playCountLabel != null) {
+                Spacer(Modifier.width(8.dp))
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(Modifier.width(2.dp))
+                Text(
+                    text = playCountLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
             if (showDuration && song.durationMs > 0) {
                 Spacer(Modifier.width(8.dp))
                 Text(
@@ -137,6 +155,18 @@ fun LiveSongRowWithMenu(
                     )
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    if (onOpenArtist != null && song.artistId != null) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.artist_page)) },
+                            leadingIcon = {
+                                Icon(Icons.Default.Person, contentDescription = null)
+                            },
+                            onClick = {
+                                menuOpen = false
+                                onOpenArtist()
+                            },
+                        )
+                    }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.add_to_playlist)) },
                         leadingIcon = {

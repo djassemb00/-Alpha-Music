@@ -79,6 +79,7 @@ import com.djassemb00.alphamusic.ui.screens.AlbumDetailScreen
 import com.djassemb00.alphamusic.ui.screens.AlbumsScreen
 import com.djassemb00.alphamusic.ui.screens.ArtistDetailScreen
 import com.djassemb00.alphamusic.ui.screens.ArtistsScreen
+import com.djassemb00.alphamusic.ui.screens.LiveArtistScreen
 import com.djassemb00.alphamusic.ui.screens.FavoritesScreen
 import com.djassemb00.alphamusic.ui.screens.HistoryScreen
 import com.djassemb00.alphamusic.ui.screens.HomeScreen
@@ -133,6 +134,7 @@ private object Routes {
     const val ALBUMS = "albums"
     const val ALBUM_DETAIL = "album"
     const val NOW_PLAYING = "now_playing"
+    const val LIVE_ARTIST = "live-artist"
     fun playlist(id: Long) = "playlist/$id"
 }
 
@@ -238,10 +240,21 @@ private fun AppContent(
                     onOpenTab = openTab,
                     onOpenPlaylist = { id -> navController.navigate(Routes.playlist(id)) },
                     onOpenHistory = { navController.navigate(Routes.HISTORY) },
+                    onOpenLiveArtist = { song ->
+                        library.openLiveArtist(song)
+                        navController.navigate(Routes.LIVE_ARTIST)
+                    },
                 )
             }
             composable(Routes.STREAMS) {
-                StreamsScreen(library = library, playback = playback)
+                StreamsScreen(
+                    library = library,
+                    playback = playback,
+                    onOpenLiveArtist = { song ->
+                        library.openLiveArtist(song)
+                        navController.navigate(Routes.LIVE_ARTIST)
+                    },
+                )
             }
             composable(Routes.FAVORITES) {
                 FavoritesScreen(library = library, playback = playback)
@@ -317,6 +330,13 @@ private fun AppContent(
                     onBack = { navController.popBackStack() },
                     sharedTransitionScope = sharedScope,
                     animatedVisibilityScope = this@composable,
+                )
+            }
+            composable(Routes.LIVE_ARTIST) {
+                LiveArtistScreen(
+                    library = library,
+                    playback = playback,
+                    onBack = { navController.popBackStack() },
                 )
             }
         }

@@ -118,6 +118,9 @@
     <string name="crossfade_desc">ثوانٍ للتلاشئ بين الأغاني</string>
     <string name="crossfade_off">معطّل</string>
     <string name="selected_count">%1$d محدد</string>
+    <string name="artist_page">صفحة الفنان</string>
+    <string name="recent_live">شوهد مؤخراً</string>
+    <string name="global_top_played">الأكثر تشغيلاً عالمياً</string>
     <string name="sort">ترتيب</string>
     <string name="sort_default">الافتراضي</string>
     <string name="sort_title">الاسم</string>

@@ -118,6 +118,9 @@
     <string name="crossfade_desc">Seconds to fade between songs</string>
     <string name="crossfade_off">Off</string>
     <string name="selected_count">%1$d selected</string>
+    <string name="artist_page">Artist page</string>
+    <string name="recent_live">Recently played</string>
+    <string name="global_top_played">Top played worldwide</string>
     <string name="sort">Sort</string>
     <string name="sort_default">Default</string>
     <string name="sort_title">Title</string>

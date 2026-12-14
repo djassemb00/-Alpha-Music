@@ -27,6 +27,11 @@ class LiveMusicRepository {
         fetch("/v1/tracks/search?query=$encoded&app_name=$APP_NAME&limit=30")
     }
 
+    /** All public tracks by one Audius artist (artist page). */
+    suspend fun artistTracks(artistId: String): List<LiveSong> = withContext(Dispatchers.IO) {
+        fetch("/v1/users/$artistId/tracks?app_name=$APP_NAME&limit=50")
+    }
+
     private fun fetch(path: String): List<LiveSong> {
         var lastError: Exception? = null
         for (host in HOSTS) {
@@ -71,6 +76,9 @@ class LiveMusicRepository {
                 durationMs = track.optLong("duration", 0L) * 1000L,
                 artworkUrl = artworkUrl,
                 streamUrl = "$host/v1/tracks/$id/stream?app_name=$APP_NAME",
+                artistId = track.optJSONObject("user")?.optString("id")
+                    ?.takeIf { it.isNotBlank() },
+                playCount = track.optLong("play_count", 0L),
             )
         }
         return songs

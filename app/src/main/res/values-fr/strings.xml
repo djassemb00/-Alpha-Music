@@ -118,6 +118,9 @@
     <string name="crossfade_desc">Secondes de fondu entre les morceaux</string>
     <string name="crossfade_off">Désactivé</string>
     <string name="selected_count">%1$d sélectionnés</string>
+    <string name="artist_page">Page de l\'artiste</string>
+    <string name="recent_live">Joué récemment</string>
+    <string name="global_top_played">Les plus joués dans le monde</string>
     <string name="sort">Trier</string>
     <string name="sort_default">Par défaut</string>
     <string name="sort_title">Titre</string>

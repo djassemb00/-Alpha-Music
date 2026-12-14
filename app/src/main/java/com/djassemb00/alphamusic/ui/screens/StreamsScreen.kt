@@ -57,6 +57,7 @@ import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
+import com.djassemb00.alphamusic.util.formatPlayCount
 import com.djassemb00.alphamusic.util.formatTime
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import java.net.URI
@@ -66,11 +67,25 @@ import java.net.URI
 fun StreamsScreen(
     library: LibraryViewModel,
     playback: PlaybackUiState,
+    onOpenLiveArtist: (LiveSong) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val streams by library.streams.collectAsState()
     val live by library.live.collectAsState()
     val liveFavorites by library.liveFavorites.collectAsState()
+    val recentLive by library.recentLive.collectAsState()
+
+    // Top played worldwide, derived from the trending payload (#13).
+    val globalTop = remember(live.songs, live.query) {
+        if (live.query.isNotBlank()) {
+            emptyList()
+        } else {
+            live.songs
+                .filter { it.playCount > 0 }
+                .sortedByDescending { it.playCount }
+                .take(10)
+        }
+    }
     val liveFavoriteIds = remember(liveFavorites) { liveFavorites.mapTo(HashSet()) { it.id } }
     var addDialogOpen by remember { mutableStateOf(false) }
     var streamToDelete by remember { mutableStateOf<Stream?>(null) }
@@ -155,6 +170,27 @@ fun StreamsScreen(
                     )
                 }
             }
+            if (globalTop.isNotEmpty()) {
+                item(key = "global-top-header") {
+                    SectionHeader(stringResource(R.string.global_top_played))
+                }
+                items(globalTop, key = { "top-${it.id}" }) { song ->
+                    LiveSongRowWithMenu(
+                        song = song,
+                        library = library,
+                        isCurrent = playback.mediaId == song.mediaId,
+                        onClick = {
+                            val index = globalTop.indexOfFirst { it.id == song.id }
+                            library.playerController.playLiveSongs(
+                                globalTop,
+                                index.coerceAtLeast(0),
+                            )
+                        },
+                        onOpenArtist = { onOpenLiveArtist(song) },
+                        playCountLabel = formatPlayCount(song.playCount),
+                    )
+                }
+            }
             items(live.songs, key = { "live-${it.id}" }) { song ->
                 LiveSongRowWithMenu(
                     song = song,
@@ -167,7 +203,30 @@ fun StreamsScreen(
                             index.coerceAtLeast(0),
                         )
                     },
+                    onOpenArtist = { onOpenLiveArtist(song) },
                 )
+            }
+
+            // ------------------------------------- recently played live (#12)
+            if (live.query.isBlank() && recentLive.isNotEmpty()) {
+                item(key = "recent-live-header") {
+                    SectionHeader(stringResource(R.string.recent_live))
+                }
+                items(recentLive.take(10), key = { "rl-${it.id}" }) { song ->
+                    LiveSongRowWithMenu(
+                        song = song,
+                        library = library,
+                        isCurrent = playback.mediaId == song.mediaId,
+                        onClick = {
+                            val index = recentLive.indexOfFirst { it.id == song.id }
+                            library.playerController.playLiveSongs(
+                                recentLive,
+                                index.coerceAtLeast(0),
+                            )
+                        },
+                        onOpenArtist = { onOpenLiveArtist(song) },
+                    )
+                }
             }
 
             // --------------------------------------------------- radio
