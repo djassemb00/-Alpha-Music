@@ -15,7 +15,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalTimePickerApi
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -44,7 +43,7 @@ import com.djassemb00.alphamusic.data.repository.SettingsRepository
  * App settings: theme mode (system / light / dark), the dynamic album-art
  * color effect, and an about section.
  */
-@OptIn(ExperimentalMaterial3Api::class, ExperimentalTimePickerApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     settings: SettingsRepository,
@@ -347,7 +346,7 @@ private fun fmtMinutes(totalMinutes: Int): String = String.format(
 )
 
 /** Small 24-hour time picker dialog used by the night schedule (#26). */
-@OptIn(ExperimentalTimePickerApi::class)
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun NightTimePicker(
     initialHour: Int,
