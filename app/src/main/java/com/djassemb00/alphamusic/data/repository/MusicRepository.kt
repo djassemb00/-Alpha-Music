@@ -2,8 +2,10 @@ package com.djassemb00.alphamusic.data.repository
 
 import android.content.ContentUris
 import android.content.Context
+import android.content.IntentSender
 import android.database.ContentObserver
 import android.net.Uri
+import android.os.Build
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
@@ -21,6 +23,29 @@ import kotlinx.coroutines.flow.flowOn
 class MusicRepository(private val context: Context) {
 
     private val artworkBaseUri: Uri = Uri.parse("content://media/external/audio/albumart")
+
+    /**
+     * Asks the system to delete the local songs with the given MediaStore
+     * ids. On API 30+ the platform shows its own confirmation sheet and
+     * this returns the [IntentSender] the UI must launch; on older versions
+     * the rows are deleted directly and null is returned.
+     */
+    fun createDeleteIntentSender(ids: List<Long>): IntentSender? {
+        if (ids.isEmpty()) return null
+        val uris = ids.map {
+            ContentUris.withAppendedId(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, it)
+        }
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            runCatching {
+                MediaStore.createDeleteRequest(context.contentResolver, uris).intentSender
+            }.getOrNull()
+        } else {
+            runCatching {
+                uris.forEach { uri -> context.contentResolver.delete(uri, null, null) }
+            }
+            null
+        }
+    }
 
     fun observeSongs(): Flow<List<Song>> = callbackFlow {
         val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {

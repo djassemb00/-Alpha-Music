@@ -22,6 +22,10 @@ class SettingsRepository(context: Context) {
     private val _dynamicColors = MutableStateFlow(prefs.getBoolean(KEY_DYNAMIC, true))
     val dynamicColors: StateFlow<Boolean> = _dynamicColors.asStateFlow()
 
+    /** Crossfade duration between songs in milliseconds (0 = off). */
+    private val _crossfadeMs = MutableStateFlow(prefs.getInt(KEY_CROSSFADE, 0))
+    val crossfadeMs: StateFlow<Int> = _crossfadeMs.asStateFlow()
+
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
         _themeMode.value = mode
@@ -32,6 +36,11 @@ class SettingsRepository(context: Context) {
         _dynamicColors.value = enabled
     }
 
+    fun setCrossfadeMs(ms: Int) {
+        prefs.edit().putInt(KEY_CROSSFADE, ms).apply()
+        _crossfadeMs.value = ms
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -39,5 +48,6 @@ class SettingsRepository(context: Context) {
         const val MODE_AMOLED = "amoled"
         private const val KEY_THEME = "theme_mode"
         private const val KEY_DYNAMIC = "dynamic_colors"
+        private const val KEY_CROSSFADE = "crossfade_ms"
     }
 }

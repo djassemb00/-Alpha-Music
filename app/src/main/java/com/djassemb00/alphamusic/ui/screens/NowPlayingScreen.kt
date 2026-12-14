@@ -12,6 +12,7 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -82,6 +83,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -96,6 +98,7 @@ import com.djassemb00.alphamusic.ui.components.EqualizerDialog
 import com.djassemb00.alphamusic.util.formatTime
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
+import kotlin.math.roundToInt
 
 /**
  * Full-screen player with an immersive, artwork-driven design:
@@ -658,20 +661,86 @@ fun NowPlayingScreen(
                 style = MaterialTheme.typography.titleLarge,
                 modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
             )
+            Text(
+                text = stringResource(R.string.queue_reorder_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp),
+            )
+
+            // Drag & drop state shared by every row of the sheet.
+            val rowHeightPx = with(LocalDensity.current) { 64.dp.toPx() }
+            var dragIndex by remember { mutableStateOf(-1) }
+            var dragOffsetPx by remember { mutableStateOf(0f) }
+            val dragTarget = if (dragIndex >= 0) {
+                (dragIndex + dragOffsetPx / rowHeightPx)
+                    .roundToInt()
+                    .coerceIn(0, (queueEntries.size - 1).coerceAtLeast(0))
+            } else {
+                -1
+            }
+
             LazyColumn(
                 modifier = Modifier
                     .fillMaxWidth()
                     .heightIn(max = 440.dp),
             ) {
                 items(queueEntries, key = { it.index }) { entry ->
+                    val index = entry.index
+                    val translationY = when {
+                        dragIndex < 0 -> 0f
+                        index == dragIndex -> dragOffsetPx
+                        dragIndex < dragTarget &&
+                            index in (dragIndex + 1)..dragTarget -> -rowHeightPx
+                        dragIndex > dragTarget &&
+                            index in dragTarget until dragIndex -> rowHeightPx
+                        else -> 0f
+                    }
                     Row(
                         modifier = Modifier
                             .fillMaxWidth()
+                            .height(64.dp)
+                            .graphicsLayer {
+                                this.translationY = translationY
+                                if (index == dragIndex) {
+                                    shadowElevation = 6.dp.toPx()
+                                }
+                            }
+                            .pointerInput(index, queueEntries.size) {
+                                detectDragGesturesAfterLongPress(
+                                    onDragStart = {
+                                        if (queueEntries.size > 1) {
+                                            dragIndex = index
+                                            dragOffsetPx = 0f
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        val from = dragIndex
+                                        val to = (from + dragOffsetPx / rowHeightPx)
+                                            .roundToInt()
+                                            .coerceIn(0, (queueEntries.size - 1).coerceAtLeast(0))
+                                        dragIndex = -1
+                                        dragOffsetPx = 0f
+                                        if (from in 0 until queueEntries.size && from != to) {
+                                            player.controller.moveQueueItem(from, to)
+                                            queueEntries = player.controller.queueSnapshot()
+                                        }
+                                    },
+                                    onDragCancel = {
+                                        dragIndex = -1
+                                        dragOffsetPx = 0f
+                                    },
+                                    onDrag = { change, amount ->
+                                        change.consume()
+                                        dragOffsetPx += amount.y
+                                    },
+                                )
+                            }
                             .clickable {
                                 player.controller.seekToItem(entry.index)
                                 queueOpen = false
                             }
-                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                            .padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         if (entry.isCurrent) {

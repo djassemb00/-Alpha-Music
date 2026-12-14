@@ -42,6 +42,7 @@ fun SettingsScreen(
 ) {
     val themeMode by settings.themeMode.collectAsState()
     val dynamicColors by settings.dynamicColors.collectAsState()
+    val crossfadeMs by settings.crossfadeMs.collectAsState()
     val context = LocalContext.current
     val version = remember {
         runCatching {
@@ -114,6 +115,26 @@ fun SettingsScreen(
                     )
                 }
             }
+
+            SectionLabel(stringResource(R.string.crossfade))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 2_000, 5_000, 8_000).forEach { ms ->
+                    ThemeChip(
+                        label = if (ms == 0) {
+                            stringResource(R.string.crossfade_off)
+                        } else {
+                            "${ms / 1000}s"
+                        },
+                        selected = crossfadeMs == ms,
+                        onClick = { settings.setCrossfadeMs(ms) },
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.crossfade_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
 
             Spacer(Modifier.padding(6.dp))
             SectionLabel(stringResource(R.string.about))

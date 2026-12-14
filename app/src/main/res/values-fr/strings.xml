@@ -113,6 +113,11 @@
     <string name="source_audius">Titres en direct propulsés par Audius</string>
     <string name="source_vivi">Inspiration du design : VIVI Music</string>
     <string name="queue_title">File d\'attente</string>
+    <string name="queue_reorder_hint">Maintenez un appui sur une ligne pour réorganiser</string>
+    <string name="crossfade">Fondu enchaîné</string>
+    <string name="crossfade_desc">Secondes de fondu entre les morceaux</string>
+    <string name="crossfade_off">Désactivé</string>
+    <string name="selected_count">%1$d sélectionnés</string>
     <string name="sort">Trier</string>
     <string name="sort_default">Par défaut</string>
     <string name="sort_title">Titre</string>

@@ -81,6 +81,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     init {
         controller.connect()
+        // Mirror the crossfade preference into the player.
+        viewModelScope.launch {
+            (application as AlphaMusicApp).container.settingsRepository.crossfadeMs.collect {
+                controller.crossfadeMs = it
+            }
+        }
         // Re-extract the accent color whenever the artwork changes.
         viewModelScope.launch {
             playback.collect { state ->

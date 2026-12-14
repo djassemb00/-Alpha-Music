@@ -113,6 +113,11 @@
     <string name="source_audius">Live songs powered by Audius</string>
     <string name="source_vivi">Design inspiration: VIVI Music</string>
     <string name="queue_title">Queue</string>
+    <string name="queue_reorder_hint">Long-press a row to reorder</string>
+    <string name="crossfade">Crossfade</string>
+    <string name="crossfade_desc">Seconds to fade between songs</string>
+    <string name="crossfade_off">Off</string>
+    <string name="selected_count">%1$d selected</string>
     <string name="sort">Sort</string>
     <string name="sort_default">Default</string>
     <string name="sort_title">Title</string>

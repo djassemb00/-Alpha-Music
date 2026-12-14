@@ -80,6 +80,42 @@ class PlayerController(context: Context) {
     private var connecting = false
     private var positionJob: Job? = null
 
+    /**
+     * Crossfade duration in milliseconds (0 = off), mirrored from the
+     * settings by [com.djassemb00.alphamusic.viewmodel.PlayerViewModel].
+     * Fades are applied by [fadeJob] with a short volume ramp at both
+     * ends of every track.
+     */
+    var crossfadeMs: Int = 0
+
+    private val fadeJob: Job = scope.launch {
+        while (true) {
+            val fade = crossfadeMs
+            val player = controller
+            if (player == null || fade <= 0) {
+                if (player != null && player.volume != 1f) player.volume = 1f
+                delay(500)
+                continue
+            }
+            if (!player.isPlaying) {
+                if (player.volume != 1f) player.volume = 1f
+                delay(250)
+                continue
+            }
+            val duration = player.duration
+            val position = player.currentPosition
+            if (duration > 0) {
+                val volume = when {
+                    position < fade -> position.toFloat() / fade
+                    position > duration - fade -> (duration - position).toFloat() / fade
+                    else -> 1f
+                }.coerceIn(0f, 1f)
+                if (player.volume != volume) player.volume = volume
+            }
+            delay(50)
+        }
+    }
+
     private val _state = MutableStateFlow(PlaybackUiState())
     val state: StateFlow<PlaybackUiState> = _state.asStateFlow()
 
@@ -281,6 +317,16 @@ class PlayerController(context: Context) {
             player.seekTo(index, 0L)
             syncState()
         }
+    }
+
+    /** Moves a queue item — drag & drop reordering in the queue sheet. */
+    fun moveQueueItem(fromIndex: Int, toIndex: Int) {
+        val player = controller ?: return
+        if (fromIndex == toIndex) return
+        if (fromIndex !in 0 until player.mediaItemCount) return
+        if (toIndex !in 0 until player.mediaItemCount) return
+        player.moveMediaItem(fromIndex, toIndex)
+        syncState()
     }
 
     // ---------------------------------------------------------------- state

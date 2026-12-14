@@ -113,6 +113,11 @@
     <string name="source_audius">الأغاني المباشرة مقدَّمة من Audius</string>
     <string name="source_vivi">التصميم مستوحى من VIVI Music</string>
     <string name="queue_title">قائمة التشغيل</string>
+    <string name="queue_reorder_hint">اضغط مطولاً على صف لإعادة الترتيب</string>
+    <string name="crossfade">التلاشئ بين الأغاني</string>
+    <string name="crossfade_desc">ثوانٍ للتلاشئ بين الأغاني</string>
+    <string name="crossfade_off">معطّل</string>
+    <string name="selected_count">%1$d محدد</string>
     <string name="sort">ترتيب</string>
     <string name="sort_default">الافتراضي</string>
     <string name="sort_title">الاسم</string>

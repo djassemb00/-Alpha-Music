@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -39,6 +40,9 @@ fun SongRowWithMenu(
     modifier: Modifier = Modifier,
     subtitle: String? = null,
     onRemove: (() -> Unit)? = null,
+    selectionMode: Boolean = false,
+    selected: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var addToPlaylistOpen by remember { mutableStateOf(false) }
@@ -53,7 +57,16 @@ fun SongRowWithMenu(
         onClick = onClick,
         modifier = modifier,
         subtitle = subtitle,
-        trailing = {
+        onLongClick = onLongClick,
+        trailing = if (selectionMode) {
+            {
+                Checkbox(
+                    checked = selected,
+                    onCheckedChange = { onClick() },
+                )
+            }
+        } else {
+            {
             Box {
                 IconButton(onClick = { library.toggleFavorite(song) }) {
                     Icon(
@@ -101,6 +114,7 @@ fun SongRowWithMenu(
                         )
                     }
                 }
+            }
             }
         },
     )

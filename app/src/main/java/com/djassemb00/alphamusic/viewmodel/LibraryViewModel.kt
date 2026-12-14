@@ -40,6 +40,14 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val liveFavoritesRepository = container.liveFavoritesRepository
     val playerController = container.playerController
 
+    /**
+     * Deletes local songs by MediaStore id. Returns an intent sender the
+     * UI must launch for the system confirmation (API 30+), or null when
+     * the rows were deleted directly (older versions).
+     */
+    fun deleteLocalSongs(ids: List<Long>): android.content.IntentSender? =
+        musicRepository.createDeleteIntentSender(ids)
+
     // ---------------------------------------------------- live favorites
 
     /** Online songs the user marked as favorites (kept outside the DB). */

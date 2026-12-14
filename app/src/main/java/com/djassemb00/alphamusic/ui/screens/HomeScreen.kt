@@ -1,9 +1,11 @@
 package com.djassemb00.alphamusic.ui.screens
 
+import android.app.Activity
 import android.content.Intent
 import android.net.Uri
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
 import androidx.compose.foundation.clickable
@@ -30,6 +32,7 @@ import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
@@ -156,9 +159,22 @@ fun HomeScreen(
     var mood by rememberSaveable { mutableStateOf(Mood.ALL) }
     var sortMode by rememberSaveable { mutableStateOf(SortMode.DEFAULT) }
 
+    // Multi-select deletion of local songs (long-press to enter).
+    var selectionMode by remember { mutableStateOf(false) }
+    var selectedIds by remember { mutableStateOf(setOf<Long>()) }
+
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestPermission(),
     ) { granted -> hasPermission = granted }
+
+    val deleteLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        if (result.resultCode == Activity.RESULT_OK) {
+            selectedIds = emptySet()
+            selectionMode = false
+        }
+    }
 
     val songs by library.filteredSongs.collectAsState()
     val recents by library.recentSongs.collectAsState()
@@ -427,17 +443,35 @@ fun HomeScreen(
                                 }
                             }
                         } else {
-                            items(displayed, key = { it.id }) { song ->
-                                SongRowWithMenu(
-                                    song = song,
-                                    library = library,
-                                    isCurrent = playback.mediaId == song.mediaId,
-                                    onClick = {
+                        items(displayed, key = { it.id }) { song ->
+                            SongRowWithMenu(
+                                song = song,
+                                library = library,
+                                isCurrent = playback.mediaId == song.mediaId,
+                                selectionMode = selectionMode,
+                                selected = song.id in selectedIds,
+                                onLongClick = {
+                                    selectionMode = true
+                                    selectedIds = selectedIds + song.id
+                                },
+                                onClick = {
+                                    if (selectionMode) {
+                                        selectedIds = if (song.id in selectedIds) {
+                                            selectedIds - song.id
+                                        } else {
+                                            selectedIds + song.id
+                                        }
+                                        if (selectedIds.isEmpty()) selectionMode = false
+                                    } else {
                                         val index = displayed.indexOfFirst { it.id == song.id }
-                                        library.playerController.playSongs(displayed, index.coerceAtLeast(0))
-                                    },
-                                )
-                            }
+                                        library.playerController.playSongs(
+                                            displayed,
+                                            index.coerceAtLeast(0),
+                                        )
+                                    }
+                                },
+                            )
+                        }
                         }
                     } else {
                         // Unified search: this device + live catalog + playlists.
@@ -508,6 +542,56 @@ fun HomeScreen(
                                     )
                                 }
                             }
+                        }
+                    }
+                }
+            }
+
+            // Floating action bar while multi-select is active.
+            if (selectionMode) {
+                Surface(
+                    shape = RoundedCornerShape(24.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    shadowElevation = 8.dp,
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(bottom = 16.dp),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        IconButton(onClick = {
+                            selectionMode = false
+                            selectedIds = emptySet()
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Close,
+                                contentDescription = stringResource(R.string.cancel),
+                            )
+                        }
+                        Text(
+                            text = stringResource(R.string.selected_count, selectedIds.size),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Spacer(Modifier.width(16.dp))
+                        IconButton(onClick = {
+                            val sender = library.deleteLocalSongs(selectedIds.toList())
+                            if (sender != null) {
+                                deleteLauncher.launch(
+                                    IntentSenderRequest.Builder(sender).build(),
+                                )
+                            } else {
+                                selectedIds = emptySet()
+                                selectionMode = false
+                            }
+                        }) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = stringResource(R.string.delete),
+                                tint = MaterialTheme.colorScheme.error,
+                            )
                         }
                     }
                 }
