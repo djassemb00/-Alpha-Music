@@ -35,6 +35,8 @@ data class LiveSong(
     val artistId: String? = null,
     /** Audius play count, used by the "top played worldwide" section. */
     val playCount: Long = 0L,
+    /** Whether Audius allows downloading this track (#14). */
+    val isDownloadable: Boolean = true,
 ) {
     val mediaId: String get() = "live-$id"
 }

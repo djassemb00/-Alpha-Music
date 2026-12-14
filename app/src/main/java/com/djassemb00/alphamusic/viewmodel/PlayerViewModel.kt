@@ -91,6 +91,12 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
                 controller.crossfadeMs = it
             }
         }
+        // Mirror the gapless preference (#20): it suppresses crossfade.
+        viewModelScope.launch {
+            (application as AlphaMusicApp).container.settingsRepository.gaplessEnabled.collect {
+                controller.gaplessEnabled = it
+            }
+        }
         // Re-extract the accent color whenever the artwork changes.
         viewModelScope.launch {
             playback.collect { state ->

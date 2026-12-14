@@ -34,10 +34,19 @@ class PlaybackService : MediaSessionService() {
             .setUsage(C.USAGE_MEDIA)
             .build()
 
+        // Gapless (#20): preload the upcoming item so transitions stay
+        // seamless. Read once when the player is created.
+        val gaplessOn = (application as com.djassemb00.alphamusic.AlphaMusicApp)
+            .container.settingsRepository.gaplessEnabled.value
+        val mediaSourceFactory =
+            androidx.media3.exoplayer.source.DefaultMediaSourceFactory().apply {
+                if (gaplessOn) setPreloadDurationMs(6_000L)
+            }
         val player = ExoPlayer.Builder(this)
             .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
+            .setMediaSourceFactory(mediaSourceFactory)
             .build()
 
         player.addAnalyticsListener(object : AnalyticsListener {

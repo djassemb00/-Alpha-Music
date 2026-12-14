@@ -174,4 +174,12 @@
     <string name="m3u_import_failed">تعذّر الاستيراد — ملف غير صالح</string>
     <string name="m3u_export_done">تم تصدير القائمة (%1$d أغنية)</string>
     <string name="m3u_export_failed">تعذّر التصدير</string>
+
+    <!-- Round 10: similar recommendations (#15), gapless (#20), live downloads (#14) -->
+    <string name="similar_section">شبيه بما استمعت</string>
+    <string name="gapless">التشغيل المتصل (Gapless)</string>
+    <string name="gapless_desc">انتقال سلس بين الأغاني — يُعطّل التلاشٍ</string>
+    <string name="download_song">تنزيل إلى المكتبة</string>
+    <string name="download_done">تم التنزيل إلى المكتبة</string>
+    <string name="download_failed">تعذّر التنزيل</string>
 </resources>

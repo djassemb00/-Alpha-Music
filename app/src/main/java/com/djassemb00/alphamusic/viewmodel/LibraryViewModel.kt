@@ -116,6 +116,33 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     /** Most-played songs (top 5) for the history screen. */
     val topPlayed: StateFlow<List<RecentPlayEntity>> = historyRepository.topPlayed
+
+    /**
+     * Songs similar to what the listener plays most (#15): artists are
+     * weighted by how often they appear in the play history (live plays
+     * count too), and tracks played recently are excluded so the section
+     * always offers something new.
+     */
+    val recommended: StateFlow<List<Song>> =
+        combine(songs, topPlayed) { library, history ->
+            if (library.isEmpty() || history.isEmpty()) return@combine emptyList()
+            val weights = mutableMapOf<String, Int>()
+            history.forEach { row ->
+                val key = row.artist.trim().lowercase()
+                if (key.isNotEmpty()) {
+                    weights[key] = (weights[key] ?: 0) + row.playCount
+                }
+            }
+            val playedRecently = history.map { it.mediaId }.toSet()
+            library.asSequence()
+                .filter { it.mediaId !in playedRecently }
+                .map { song -> song to (weights[song.artist.trim().lowercase()] ?: 0) }
+                .filter { it.second > 0 }
+                .sortedByDescending { it.second }
+                .take(10)
+                .map { it.first }
+                .toList()
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Online songs from the listening history (newest first) — live tab. */
@@ -262,6 +289,36 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     fun addLiveSongToPlaylist(playlistId: Long, song: LiveSong) {
         viewModelScope.launch { playlistsRepository.addLiveSong(playlistId, song) }
+    }
+
+    // ------------------------------------------------------- downloads (#14)
+
+    /**
+     * Saves an online song into the local Music/AlphaMusic folder so it
+     * appears in the library; shows a short result toast (#14).
+     */
+    fun downloadLiveSong(song: LiveSong) {
+        viewModelScope.launch {
+            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                musicRepository.downloadStream(
+                    url = song.streamUrl,
+                    title = song.title,
+                    artist = song.artist,
+                )
+            }
+            val app = getApplication<Application>()
+            android.widget.Toast.makeText(
+                app,
+                app.getString(
+                    if (ok) {
+                        com.djassemb00.alphamusic.R.string.download_done
+                    } else {
+                        com.djassemb00.alphamusic.R.string.download_failed
+                    },
+                ),
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+        }
     }
 
     fun removeSongFromPlaylist(playlistId: Long, mediaId: String) {

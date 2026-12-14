@@ -52,6 +52,7 @@ fun SettingsScreen(
     val themeMode by settings.themeMode.collectAsState()
     val dynamicColors by settings.dynamicColors.collectAsState()
     val crossfadeMs by settings.crossfadeMs.collectAsState()
+    val gaplessEnabled by settings.gaplessEnabled.collectAsState()
     val showRemainingTime by settings.showRemainingTime.collectAsState()
     val accentHex by settings.accentColor.collectAsState()
     val nightEnabled by settings.nightScheduleEnabled.collectAsState()
@@ -187,6 +188,36 @@ fun SettingsScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+
+            SectionLabel(stringResource(R.string.gapless))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.gapless),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.gapless_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.padding(4.dp))
+                    Switch(
+                        checked = gaplessEnabled,
+                        onCheckedChange = settings::setGaplessEnabled,
+                    )
+                }
+            }
 
             Surface(
                 shape = MaterialTheme.shapes.medium,

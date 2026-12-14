@@ -91,9 +91,15 @@ class PlayerController(context: Context) {
      */
     var crossfadeMs: Int = 0
 
+    /**
+     * When gapless playback is on (#20), track transitions must stay
+     * seamless, so the crossfade volume ramp is suppressed.
+     */
+    var gaplessEnabled: Boolean = true
+
     private val fadeJob: Job = scope.launch {
         while (true) {
-            val fade = crossfadeMs
+            val fade = if (gaplessEnabled) 0 else crossfadeMs
             val player = controller
             if (player == null || fade <= 0) {
                 if (player != null && player.volume != 1f) player.volume = 1f

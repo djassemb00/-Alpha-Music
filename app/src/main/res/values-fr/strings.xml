@@ -174,4 +174,12 @@
     <string name="m3u_import_failed">Échec de l’import — fichier invalide</string>
     <string name="m3u_export_done">Playlist exportée (%1$d titres)</string>
     <string name="m3u_export_failed">Échec de l’export</string>
+
+    <!-- Round 10: similar recommendations (#15), gapless (#20), live downloads (#14) -->
+    <string name="similar_section">Similaire à vos écoutes</string>
+    <string name="gapless">Lecture sans interruption</string>
+    <string name="gapless_desc">Transitions fluides entre les titres — désactive le fondu</string>
+    <string name="download_song">Télécharger vers la bibliothèque</string>
+    <string name="download_done">Téléchargé vers la bibliothèque</string>
+    <string name="download_failed">Échec du téléchargement</string>
 </resources>

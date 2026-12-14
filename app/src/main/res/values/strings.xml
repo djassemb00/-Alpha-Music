@@ -174,4 +174,12 @@
     <string name="m3u_import_failed">Import failed — invalid file</string>
     <string name="m3u_export_done">Playlist exported (%1$d songs)</string>
     <string name="m3u_export_failed">Export failed</string>
+
+    <!-- Round 10: similar recommendations (#15), gapless (#20), live downloads (#14) -->
+    <string name="similar_section">Similar to what you played</string>
+    <string name="gapless">Gapless playback</string>
+    <string name="gapless_desc">Seamless transitions between songs — turns crossfade off</string>
+    <string name="download_song">Download to library</string>
+    <string name="download_done">Downloaded to library</string>
+    <string name="download_failed">Download failed</string>
 </resources>

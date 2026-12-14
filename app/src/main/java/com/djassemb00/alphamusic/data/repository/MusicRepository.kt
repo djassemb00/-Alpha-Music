@@ -1,15 +1,19 @@
 package com.djassemb00.alphamusic.data.repository
 
 import android.content.ContentUris
+import android.content.ContentValues
 import android.content.Context
 import android.content.IntentSender
 import android.database.ContentObserver
 import android.net.Uri
 import android.os.Build
+import android.os.Environment
 import android.os.Handler
 import android.os.Looper
 import android.provider.MediaStore
 import com.djassemb00.alphamusic.data.model.Song
+import java.io.File
+import java.net.URL
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -242,4 +246,74 @@ class MusicRepository(private val context: Context) {
             if (cursor.moveToFirst()) cursor.getString(0) else null
         }
     }.getOrNull()
+
+    // -------------------------------------------------- live downloads (#14)
+
+    /**
+     * Copies an online stream into <Music>/AlphaMusic so it shows up in
+     * the local library. On Q+ the scoped-storage insert needs no
+     * permission; below that WRITE_EXTERNAL_STORAGE must be granted.
+     * Returns true when the file was fully written.
+     */
+    fun downloadStream(url: String, title: String, artist: String): Boolean {
+        val safeName = "$artist - $title"
+            .replace(Regex("[^\\p{L}\\p{N} _-]"), "")
+            .trim()
+            .ifBlank { "Audius" }
+        val ext = url.substringAfterLast('.', "")
+            .takeIf { it.length in 2..5 && it.all(Char::isLetterOrDigit) }
+            ?.lowercase()
+            ?: "mp3"
+        val resolver = context.contentResolver
+        var inserted: Uri? = null
+        return runCatching {
+            val values = ContentValues().apply {
+                put(MediaStore.Audio.Media.TITLE, title)
+                put(MediaStore.Audio.Media.ARTIST, artist)
+                put(MediaStore.Audio.Media.DISPLAY_NAME, "$safeName.$ext")
+                put(MediaStore.Audio.Media.MIME_TYPE, "audio/$ext")
+                put(MediaStore.Audio.Media.IS_MUSIC, 1)
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                values.put(
+                    MediaStore.Audio.Media.RELATIVE_PATH,
+                    "${Environment.DIRECTORY_MUSIC}/AlphaMusic",
+                )
+                values.put(MediaStore.Audio.Media.IS_PENDING, 1)
+            } else {
+                val dir = File(
+                    Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC),
+                    "AlphaMusic",
+                )
+                dir.mkdirs()
+                values.put(
+                    MediaStore.Audio.Media.DATA,
+                    File(dir, "$safeName.$ext").absolutePath,
+                )
+            }
+            val target = resolver.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, values)
+                ?: error("insert failed")
+            inserted = target
+            val connection = URL(url).openConnection().apply {
+                connectTimeout = 8_000
+                readTimeout = 60_000
+            }
+            connection.getInputStream().use { input ->
+                val output = resolver.openOutputStream(target) ?: error("no stream")
+                output.use { input.copyTo(it) }
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                resolver.update(
+                    target,
+                    ContentValues().apply { put(MediaStore.Audio.Media.IS_PENDING, 0) },
+                    null,
+                    null,
+                )
+            }
+            true
+        }.getOrElse {
+            inserted?.let { uri -> runCatching { resolver.delete(uri, null, null) } }
+            false
+        }
+    }
 }

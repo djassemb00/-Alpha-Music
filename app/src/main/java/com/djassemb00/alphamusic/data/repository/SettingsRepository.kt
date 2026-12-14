@@ -26,6 +26,10 @@ class SettingsRepository(context: Context) {
     private val _crossfadeMs = MutableStateFlow(prefs.getInt(KEY_CROSSFADE, 0))
     val crossfadeMs: StateFlow<Int> = _crossfadeMs.asStateFlow()
 
+    /** Gapless playback (#20): seamless transitions, crossfade suppressed. */
+    private val _gaplessEnabled = MutableStateFlow(prefs.getBoolean(KEY_GAPLESS, true))
+    val gaplessEnabled: StateFlow<Boolean> = _gaplessEnabled.asStateFlow()
+
     /** Show the remaining time instead of the total duration (#21). */
     private val _showRemainingTime = MutableStateFlow(prefs.getBoolean(KEY_REMAINING, false))
     val showRemainingTime: StateFlow<Boolean> = _showRemainingTime.asStateFlow()
@@ -54,6 +58,11 @@ class SettingsRepository(context: Context) {
     fun setDynamicColors(enabled: Boolean) {
         prefs.edit().putBoolean(KEY_DYNAMIC, enabled).apply()
         _dynamicColors.value = enabled
+    }
+
+    fun setGaplessEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean(KEY_GAPLESS, enabled) }
+        _gaplessEnabled.value = enabled
     }
 
     fun setCrossfadeMs(ms: Int) {
@@ -94,6 +103,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_THEME = "theme_mode"
         private const val KEY_DYNAMIC = "dynamic_colors"
         private const val KEY_CROSSFADE = "crossfade_ms"
+        private const val KEY_GAPLESS = "gapless_enabled"
         private const val KEY_REMAINING = "show_remaining_time"
         private const val KEY_ACCENT = "accent_color"
         private const val KEY_NIGHT = "night_schedule"

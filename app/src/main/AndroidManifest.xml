@@ -11,6 +11,10 @@
     <uses-permission
         android:name="android.permission.READ_EXTERNAL_STORAGE"
         android:maxSdkVersion="32" />
+    <!-- Writing live downloads to Music/AlphaMusic (#14), Android 9 and below -->
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <!-- Media playback notification -->
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />

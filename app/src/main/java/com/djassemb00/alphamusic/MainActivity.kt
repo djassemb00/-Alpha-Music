@@ -223,6 +223,11 @@ private fun AppContent(
         val permissions = buildList {
             add(audioPermission())
             notificationPermissionOrNull()?.let { add(it) }
+            // Writing downloads to the shared Music folder (#14) needs the
+            // legacy storage permission below Android 10 only.
+            if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.Q) {
+                add(android.Manifest.permission.WRITE_EXTERNAL_STORAGE)
+            }
         }
         permissionLauncher.launch(permissions.toTypedArray())
     }

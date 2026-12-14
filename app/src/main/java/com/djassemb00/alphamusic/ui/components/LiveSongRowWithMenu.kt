@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
@@ -164,6 +165,18 @@ fun LiveSongRowWithMenu(
                             onClick = {
                                 menuOpen = false
                                 onOpenArtist()
+                            },
+                        )
+                    }
+                    if (song.isDownloadable) {
+                        DropdownMenuItem(
+                            text = { Text(stringResource(R.string.download_song)) },
+                            leadingIcon = {
+                                Icon(Icons.Default.Download, contentDescription = null)
+                            },
+                            onClick = {
+                                menuOpen = false
+                                library.downloadLiveSong(song)
                             },
                         )
                     }

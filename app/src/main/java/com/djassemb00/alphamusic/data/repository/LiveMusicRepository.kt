@@ -80,6 +80,7 @@ class LiveMusicRepository {
                 artistId = track.optJSONObject("user")?.optString("id")
                     ?.takeIf { it.isNotBlank() },
                 playCount = track.optLong("play_count", 0L),
+                isDownloadable = track.optBoolean("is_downloadable", true),
             )
         }
         return songs

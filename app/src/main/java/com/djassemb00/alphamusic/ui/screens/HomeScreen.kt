@@ -192,6 +192,7 @@ fun HomeScreen(
     val searchLive by library.searchLive.collectAsState()
     val playlists by library.playlists.collectAsState()
     val query by library.query.collectAsState()
+    val recommended by library.recommended.collectAsState()
 
     // Playlists whose name matches the current search query.
     val matchedPlaylists = remember(playlists, query) {
@@ -426,6 +427,27 @@ fun HomeScreen(
                                         val index = recents.indexOfFirst { it.id == song.id }
                                         library.playerController.playSongs(
                                             recents,
+                                            index.coerceAtLeast(0),
+                                        )
+                                    },
+                                )
+                            }
+                        }
+
+                        // ----------------------------- similar to taste (#15)
+                        if (recommended.isNotEmpty()) {
+                            item(key = "similar-header") {
+                                SectionTitle(stringResource(R.string.similar_section))
+                            }
+                            item(key = "similar-row") {
+                                SongCarousel(
+                                    songs = recommended,
+                                    onClick = { song ->
+                                        val index = recommended.indexOfFirst {
+                                            it.id == song.id
+                                        }
+                                        library.playerController.playSongs(
+                                            recommended,
                                             index.coerceAtLeast(0),
                                         )
                                     },
