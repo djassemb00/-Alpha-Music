@@ -76,3 +76,17 @@ data class PlaylistWithCount(
     val createdAt: Long,
     val songCount: Int,
 )
+
+/**
+ * Bookkeeping for a song the app downloaded into Music/AlphaMusic for
+ * offline playback — powers the future Downloads screen (R14).
+ */
+@Entity(tableName = "app_downloads")
+data class AppDownloadEntity(
+    @PrimaryKey val mediaStoreId: Long,
+    val url: String,
+    val title: String,
+    val artist: String,
+    val sizeBytes: Long,
+    val downloadedAt: Long = System.currentTimeMillis(),
+)

@@ -14,8 +14,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         PlaylistSongEntity::class,
         StreamEntity::class,
         RecentPlayEntity::class,
+        AppDownloadEntity::class,
     ],
-    version = 3,
+    version = 4,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -24,6 +25,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun playlistDao(): PlaylistDao
     abstract fun streamDao(): StreamDao
     abstract fun recentDao(): RecentDao
+    abstract fun downloadDao(): DownloadDao
 
     companion object {
 
@@ -100,6 +102,23 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // v4: bookkeeping for songs downloaded for offline playback (R14).
+        private val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS app_downloads (
+                        mediaStoreId INTEGER NOT NULL,
+                        url TEXT NOT NULL,
+                        title TEXT NOT NULL,
+                        artist TEXT NOT NULL,
+                        sizeBytes INTEGER NOT NULL,
+                        downloadedAt INTEGER NOT NULL,
+                        PRIMARY KEY(mediaStoreId)
+                    )""",
+                )
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -110,7 +129,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "alpha_music.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
                     .build()
                     .also { instance = it }
             }

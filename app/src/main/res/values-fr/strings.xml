@@ -197,4 +197,8 @@
     <!-- Round 13: lyrics enrichment — manual editor -->
     <string name="lyrics_manual_add">Ajouter / modifier les paroles</string>
     <string name="lyrics_manual_hint">Collez les paroles ici — horodatage LRC pris en charge…</string>
+
+    <!-- Round 14: offline playback foundation — download queue + connectivity -->
+    <string name="download_queued">Ajouté à la file de téléchargement</string>
+    <string name="download_needs_network">Connectez-vous à Internet pour télécharger</string>
 </resources>

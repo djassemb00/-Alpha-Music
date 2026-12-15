@@ -4,6 +4,7 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.djassemb00.alphamusic.AlphaMusicApp
+import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.FavoriteEntity
 import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
@@ -15,6 +16,7 @@ import com.djassemb00.alphamusic.data.model.isLive
 import com.djassemb00.alphamusic.data.model.toLiveSong
 import com.djassemb00.alphamusic.data.model.toSong
 import com.djassemb00.alphamusic.data.repository.RadioStation
+import com.djassemb00.alphamusic.playback.DownloadState
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +43,42 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val historyRepository = container.historyRepository
     private val liveMusicRepository = container.liveMusicRepository
     private val liveFavoritesRepository = container.liveFavoritesRepository
+    private val offlineManager = container.offlineManager
     val playerController = container.playerController
+
+    /** Live download states keyed by stream url (R14). */
+    val downloadStates: StateFlow<Map<String, DownloadState>> = offlineManager.states
+
+    private var lastDownloadStates: Map<String, DownloadState> = emptyMap()
+
+    init {
+        // Toasts when a queued download finishes or fails (#14).
+        viewModelScope.launch {
+            offlineManager.states.collect { current ->
+                current.forEach { (url, state) ->
+                    val previous = lastDownloadStates[url]
+                    when {
+                        state is DownloadState.Done &&
+                            previous !is DownloadState.Done ->
+                            toast(R.string.download_done)
+                        state is DownloadState.Failed &&
+                            previous !is DownloadState.Failed ->
+                            toast(R.string.download_failed)
+                    }
+                }
+                lastDownloadStates = current
+            }
+        }
+    }
+
+    private fun toast(messageRes: Int) {
+        val app = getApplication<Application>()
+        android.widget.Toast.makeText(
+            app,
+            app.getString(messageRes),
+            android.widget.Toast.LENGTH_SHORT,
+        ).show()
+    }
 
     /**
      * Deletes local songs by MediaStore id. Returns an intent sender the
@@ -340,30 +377,21 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     // ------------------------------------------------------- downloads (#14)
 
     /**
-     * Saves an online song into the local Music/AlphaMusic folder so it
-     * appears in the library; shows a short result toast (#14).
+     * Queues an online song into the offline download worker; toasts on
+     * enqueue, when offline, and on completion (R14).
      */
     fun downloadLiveSong(song: LiveSong) {
-        viewModelScope.launch {
-            val ok = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-                musicRepository.downloadStream(
-                    url = song.streamUrl,
-                    title = song.title,
-                    artist = song.artist,
-                )
-            }
-            val app = getApplication<Application>()
-            android.widget.Toast.makeText(
-                app,
-                app.getString(
-                    if (ok) {
-                        com.djassemb00.alphamusic.R.string.download_done
-                    } else {
-                        com.djassemb00.alphamusic.R.string.download_failed
-                    },
-                ),
-                android.widget.Toast.LENGTH_SHORT,
-            ).show()
+        if (!container.connectivityObserver.isOnline.value) {
+            toast(R.string.download_needs_network)
+            return
+        }
+        val queued = offlineManager.enqueue(
+            url = song.streamUrl,
+            title = song.title,
+            artist = song.artist,
+        )
+        if (queued) {
+            toast(R.string.download_queued)
         }
     }
 

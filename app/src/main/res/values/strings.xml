@@ -197,4 +197,8 @@
     <!-- Round 13: lyrics enrichment — manual editor -->
     <string name="lyrics_manual_add">Add / edit lyrics</string>
     <string name="lyrics_manual_hint">Paste the song lyrics here — LRC timestamps are supported…</string>
+
+    <!-- Round 14: offline playback foundation — download queue + connectivity -->
+    <string name="download_queued">Added to download queue</string>
+    <string name="download_needs_network">Connect to the internet to download</string>
 </resources>

@@ -197,4 +197,8 @@
     <!-- Round 13: lyrics enrichment — manual editor -->
     <string name="lyrics_manual_add">إضافة/تعديل كلمات</string>
     <string name="lyrics_manual_hint">الصق كلمات الأغنية هنا — تدعم التوقيت LRC…</string>
+
+    <!-- Round 14: offline playback foundation — download queue + connectivity -->
+    <string name="download_queued">أُضيف إلى قائمة التنزيل</string>
+    <string name="download_needs_network">اتصل بالإنترنت لبدء التنزيل</string>
 </resources>

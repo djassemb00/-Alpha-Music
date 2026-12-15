@@ -119,3 +119,20 @@ interface StreamDao {
     @Query("DELETE FROM streams WHERE id = :id AND isPreset = 0")
     suspend fun deleteUserStream(id: Long)
 }
+
+/** Rows the app downloaded for offline playback (R14). */
+@Dao
+interface DownloadDao {
+
+    @Query("SELECT * FROM app_downloads ORDER BY downloadedAt DESC")
+    fun observeAll(): Flow<List<AppDownloadEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun insert(download: AppDownloadEntity)
+
+    @Query("DELETE FROM app_downloads WHERE mediaStoreId = :mediaStoreId")
+    suspend fun delete(mediaStoreId: Long)
+
+    @Query("DELETE FROM app_downloads")
+    suspend fun clear()
+}
