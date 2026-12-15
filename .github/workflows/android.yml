@@ -31,8 +31,8 @@ jobs:
           status=${PIPESTATUS[0]}
           if [ "$status" -ne 0 ]; then
             echo "::group::Test failures"
-            grep -h -oE '<failure[^>]*message="[^"]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -40 || true
-            grep -h -E "FAILED|Test.*>|What went wrong|Execution failed|error:|^e: " test-output.txt 2>/dev/null | head -60 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -h -oE '<failure[^>]*message="[^"]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | head -40 | while IFS= read -r line; do echo "::error::$line"; done
+            grep -h -E "FAILED|Test.*>|What went wrong|Execution failed|error:|^e: |AssertionError|expected:|but was:|ComparisonFailure" test-output.txt 2>/dev/null | head -80 | while IFS= read -r line; do echo "::error::$line"; done
             echo "::endgroup::"
             exit 1
           fi
