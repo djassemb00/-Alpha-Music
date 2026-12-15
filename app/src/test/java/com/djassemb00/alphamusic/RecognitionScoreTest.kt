@@ -75,9 +75,10 @@ class RecognitionScoreTest {
 
     @Test
     fun `duration windows grade correctly`() {
-        val base = RecognitionCandidate(title = "T", artist = "A", durationMs = 240_000L)
+        // Title/artist deliberately do not match so only duration scores.
+        val base = RecognitionCandidate(title = "Other", artist = "Someone", durationMs = 240_000L)
         fun delta(ms: Long) = RecognitionService.scoreMatch(
-            title = "T", artist = "A", durationMs = 240_000L + ms,
+            title = "Local Title", artist = "Local Artist", durationMs = 240_000L + ms,
             genres = emptyList(), candidate = base,
         )
         assertEquals(4, delta(2_000))    // ±2 s
