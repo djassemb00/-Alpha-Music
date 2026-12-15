@@ -217,4 +217,9 @@
     <string name="offline_count">%1$d أغنية</string>
     <string name="offline_total_size">%1$s مستخدمة</string>
     <string name="delete_all">حذف الكل</string>
+
+    <!-- Round 17: automatic offline mode — banner, guards, connection lost -->
+    <string name="offline_banner">غير متصل — يُعرض المحتوى المحفوظ</string>
+    <string name="offline_streams_empty">البث المباشر يتطلب اتصالًا بالإنترنت</string>
+    <string name="connection_lost">انقطع الاتصال — تحقق من الشبكة</string>
 </resources>

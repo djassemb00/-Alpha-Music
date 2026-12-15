@@ -78,7 +78,11 @@ sealed class Playable {
  * [PlaybackService]. Owns the controller lifecycle and mirrors player state
  * into [state].
  */
-class PlayerController(context: Context) {
+class PlayerController(
+    context: Context,
+    /** Live connectivity probe used to guard online playback (R17). */
+    private val isOnline: () -> Boolean = { true },
+) {
 
     private val appContext = context.applicationContext
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
@@ -202,6 +206,10 @@ class PlayerController(context: Context) {
     fun playLiveSongs(songs: List<LiveSong>, startIndex: Int = 0, shuffle: Boolean = false) {
         val player = controller ?: return
         if (songs.isEmpty()) return
+        if (!isOnline()) {
+            toastConnectionLost()
+            return
+        }
         liveQueue = songs
         val items = songs.map { it.toMediaItem() }
         val index = startIndex.coerceIn(items.indices)
@@ -217,6 +225,10 @@ class PlayerController(context: Context) {
     fun playMixed(items: List<Playable>, startIndex: Int = 0) {
         val player = controller ?: return
         if (items.isEmpty()) return
+        if (items.any { it is Playable.Online } && !isOnline()) {
+            toastConnectionLost()
+            return
+        }
         liveQueue = items.filterIsInstance<Playable.Online>().map { it.song }
         val mediaItems = items.map {
             when (it) {
@@ -232,6 +244,10 @@ class PlayerController(context: Context) {
     /** Builds a one-item queue for an internet stream. */
     fun playStream(stream: Stream) {
         val player = controller ?: return
+        if (!isOnline()) {
+            toastConnectionLost()
+            return
+        }
         val item = MediaItem.Builder()
             .setUri(stream.url)
             .setMediaId("stream-${stream.id}")
@@ -244,6 +260,15 @@ class PlayerController(context: Context) {
             .build()
         player.setMediaItems(listOf(item), 0, 0L)
         prepareAndPlay(player)
+    }
+
+    /** Shown when an online queue is tapped without a connection (R17). */
+    private fun toastConnectionLost() {
+        Toast.makeText(
+            appContext,
+            appContext.getString(R.string.connection_lost),
+            Toast.LENGTH_SHORT,
+        ).show()
     }
 
     private fun prepareAndPlay(player: Player) {

@@ -47,6 +47,9 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val offlineManager = container.offlineManager
     val playerController = container.playerController
 
+    /** True while the device has a working internet connection (R17). */
+    val isOnline = container.connectivityObserver.isOnline
+
     /** Live download states keyed by stream url (R14). */
     val downloadStates: StateFlow<Map<String, DownloadState>> = offlineManager.states
 

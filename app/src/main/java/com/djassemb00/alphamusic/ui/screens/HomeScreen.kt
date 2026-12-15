@@ -43,6 +43,7 @@ import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -85,6 +86,7 @@ import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
 import com.djassemb00.alphamusic.ui.components.SongRowWithMenu
 import com.djassemb00.alphamusic.util.audioPermission
+import com.djassemb00.alphamusic.util.filterOffline
 import com.djassemb00.alphamusic.util.hasAudioPermission
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import java.time.LocalTime
@@ -192,6 +194,11 @@ fun HomeScreen(
     val searchLive by library.searchLive.collectAsState()
     val playlists by library.playlists.collectAsState()
     val query by library.query.collectAsState()
+    val isOnline by library.isOnline.collectAsState()
+    // Online-only search hits are dropped while offline (R17).
+    val liveSearchResults = remember(searchLive.songs, isOnline) {
+        filterOffline(searchLive.songs, isOnline) { true }
+    }
     val recommended by library.recommended.collectAsState()
 
     // Playlists whose name matches the current search query.
@@ -339,6 +346,28 @@ fun HomeScreen(
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(bottom = 96.dp),
                 ) {
+                    if (!isOnline) {
+                        item(key = "offline-banner") {
+                            Row(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.WifiOff,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.primary,
+                                )
+                                Spacer(Modifier.width(10.dp))
+                                Text(
+                                    text = stringResource(R.string.offline_banner),
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
+                    }
                     if (query.isBlank()) {
                         // -------------------------------------- shortcuts
                         item(key = "shortcuts") {
@@ -365,7 +394,7 @@ fun HomeScreen(
                         }
 
                         // ---------------------------------- live favorites
-                        if (liveFavorites.isNotEmpty()) {
+                        if (isOnline && liveFavorites.isNotEmpty()) {
                             item(key = "live-fav-header") {
                                 SectionTitle(stringResource(R.string.live_favorites))
                             }
@@ -384,7 +413,7 @@ fun HomeScreen(
                         }
 
                         // --------------------------------------- trending
-                        if (live.songs.isNotEmpty()) {
+                        if (isOnline && live.songs.isNotEmpty()) {
                             item(key = "trending-header") {
                                 CarouselHeader(
                                     title = stringResource(R.string.section_trending),
@@ -435,7 +464,7 @@ fun HomeScreen(
                         }
 
                         // ----------------------------- similar to taste (#15)
-                        if (recommended.isNotEmpty()) {
+                        if (isOnline && recommended.isNotEmpty()) {
                             item(key = "similar-header") {
                                 SectionTitle(stringResource(R.string.similar_section))
                             }
@@ -516,7 +545,7 @@ fun HomeScreen(
                         }
                     } else {
                         // Unified search: this device + live catalog + playlists.
-                        if (searchLive.loading) {
+                        if (searchLive.loading && isOnline) {
                             item(key = "s-loading") {
                                 LinearProgressIndicator(
                                     modifier = Modifier
@@ -541,19 +570,21 @@ fun HomeScreen(
                                 )
                             }
                         }
-                        if (searchLive.songs.isNotEmpty()) {
+                        if (liveSearchResults.isNotEmpty()) {
                             item(key = "s-live-header") {
                                 SectionTitle(stringResource(R.string.live_section))
                             }
-                            items(searchLive.songs, key = { "s-live-${it.id}" }) { song ->
+                            items(liveSearchResults, key = { "s-live-${it.id}" }) { song ->
                                 LiveSongRowWithMenu(
                                     song = song,
                                     library = library,
                                     isCurrent = playback.mediaId == song.mediaId,
                                     onClick = {
-                                        val index = searchLive.songs.indexOfFirst { it.id == song.id }
+                                        val index = liveSearchResults.indexOfFirst {
+                                            it.id == song.id
+                                        }
                                         library.playerController.playLiveSongs(
-                                            searchLive.songs,
+                                            liveSearchResults,
                                             index.coerceAtLeast(0),
                                         )
                                     },

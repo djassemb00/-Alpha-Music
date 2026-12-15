@@ -217,4 +217,9 @@
     <string name="offline_count">%1$d songs</string>
     <string name="offline_total_size">%1$s used</string>
     <string name="delete_all">Delete all</string>
+
+    <!-- Round 17: automatic offline mode — banner, guards, connection lost -->
+    <string name="offline_banner">You\'re offline — showing saved content</string>
+    <string name="offline_streams_empty">Live streams need an internet connection</string>
+    <string name="connection_lost">Connection lost — check your network</string>
 </resources>

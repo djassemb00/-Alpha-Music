@@ -140,6 +140,34 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    private var wasOnline = true
+
+    init {
+        // Pause live playback the moment the connection drops (R17).
+        viewModelScope.launch {
+            val connectivity = (application as AlphaMusicApp).container.connectivityObserver
+            connectivity.isOnline.collect { online ->
+                if (wasOnline && !online) {
+                    val state = controller.state.value
+                    val liveNow = state.streamUrl != null ||
+                        state.mediaId?.startsWith("live-") == true ||
+                        state.mediaId?.startsWith("stream-") == true
+                    if (liveNow && state.isPlaying) {
+                        controller.pause()
+                        android.widget.Toast.makeText(
+                            getApplication<Application>(),
+                            getApplication<Application>().getString(
+                                com.djassemb00.alphamusic.R.string.connection_lost,
+                            ),
+                            android.widget.Toast.LENGTH_SHORT,
+                        ).show()
+                    }
+                }
+                wasOnline = online
+            }
+        }
+    }
+
     // -------------------------------------------------------- transport
 
     fun playPause() = controller.playPause()

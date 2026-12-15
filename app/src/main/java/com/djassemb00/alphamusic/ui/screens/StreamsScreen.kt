@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
@@ -79,6 +80,7 @@ fun StreamsScreen(
     val liveSource by library.liveSource.collectAsState()
     val stations by library.stations.collectAsState()
     val stationsLoading by library.stationsLoading.collectAsState()
+    val isOnline by library.isOnline.collectAsState()
     var stationQuery by remember { mutableStateOf("") }
 
     // Top played worldwide, derived from the trending payload (#13).
@@ -111,6 +113,35 @@ fun StreamsScreen(
                 .fillMaxSize(),
             contentPadding = PaddingValues(bottom = 88.dp),
         ) {
+            // ------------------------------------------- offline notice (R17)
+            if (!isOnline) {
+                item(key = "offline-notice") {
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.errorContainer,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
+                    ) {
+                        Row(
+                            modifier = Modifier.padding(12.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.WifiOff,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onErrorContainer,
+                            )
+                            Spacer(Modifier.width(10.dp))
+                            Text(
+                                text = stringResource(R.string.offline_streams_empty),
+                                color = MaterialTheme.colorScheme.onErrorContainer,
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                        }
+                    }
+                }
+            }
             // ------------------------------------------------ live songs
             item(key = "live-header") {
                 LiveSectionHeader(
@@ -123,41 +154,45 @@ fun StreamsScreen(
                     },
                 )
             }
-            item(key = "live-search") {
-                OutlinedTextField(
-                    value = live.query,
-                    onValueChange = library::onLiveQueryChange,
-                    placeholder = { Text(stringResource(R.string.live_search_hint)) },
-                    leadingIcon = {
-                        Icon(Icons.Default.Search, contentDescription = null)
-                    },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                )
+            if (isOnline) {
+                item(key = "live-search") {
+                    OutlinedTextField(
+                        value = live.query,
+                        onValueChange = library::onLiveQueryChange,
+                        placeholder = { Text(stringResource(R.string.live_search_hint)) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Search, contentDescription = null)
+                        },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
             }
-            item(key = "live-source") {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 2.dp),
-                ) {
-                    FilterChip(
-                        selected = liveSource == LibraryViewModel.LiveSource.AUDIUS,
-                        onClick = {
-                            library.setLiveSource(LibraryViewModel.LiveSource.AUDIUS)
-                        },
-                        label = { Text(stringResource(R.string.audius_source)) },
-                    )
-                    FilterChip(
-                        selected = liveSource == LibraryViewModel.LiveSource.ARCHIVE,
-                        onClick = {
-                            library.setLiveSource(LibraryViewModel.LiveSource.ARCHIVE)
-                        },
-                        label = { Text(stringResource(R.string.archive_source)) },
-                    )
+            if (isOnline) {
+                item(key = "live-source") {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 2.dp),
+                    ) {
+                        FilterChip(
+                            selected = liveSource == LibraryViewModel.LiveSource.AUDIUS,
+                            onClick = {
+                                library.setLiveSource(LibraryViewModel.LiveSource.AUDIUS)
+                            },
+                            label = { Text(stringResource(R.string.audius_source)) },
+                        )
+                        FilterChip(
+                            selected = liveSource == LibraryViewModel.LiveSource.ARCHIVE,
+                            onClick = {
+                                library.setLiveSource(LibraryViewModel.LiveSource.ARCHIVE)
+                            },
+                            label = { Text(stringResource(R.string.archive_source)) },
+                        )
+                    }
                 }
             }
             if (live.loading) {
@@ -285,20 +320,22 @@ fun StreamsScreen(
             item(key = "stations-header") {
                 SectionHeader(stringResource(R.string.world_stations))
             }
-            item(key = "stations-search") {
-                OutlinedTextField(
-                    value = stationQuery,
-                    onValueChange = {
-                        stationQuery = it
-                        library.onStationQueryChange(it)
-                    },
-                    placeholder = { Text(stringResource(R.string.station_search_hint)) },
-                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                )
+            if (isOnline) {
+                item(key = "stations-search") {
+                    OutlinedTextField(
+                        value = stationQuery,
+                        onValueChange = {
+                            stationQuery = it
+                            library.onStationQueryChange(it)
+                        },
+                        placeholder = { Text(stringResource(R.string.station_search_hint)) },
+                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                        singleLine = true,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
             }
             if (stationsLoading) {
                 item(key = "stations-loading") {

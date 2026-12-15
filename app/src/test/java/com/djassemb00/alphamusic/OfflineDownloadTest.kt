@@ -2,6 +2,7 @@ package com.djassemb00.alphamusic
 
 import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.playback.OfflineManager
+import com.djassemb00.alphamusic.util.filterOffline
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -92,5 +93,21 @@ class OfflineDownloadTest {
             cap = 2,
         )
         assertEquals(listOf("x", "y"), plan)
+    }
+
+    @Test
+    fun filterOfflineDropsOnlineItemsOnlyWhenOffline() {
+        val mixed = listOf("local-1", "live-2", "station-3", "local-4")
+        val isOnlineItem: (String) -> Boolean = {
+            it.startsWith("live-") || it.startsWith("station-")
+        }
+        assertEquals(
+            mixed,
+            filterOffline(mixed, isOnline = true, isOnlineItem = isOnlineItem),
+        )
+        assertEquals(
+            listOf("local-1", "local-4"),
+            filterOffline(mixed, isOnline = false, isOnlineItem = isOnlineItem),
+        )
     }
 }

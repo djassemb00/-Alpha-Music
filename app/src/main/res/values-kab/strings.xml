@@ -217,4 +217,9 @@
     <string name="offline_count">%1$d tayyura</string>
     <string name="offline_total_size">%1$s yettwaqqad</string>
     <string name="delete_all">Sfeḍ meṛṛa</string>
+
+    <!-- Round 17: automatic offline mode — banner, guards, connection lost -->
+    <string name="offline_banner">War internet — ahil yettwakkes</string>
+    <string name="offline_streams_empty">Alɣemmi yezla s usenneḍ internet</string>
+    <string name="connection_lost">Ttuɣala tessbeḍ — wali tneqqint</string>
 </resources>
