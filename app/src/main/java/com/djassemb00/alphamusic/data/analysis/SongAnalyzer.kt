@@ -17,10 +17,10 @@ object SongAnalyzer {
 
     private val EXTENSION = Regex("""\.[a-z0-9]{2,5}$""", RegexOption.IGNORE_CASE)
     private val LEADING_TRACK = Regex("""^\s*(\d{1,3})[\s._-]+""")
-    private val BRACKET_TRACK = Regex("""^\[(\d{1,3})]""")
-    private val YEAR_TAG = Regex("""\[(?:19|20)\d{2}]""")
+    private val BRACKET_TRACK = Regex("""^\[(\d{1,3})\]""")
+    private val YEAR_TAG = Regex("""\[(?:19|20)\d{2}\]""")
     private val FEAT = Regex("""\s+(?:feat\.?|ft\.?|featuring)\s+""", RegexOption.IGNORE_CASE)
-    private val BRACKETS = Regex("""[([][^()[\]]*[)\]]""")
+    private val BRACKETS = Regex("""\[[^\[\]]*\]|\([^()]*\)""")
     private val SYMBOLS = Regex("""[^\p{L}\p{N}\s]+""")
     private val SPACES = Regex("""\s+""")
 
