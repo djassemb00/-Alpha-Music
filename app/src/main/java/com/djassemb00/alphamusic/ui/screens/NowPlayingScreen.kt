@@ -39,6 +39,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Favorite
@@ -55,6 +56,7 @@ import androidx.compose.material.icons.filled.SkipPrevious
 import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -96,6 +98,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.repository.Lyrics
+import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.playback.QueueEntry
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ArtworkBackdrop
@@ -244,6 +247,41 @@ fun NowPlayingScreen(
                     }
                 },
                 actions = {
+                    val downloadStates by library.downloadStates.collectAsState()
+                    val downloadUrl = playback.streamUrl
+                    if (downloadUrl != null) {
+                        val downloadState = downloadStates[downloadUrl]
+                        if (downloadState is DownloadState.Queued ||
+                            downloadState is DownloadState.Downloading
+                        ) {
+                            IconButton(onClick = { library.cancelDownload(downloadUrl) }) {
+                                CircularProgressIndicator(
+                                    modifier = Modifier.size(20.dp),
+                                    strokeWidth = 2.dp,
+                                )
+                            }
+                        } else if (downloadState is DownloadState.Done) {
+                            Icon(
+                                imageVector = Icons.Default.Check,
+                                contentDescription = stringResource(R.string.download_done),
+                                tint = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.padding(horizontal = 14.dp),
+                            )
+                        } else {
+                            IconButton(onClick = {
+                                library.downloadSong(
+                                    url = downloadUrl,
+                                    title = playback.title.orEmpty(),
+                                    artist = playback.artist.orEmpty(),
+                                )
+                            }) {
+                                Icon(
+                                    imageVector = Icons.Default.Download,
+                                    contentDescription = stringResource(R.string.download_song),
+                                )
+                            }
+                        }
+                    }
                     Box {
                         IconButton(onClick = { speedMenuOpen = true }) {
                             Icon(

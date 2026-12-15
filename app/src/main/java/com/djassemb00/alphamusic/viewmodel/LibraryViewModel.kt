@@ -17,6 +17,7 @@ import com.djassemb00.alphamusic.data.model.toLiveSong
 import com.djassemb00.alphamusic.data.model.toSong
 import com.djassemb00.alphamusic.data.repository.RadioStation
 import com.djassemb00.alphamusic.playback.DownloadState
+import com.djassemb00.alphamusic.playback.OfflineManager
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -378,21 +379,67 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     /**
      * Queues an online song into the offline download worker; toasts on
-     * enqueue, when offline, and on completion (R14).
+     * enqueue, when offline, and on completion (R14/R15).
      */
     fun downloadLiveSong(song: LiveSong) {
-        if (!container.connectivityObserver.isOnline.value) {
-            toast(R.string.download_needs_network)
-            return
-        }
-        val queued = offlineManager.enqueue(
+        downloadSong(
             url = song.streamUrl,
             title = song.title,
             artist = song.artist,
         )
-        if (queued) {
+    }
+
+    /** Same as [downloadLiveSong] for the song shown on screen (R15). */
+    fun downloadSong(url: String, title: String, artist: String) {
+        if (!container.connectivityObserver.isOnline.value) {
+            toast(R.string.download_needs_network)
+            return
+        }
+        if (offlineManager.enqueue(url = url, title = title, artist = artist)) {
             toast(R.string.download_queued)
         }
+    }
+
+    /** Cancels a queued or running download (row menu, player button). */
+    fun cancelDownload(url: String) {
+        offlineManager.cancel(url)
+    }
+
+    /**
+     * Bulk "download playlist" tap (R15): downloadable online songs that
+     * are not already queued/running/done, capped at 50 per tap.
+     */
+    fun downloadSongsForOffline(songs: List<LiveSong>) {
+        if (!container.connectivityObserver.isOnline.value) {
+            toast(R.string.download_needs_network)
+            return
+        }
+        val candidates = songs.filter { it.isDownloadable }.map { it.streamUrl }
+        val plan = OfflineManager.bulkPlan(
+            states = downloadStates.value,
+            candidates = candidates,
+            cap = BULK_DOWNLOAD_CAP,
+        )
+        plan.forEach { url ->
+            val song = songs.first { it.streamUrl == url }
+            offlineManager.enqueue(
+                url = song.streamUrl,
+                title = song.title,
+                artist = song.artist,
+            )
+        }
+        if (plan.isNotEmpty()) {
+            val app = getApplication<Application>()
+            android.widget.Toast.makeText(
+                app,
+                app.getString(R.string.download_count, plan.size),
+                android.widget.Toast.LENGTH_SHORT,
+            ).show()
+        }
+    }
+
+    private companion object {
+        const val BULK_DOWNLOAD_CAP = 50
     }
 
     fun removeSongFromPlaylist(playlistId: Long, mediaId: String) {

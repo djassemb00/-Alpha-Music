@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
@@ -18,6 +19,8 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -61,6 +64,8 @@ fun LiveSongRowWithMenu(
 
     val liveFavorites by library.liveFavorites.collectAsState()
     val playlists by library.playlists.collectAsState()
+    val downloadStates by library.downloadStates.collectAsState()
+    val downloadState = downloadStates[song.streamUrl]
     val isFavorite = liveFavorites.any { it.id == song.id }
 
     Surface(
@@ -124,6 +129,36 @@ fun LiveSongRowWithMenu(
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
+            when (downloadState) {
+                DownloadState.Queued,
+                is DownloadState.Downloading,
+                -> {
+                    Spacer(Modifier.width(8.dp))
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(14.dp),
+                        strokeWidth = 2.dp,
+                    )
+                }
+                DownloadState.Done -> {
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Default.Check,
+                        contentDescription = stringResource(R.string.download_done),
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+                DownloadState.Failed -> {
+                    Spacer(Modifier.width(8.dp))
+                    Icon(
+                        imageVector = Icons.Default.Warning,
+                        contentDescription = stringResource(R.string.download_failed),
+                        tint = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.size(14.dp),
+                    )
+                }
+                null -> Unit
+            }
             Spacer(Modifier.width(4.dp))
             IconButton(onClick = { library.toggleLiveFavorite(song) }) {
                 Icon(
@@ -168,17 +203,46 @@ fun LiveSongRowWithMenu(
                             },
                         )
                     }
-                    if (song.isDownloadable) {
-                        DropdownMenuItem(
-                            text = { Text(stringResource(R.string.download_song)) },
-                            leadingIcon = {
-                                Icon(Icons.Default.Download, contentDescription = null)
-                            },
-                            onClick = {
-                                menuOpen = false
-                                library.downloadLiveSong(song)
-                            },
-                        )
+                    when {
+                        !song.isDownloadable -> Unit
+                        downloadState == null -> {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.download_song)) },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Download, contentDescription = null)
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    library.downloadLiveSong(song)
+                                },
+                            )
+                        }
+                        downloadState is DownloadState.Queued ||
+                            downloadState is DownloadState.Downloading -> {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.download_cancel)) },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Download, contentDescription = null)
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    library.cancelDownload(song.streamUrl)
+                                },
+                            )
+                        }
+                        downloadState is DownloadState.Failed -> {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.download_retry)) },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Download, contentDescription = null)
+                                },
+                                onClick = {
+                                    menuOpen = false
+                                    library.downloadLiveSong(song)
+                                },
+                            )
+                        }
+                        else -> Unit
                     }
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.add_to_playlist)) },

@@ -201,4 +201,12 @@
     <!-- Round 14: offline playback foundation — download queue + connectivity -->
     <string name="download_queued">Added to download queue</string>
     <string name="download_needs_network">Connect to the internet to download</string>
+
+    <!-- Round 15: download everywhere — player button, rows, bulk playlist -->
+    <string name="download_progress">Downloading… %1$d%%</string>
+    <string name="offline_download_playlist">Download for offline</string>
+    <string name="download_count">%1$d songs to download</string>
+    <string name="download_cancel">Cancel download</string>
+    <string name="download_retry">Retry download</string>
+    <string name="downloads_channel">Downloads</string>
 </resources>

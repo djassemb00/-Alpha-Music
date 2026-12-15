@@ -28,6 +28,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
+/** MediaMetadata extras key carrying the online stream url (R15 download). */
+const val EXTRA_STREAM_URL = "stream_url"
+
 /** Snapshot of everything the UI needs to render the player. */
 data class PlaybackUiState(
     val isPlaying: Boolean = false,
@@ -35,6 +38,8 @@ data class PlaybackUiState(
     val artist: String? = null,
     val artworkUri: String? = null,
     val mediaId: String? = null,
+    /** Direct stream url of the current online song (null for local/radio). */
+    val streamUrl: String? = null,
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val shuffleEnabled: Boolean = false,
@@ -362,6 +367,7 @@ class PlayerController(context: Context) {
             artist = metadata?.artist?.toString(),
             artworkUri = metadata?.artworkUri?.toString(),
             mediaId = player.currentMediaItem?.mediaId,
+            streamUrl = metadata?.extras?.getString(EXTRA_STREAM_URL),
             positionMs = player.currentPosition.coerceAtLeast(0L),
             durationMs = player.duration.takeIf { it > 0 } ?: 0L,
             shuffleEnabled = player.shuffleModeEnabled,
@@ -422,6 +428,7 @@ class PlayerController(context: Context) {
                     .setTitle(title)
                     .setArtist(artist)
                     .setArtworkUri(artworkUrl?.let(Uri::parse))
+                    .setExtras(androidx.core.os.bundleOf(EXTRA_STREAM_URL to streamUrl))
                     .build(),
             )
             .build()

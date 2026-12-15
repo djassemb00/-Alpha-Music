@@ -1,5 +1,6 @@
 package com.djassemb00.alphamusic
 
+import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.playback.OfflineManager
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -65,5 +66,31 @@ class OfflineDownloadTest {
         assertEquals("1.5 KB", OfflineManager.formatSize(1536))
         assertEquals("5.0 MB", OfflineManager.formatSize(5L * 1024 * 1024))
         assertEquals("2.00 GB", OfflineManager.formatSize(2L * 1024 * 1024 * 1024))
+    }
+
+    @Test
+    fun bulkPlanSkipsActiveAndDoneButRetriesFailed() {
+        val states = mapOf(
+            "a" to DownloadState.Queued,
+            "b" to DownloadState.Downloading(40),
+            "c" to DownloadState.Done,
+            "d" to DownloadState.Failed,
+        )
+        val plan = OfflineManager.bulkPlan(
+            states = states,
+            candidates = listOf("a", "b", "c", "d", "e"),
+            cap = 50,
+        )
+        assertEquals(listOf("d", "e"), plan)
+    }
+
+    @Test
+    fun bulkPlanCapsAndDedupes() {
+        val plan = OfflineManager.bulkPlan(
+            states = emptyMap(),
+            candidates = listOf("x", "x", "y", "z"),
+            cap = 2,
+        )
+        assertEquals(listOf("x", "y"), plan)
     }
 }

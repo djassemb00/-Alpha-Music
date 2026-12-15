@@ -201,4 +201,12 @@
     <!-- Round 14: offline playback foundation — download queue + connectivity -->
     <string name="download_queued">Yettarna ɣer tawwala n usader</string>
     <string name="download_needs_network">Qqen ɣer internet akken ad tessadreḍ</string>
+
+    <!-- Round 15: download everywhere — player button, rows, bulk playlist -->
+    <string name="download_progress">Yettasader… %1$d%%</string>
+    <string name="offline_download_playlist">Sader i usader war internet</string>
+    <string name="download_count">%1$d tayyura akken ad ttwasidren</string>
+    <string name="download_cancel">Sefreḍ usader</string>
+    <string name="download_retry">Errreɣ-t tikkelt-nniḍen</string>
+    <string name="downloads_channel">Isadaran</string>
 </resources>

@@ -1,5 +1,9 @@
 package com.djassemb00.alphamusic.playback
 
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.ContentUris
 import android.content.ContentValues
 import android.content.Context
@@ -7,6 +11,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.AppDownloadEntity
 import com.djassemb00.alphamusic.data.db.DownloadDao
 import java.io.File
@@ -39,11 +44,12 @@ sealed interface DownloadState {
 }
 
 /**
- * Serial download queue for offline playback (R14 of the offline plan):
- * one active copy at a time, byte progress as a [StateFlow], MediaStore
- * publish into Music/AlphaMusic with a duration check, Room bookkeeping
- * in `app_downloads`, retry once on failure and cleanup of stale
- * IS_PENDING rows left behind by kills/crashes.
+ * Serial download queue for offline playback (R14/R15 of the offline
+ * plan): one active copy at a time, byte progress as a [StateFlow],
+ * MediaStore publish into Music/AlphaMusic with a duration check, Room
+ * bookkeeping in `app_downloads`, retry once on failure, cleanup of
+ * stale IS_PENDING rows, a progress notification and the bulk-plan
+ * helper used by "download playlist" taps.
  */
 class OfflineManager(
     private val context: Context,
@@ -56,6 +62,9 @@ class OfflineManager(
     val states: StateFlow<Map<String, DownloadState>> = _states.asStateFlow()
 
     private val pending = ArrayDeque<DownloadTask>()
+
+    private val notificationManager: NotificationManager =
+        context.getSystemService(NotificationManager::class.java)
 
     @Volatile
     private var activeJob: Job? = null
@@ -93,6 +102,7 @@ class OfflineManager(
         if (_states.value[url] is DownloadState.Downloading) {
             activeJob?.cancel()
             _states.update { it - url }
+            cancelNotification()
         }
     }
 
@@ -123,12 +133,14 @@ class OfflineManager(
             try {
                 downloadOnce(task)
                 setState(task.url, DownloadState.Done)
+                cancelNotification()
                 return
             } catch (cancellation: kotlinx.coroutines.CancellationException) {
                 throw cancellation
             } catch (error: Exception) {
                 if (attempt >= 2) {
                     setState(task.url, DownloadState.Failed)
+                    cancelNotification()
                     return
                 }
                 setState(task.url, DownloadState.Queued)
@@ -187,14 +199,15 @@ class OfflineManager(
                         read += count
                         if (read - lastPublish >= PROGRESS_STEP_BYTES) {
                             lastPublish = read
-                            setState(
-                                task.url,
-                                DownloadState.Downloading(percentOf(read, total)),
-                            )
+                            val percent = percentOf(read, total)
+                            setState(task.url, DownloadState.Downloading(percent))
+                            notifyProgress(task, percent)
                         }
                     }
                     bytes = read
-                    setState(task.url, DownloadState.Downloading(percentOf(read, total)))
+                    val percent = percentOf(read, total)
+                    setState(task.url, DownloadState.Downloading(percent))
+                    notifyProgress(task, percent)
                 }
             }
 
@@ -230,6 +243,44 @@ class OfflineManager(
         _states.update { current ->
             if (key in current) current + (key to state) else current
         }
+    }
+
+    // ------------------------------------------------------- notification
+
+    private fun ensureChannel() {
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            context.getString(R.string.downloads_channel),
+            NotificationManager.IMPORTANCE_LOW,
+        )
+        notificationManager.createNotificationChannel(channel)
+    }
+
+    /** POST_NOTIFICATIONS is required from Android 13 (requested in MainActivity). */
+    private fun canNotify(): Boolean =
+        Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+            context.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) ==
+            android.content.pm.PackageManager.PERMISSION_GRANTED
+
+    private fun notifyProgress(task: DownloadTask, percent: Int) {
+        if (!canNotify()) return
+        ensureChannel()
+        val builder = Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_sys_download)
+            .setContentTitle(task.title)
+            .setOnlyAlertOnce(true)
+        if (percent >= 0) {
+            builder
+                .setContentText(context.getString(R.string.download_progress, percent))
+                .setProgress(100, percent, false)
+        } else {
+            builder.setProgress(0, 0, true)
+        }
+        notificationManager.notify(NOTIFICATION_ID, builder.build())
+    }
+
+    private fun cancelNotification() {
+        notificationManager.cancel(NOTIFICATION_ID)
     }
 
     private fun queryDuration(resolver: android.content.ContentResolver, uri: Uri): Long =
@@ -272,6 +323,8 @@ class OfflineManager(
     }
 
     companion object {
+        private const val CHANNEL_ID = "downloads"
+        private const val NOTIFICATION_ID = 4100
         private const val RETRY_DELAY_MS = 1_500L
         private const val PROGRESS_STEP_BYTES = 256L * 1024
 
@@ -304,6 +357,29 @@ class OfflineManager(
             bytes < 1024L * 1024 * 1024 ->
                 String.format(Locale.US, "%.1f MB", bytes / (1024.0 * 1024))
             else -> String.format(Locale.US, "%.2f GB", bytes / (1024.0 * 1024 * 1024))
+        }
+
+        /**
+         * Urls to enqueue for a bulk download, in candidate order: skips
+         * what is already queued/running/done, dedupes, honors [cap].
+         */
+        fun bulkPlan(
+            states: Map<String, DownloadState>,
+            candidates: List<String>,
+            cap: Int,
+        ): List<String> {
+            val plan = LinkedHashSet<String>()
+            for (url in candidates) {
+                if (plan.size >= cap) break
+                when (states[url]) {
+                    DownloadState.Queued,
+                    is DownloadState.Downloading,
+                    DownloadState.Done,
+                    -> continue
+                    else -> plan += url
+                }
+            }
+            return plan.toList()
         }
     }
 }

@@ -12,12 +12,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -37,6 +39,7 @@ import com.djassemb00.alphamusic.data.db.PlaylistEntity
 import com.djassemb00.alphamusic.data.model.isLive
 import com.djassemb00.alphamusic.data.model.toLiveSong
 import com.djassemb00.alphamusic.data.model.toSong
+import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.playback.Playable
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.EmptyState
@@ -56,6 +59,33 @@ fun PlaylistDetailScreen(
     var playlist by remember { mutableStateOf<PlaylistEntity?>(null) }
     val storedSongs by library.playlistSongs(playlistId)
         .collectAsState(initial = emptyList())
+
+    // Offline bulk download state for this playlist's online songs (R15).
+    val downloadStates by library.downloadStates.collectAsState()
+    val liveSongs = remember(storedSongs) {
+        storedSongs.filter { it.isLive }
+            .map { it.toLiveSong() }
+            .filter { it.isDownloadable }
+    }
+    val playlistUrls = remember(liveSongs) { liveSongs.map { it.streamUrl } }
+    val activeDownloadCount = playlistUrls.count { url ->
+        val state = downloadStates[url]
+        state is DownloadState.Queued || state is DownloadState.Downloading
+    }
+    val downloadProgress = remember(downloadStates, playlistUrls) {
+        if (playlistUrls.isEmpty()) {
+            0f
+        } else {
+            playlistUrls.map { url ->
+                when (val state = downloadStates[url]) {
+                    DownloadState.Done -> 1f
+                    is DownloadState.Downloading ->
+                        state.percent.coerceAtLeast(0) / 100f
+                    else -> 0f
+                }
+            }.average().toFloat()
+        }
+    }
 
     LaunchedEffect(playlistId) {
         playlist = library.getPlaylist(playlistId)
@@ -112,10 +142,30 @@ fun PlaylistDetailScreen(
                                 contentDescription = stringResource(R.string.shuffle_play),
                             )
                         }
+                        if (liveSongs.isNotEmpty()) {
+                            IconButton(
+                                onClick = { library.downloadSongsForOffline(liveSongs) },
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Default.Download,
+                                    contentDescription = stringResource(
+                                        R.string.offline_download_playlist,
+                                    ),
+                                )
+                            }
+                        }
                         Spacer(Modifier.width(4.dp))
                     }
                 },
             )
+        },
+        bottomBar = {
+            if (activeDownloadCount > 0) {
+                LinearProgressIndicator(
+                    progress = { downloadProgress },
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
         },
     ) { padding ->
         if (playables.isEmpty()) {
