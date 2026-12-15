@@ -209,4 +209,12 @@
     <string name="download_cancel">Cancel download</string>
     <string name="download_retry">Retry download</string>
     <string name="downloads_channel">Downloads</string>
+
+    <!-- Round 16: Downloads screen + rail tab -->
+    <string name="nav_downloads">Downloads</string>
+    <string name="offline_empty_title">No downloads yet</string>
+    <string name="offline_empty_text">Tap ⬇ on any online song to keep it for offline playback</string>
+    <string name="offline_count">%1$d songs</string>
+    <string name="offline_total_size">%1$s used</string>
+    <string name="delete_all">Delete all</string>
 </resources>

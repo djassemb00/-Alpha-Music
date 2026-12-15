@@ -209,4 +209,12 @@
     <string name="download_cancel">إلغاء التنزيل</string>
     <string name="download_retry">إعادة المحاولة</string>
     <string name="downloads_channel">التنزيلات</string>
+
+    <!-- Round 16: Downloads screen + rail tab -->
+    <string name="nav_downloads">التنزيلات</string>
+    <string name="offline_empty_title">لا توجد تنزيلات بعد</string>
+    <string name="offline_empty_text">اضغط ⬇ على أي أغنية متاحة لحفظها للتشغيل دون اتصال</string>
+    <string name="offline_count">%1$d أغنية</string>
+    <string name="offline_total_size">%1$s مستخدمة</string>
+    <string name="delete_all">حذف الكل</string>
 </resources>

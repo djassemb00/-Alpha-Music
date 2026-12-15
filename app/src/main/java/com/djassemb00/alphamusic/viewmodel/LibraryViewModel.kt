@@ -438,6 +438,22 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /** Rows the app recorded for songs downloaded offline (R16). */
+    val appDownloads = container.database.downloadDao().observeAll()
+
+    /**
+     * Drops the Room bookkeeping and returns the system confirmation
+     * sender that removes the actual files — same contract as
+     * [deleteLocalSongs] (null on old APIs where rows go directly).
+     */
+    fun deleteAppDownloads(mediaStoreIds: List<Long>): android.content.IntentSender? {
+        viewModelScope.launch {
+            val dao = container.database.downloadDao()
+            mediaStoreIds.forEach { dao.delete(it) }
+        }
+        return musicRepository.createDeleteIntentSender(mediaStoreIds)
+    }
+
     private companion object {
         const val BULK_DOWNLOAD_CAP = 50
     }

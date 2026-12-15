@@ -209,4 +209,12 @@
     <string name="download_cancel">Sefreḍ usader</string>
     <string name="download_retry">Errreɣ-t tikkelt-nniḍen</string>
     <string name="downloads_channel">Isadaran</string>
+
+    <!-- Round 16: Downloads screen + rail tab -->
+    <string name="nav_downloads">Isadaran</string>
+    <string name="offline_empty_title">Ulac isader</string>
+    <string name="offline_empty_text">Sit ⬇ ɣef yal aḍris azal akken ad t-teǧǧeḍ war internet</string>
+    <string name="offline_count">%1$d tayyura</string>
+    <string name="offline_total_size">%1$s yettwaqqad</string>
+    <string name="delete_all">Sfeḍ meṛṛa</string>
 </resources>

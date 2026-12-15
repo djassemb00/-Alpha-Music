@@ -209,4 +209,12 @@
     <string name="download_cancel">Annuler le téléchargement</string>
     <string name="download_retry">Réessayer le téléchargement</string>
     <string name="downloads_channel">Téléchargements</string>
+
+    <!-- Round 16: Downloads screen + rail tab -->
+    <string name="nav_downloads">Téléchargements</string>
+    <string name="offline_empty_title">Aucun téléchargement</string>
+    <string name="offline_empty_text">Touchez ⬇ sur une chanson en ligne pour la garder hors ligne</string>
+    <string name="offline_count">%1$d chansons</string>
+    <string name="offline_total_size">%1$s utilisés</string>
+    <string name="delete_all">Tout supprimer</string>
 </resources>

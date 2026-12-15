@@ -87,6 +87,7 @@ import com.djassemb00.alphamusic.ui.screens.FavoritesScreen
 import com.djassemb00.alphamusic.ui.screens.HistoryScreen
 import com.djassemb00.alphamusic.ui.screens.HomeScreen
 import com.djassemb00.alphamusic.ui.screens.NowPlayingScreen
+import com.djassemb00.alphamusic.ui.screens.OfflineScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistDetailScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistsScreen
 import com.djassemb00.alphamusic.ui.screens.SettingsScreen
@@ -126,6 +127,7 @@ private val navTabs = listOf(
     NavTab(Routes.FAVORITES, Icons.Default.Favorite, R.string.nav_favorites),
     NavTab(Routes.PLAYLISTS, Icons.Default.QueueMusic, R.string.nav_playlists),
     NavTab(Routes.HISTORY, Icons.Default.History, R.string.nav_history),
+    NavTab(Routes.OFFLINE, Icons.Default.CloudDownload, R.string.nav_downloads),
     NavTab(Routes.SETTINGS, Icons.Default.Settings, R.string.nav_settings),
 )
 
@@ -137,6 +139,7 @@ private object Routes {
     const val SETTINGS = "settings"
     const val PLAYLIST_DETAIL = "playlist/{playlistId}"
     const val HISTORY = "history"
+    const val OFFLINE = "offline"
     const val ARTISTS = "artists"
     const val ARTIST_DETAIL = "artist"
     const val ALBUMS = "albums"
@@ -339,6 +342,9 @@ private fun AppContent(
                     playback = playback,
                     onBack = { navController.popBackStack() },
                 )
+            }
+            composable(Routes.OFFLINE) {
+                OfflineScreen(library = library, playback = playback)
             }
             composable(Routes.ARTISTS) {
                 ArtistsScreen(
