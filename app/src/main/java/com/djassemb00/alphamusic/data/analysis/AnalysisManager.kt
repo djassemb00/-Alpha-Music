@@ -6,6 +6,7 @@ import android.provider.MediaStore
 import com.djassemb00.alphamusic.data.db.SongAnalysisDao
 import com.djassemb00.alphamusic.data.db.SongAnalysisEntity
 import com.djassemb00.alphamusic.data.model.Song
+import com.djassemb00.alphamusic.data.repository.SettingsRepository
 import com.djassemb00.alphamusic.util.ConnectivityObserver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -28,19 +29,21 @@ data class AnalysisCounts(
 )
 
 /**
- * Runs the local analysis pass (R19), the online recognition stage (R20)
- * and the consent-based rename engine (R21) over the library: parses
- * filenames, normalizes titles/artists, records quality and a fingerprint,
- * looks unmatched rows up on the iTunes Search API when connectivity
- * allows, then applies recognized metadata back to MediaStore with a full
- * undo record. Rows whose DATE_MODIFIED did not change are skipped;
- * recognition results are cached until the file changes. Gentle pacing
- * (250 ms) sits between network lookups.
+ * Runs the local analysis pass (R19), the online recognition stage (R20),
+ * the consent-based rename engine (R21) and the automation gates (R23)
+ * over the library: parses filenames, normalizes titles/artists, records
+ * quality and a fingerprint, looks unmatched rows up on the iTunes Search
+ * API when connectivity (and the Wi-Fi-only setting) allow, then applies
+ * recognized metadata back to MediaStore with a full undo record. Rows
+ * whose DATE_MODIFIED did not change are skipped; recognition results are
+ * cached until the file changes. Gentle pacing (250 ms) sits between
+ * network lookups.
  */
 class AnalysisManager(
     private val context: Context,
     private val dao: SongAnalysisDao,
     private val connectivity: ConnectivityObserver? = null,
+    private val settings: SettingsRepository? = null,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -53,7 +56,15 @@ class AnalysisManager(
     private val isOnline: Boolean
         get() = connectivity?.isOnline?.value == true
 
-    /** Analyzes [songs] sequentially and recognizes new rows when online. */
+    /** Lookups only when online and Wi-Fi-only mode permits (R23). */
+    private val recognitionAllowed: Boolean
+        get() = RecognitionService.recognitionAllowed(
+            isOnline = isOnline,
+            wifiOnly = settings?.wifiOnlyDownloads?.value == true,
+            isMetered = connectivity?.isMetered() == true,
+        )
+
+    /** Analyzes [songs] sequentially and recognizes new rows when allowed. */
     fun analyzeAll(songs: List<Song>) {
         if (_running.value || songs.isEmpty()) return
         _running.value = true
@@ -63,7 +74,7 @@ class AnalysisManager(
             var skipped = 0
             var failed = 0
             var recognized = 0
-            val online = isOnline
+            val online = recognitionAllowed
             songs.forEach { song ->
                 runCatching {
                     val existing = dao.get(song.id)
@@ -80,6 +91,9 @@ class AnalysisManager(
                         val normArtist = SongAnalyzer.normalize(
                             parsed.artist.ifBlank { song.artist },
                         )
+                        // A rename we applied changes DATE_MODIFIED: keep the
+                        // undo record and its recognition (R23 auto-rescan).
+                        val keepRename = existing?.status == 2
                         entity = SongAnalysisEntity(
                             mediaStoreId = song.id,
                             dateModified = song.dateModified,
@@ -96,9 +110,18 @@ class AnalysisManager(
                                 song.durationMs,
                                 normTitle,
                             ),
-                            // File changed → previous recognition is stale.
-                            status = 0,
+                            status = if (keepRename) 2 else 0,
                             analyzedAt = System.currentTimeMillis(),
+                            bestTitle = if (keepRename) existing?.bestTitle else null,
+                            bestArtist = if (keepRename) existing?.bestArtist else null,
+                            bestAlbum = if (keepRename) existing?.bestAlbum else null,
+                            bestGenre = if (keepRename) existing?.bestGenre else null,
+                            bestArtworkUrl = if (keepRename) existing?.bestArtworkUrl else null,
+                            confidence = if (keepRename) existing?.confidence ?: 0f else 0f,
+                            recognizedAt = if (keepRename) existing?.recognizedAt ?: 0L else 0L,
+                            prevTitle = existing?.prevTitle,
+                            prevArtist = existing?.prevArtist,
+                            prevFileName = existing?.prevFileName,
                         )
                         dao.upsert(entity)
                         analyzed++
@@ -129,10 +152,11 @@ class AnalysisManager(
 
     /**
      * Recognizes rows analyzed while offline — triggered by the library
-     * when connectivity returns or a fresh snapshot arrives (R20).
+     * when connectivity returns or a fresh snapshot arrives (R20), and
+     * gated by the Wi-Fi-only setting (R23).
      */
     fun recognizePending(songs: List<Song>) {
-        if (_running.value || songs.isEmpty() || !isOnline) return
+        if (_running.value || songs.isEmpty() || !recognitionAllowed) return
         _running.value = true
         scope.launch {
             var recognized = 0
@@ -141,7 +165,7 @@ class AnalysisManager(
                     val entity = dao.get(song.id) ?: return@runCatching
                     if (!RecognitionService.needsRecognition(
                             entity.recognizedAt,
-                            isOnline,
+                            recognitionAllowed,
                         )
                     ) {
                         return@runCatching
@@ -271,6 +295,23 @@ class AnalysisManager(
 
     // --- shared helpers -----------------------------------------------------
 
+    /** Distinct recognized genres for the R22 genre browser. */
+    suspend fun recognizedGenres(): List<String> =
+        dao.getAll()
+            .mapNotNull { it.bestGenre?.takeIf { g -> g.isNotBlank() } }
+            .distinct()
+
+    /** MediaStore ids whose recognized metadata carries [genre] (R22). */
+    suspend fun idsWithGenre(genre: String): List<Long> {
+        val target = SongAnalyzer.normalize(genre)
+        if (target.isBlank()) return emptyList()
+        return dao.getAll()
+            .filter {
+                SongAnalyzer.normalize(it.bestGenre.orEmpty()) == target
+            }
+            .map { it.mediaStoreId }
+    }
+
     /**
      * One iTunes lookup for [song]; stores the best candidate with its
      * confidence score (any tier is cached — the rename UI filters by
@@ -326,23 +367,6 @@ class AnalysisManager(
             .replace(Regex("""\s+"""), " ")
             .trim()
         return base + ext
-    }
-
-    /** Distinct recognized genres for the R22 genre browser. */
-    suspend fun recognizedGenres(): List<String> =
-        dao.getAll()
-            .mapNotNull { it.bestGenre?.takeIf { g -> g.isNotBlank() } }
-            .distinct()
-
-    /** MediaStore ids whose recognized metadata carries [genre] (R22). */
-    suspend fun idsWithGenre(genre: String): List<Long> {
-        val target = SongAnalyzer.normalize(genre)
-        if (target.isBlank()) return emptyList()
-        return dao.getAll()
-            .filter {
-                SongAnalyzer.normalize(it.bestGenre.orEmpty()) == target
-            }
-            .map { it.mediaStoreId }
     }
 
     private companion object {

@@ -252,4 +252,6 @@
     <string name="keep_best">الأفضل يُحفظ</string>
     <string name="genres_title">الأصناف</string>
     <string name="genres_empty">لا توجد أصناف مصنّفة بعد</string>
+    <string name="auto_analyze">تحليل تلقائي للأغاني الجديدة</string>
+    <string name="auto_analyze_desc">إعادة الفحص عند تغيّر الملفات</string>
 </resources>

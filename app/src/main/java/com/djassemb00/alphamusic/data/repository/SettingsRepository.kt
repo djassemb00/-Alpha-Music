@@ -38,6 +38,10 @@ class SettingsRepository(context: Context) {
     private val _wifiOnlyDownloads = MutableStateFlow(prefs.getBoolean(KEY_WIFI_ONLY, false))
     val wifiOnlyDownloads: StateFlow<Boolean> = _wifiOnlyDownloads.asStateFlow()
 
+    /** Auto-analyze new/changed files as they appear (R23). */
+    private val _autoAnalyze = MutableStateFlow(prefs.getBoolean(KEY_AUTO_ANALYZE, true))
+    val autoAnalyze: StateFlow<Boolean> = _autoAnalyze.asStateFlow()
+
     /** Manual accent color as RRGGBB hex ("" = follow dynamic/brand, #25). */
     private val _accentColor = MutableStateFlow(prefs.getString(KEY_ACCENT, "") ?: "")
     val accentColor: StateFlow<String> = _accentColor.asStateFlow()
@@ -84,6 +88,11 @@ class SettingsRepository(context: Context) {
         _wifiOnlyDownloads.value = enabled
     }
 
+    fun setAutoAnalyze(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_AUTO_ANALYZE, enabled).apply()
+        _autoAnalyze.value = enabled
+    }
+
     fun setAccentColor(hex: String) {
         prefs.edit().putString(KEY_ACCENT, hex).apply()
         _accentColor.value = hex
@@ -115,6 +124,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_GAPLESS = "gapless_enabled"
         private const val KEY_REMAINING = "show_remaining_time"
         private const val KEY_WIFI_ONLY = "wifi_only_downloads"
+        private const val KEY_AUTO_ANALYZE = "auto_analyze"
         private const val KEY_ACCENT = "accent_color"
         private const val KEY_NIGHT = "night_schedule"
         private const val KEY_NIGHT_START = "night_start_min"

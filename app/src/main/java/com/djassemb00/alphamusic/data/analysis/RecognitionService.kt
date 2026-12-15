@@ -44,6 +44,16 @@ object RecognitionService {
     fun needsRecognition(recognizedAt: Long, isOnline: Boolean): Boolean =
         isOnline && recognizedAt == 0L
 
+    /**
+     * Network gate for lookups (R23): online, and Wi-Fi-only mode also
+     * blocks recognition on metered (mobile-data) networks.
+     */
+    fun recognitionAllowed(
+        isOnline: Boolean,
+        wifiOnly: Boolean,
+        isMetered: Boolean,
+    ): Boolean = isOnline && (!wifiOnly || !isMetered)
+
     /** Builds the lookup term: cleaned title first, artist when known. */
     fun buildQuery(title: String, artist: String): String {
         val t = SongAnalyzer.normalize(title)

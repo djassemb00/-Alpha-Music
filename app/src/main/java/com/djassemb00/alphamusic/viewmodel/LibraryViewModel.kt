@@ -524,6 +524,24 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 wasOnline = online
             }
         }
+        // Auto-analyze new or changed files as they appear (R23). The first
+        // snapshot only sets the baseline — bulk analysis stays manual.
+        viewModelScope.launch {
+            var previous = emptyMap<Long, Long>()
+            musicRepository.observeSongs().collect { list ->
+                val current = list.associate { it.id to it.dateModified }
+                val changed = if (previous.isEmpty()) {
+                    emptyList()
+                } else {
+                    list.filter { previous[it.id] != it.dateModified }
+                }
+                previous = current
+                val enabled = container.settingsRepository.autoAnalyze.value
+                if (enabled && changed.isNotEmpty()) {
+                    container.analysisManager.analyzeAll(changed)
+                }
+            }
+        }
     }
 
     // --- Rename suggestions (R21) ------------------------------------------

@@ -38,11 +38,12 @@ class AppContainer(context: Context) {
     val connectivityObserver = ConnectivityObserver(appContext).also { it.start() }
     val offlineManager = OfflineManager(appContext, database.downloadDao(), connectivityObserver)
 
-    /** Local analysis + recognition + rename pipeline (R19–R21). */
+    /** Local analysis + recognition + rename pipeline (R19–R23). */
     val analysisManager = AnalysisManager(
         appContext,
         database.songAnalysisDao(),
         connectivityObserver,
+        settingsRepository,
     )
     val playerController = PlayerController(appContext) { connectivityObserver.isOnline.value }
 }

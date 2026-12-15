@@ -174,4 +174,38 @@ class RecognitionScoreTest {
         val json = """{"resultCount":1,"results":[{"artistName":"Only Artist"}]}"""
         assertEquals(0, RecognitionService.parseResults(json).size)
     }
+
+    // --- recognitionAllowed (Wi-Fi gate, R23) ------------------------------
+
+    @Test
+    fun `recognition respects online and wifi-only mode`() {
+        // Online + no Wi-Fi rule → allowed on any network.
+        assertTrue(
+            RecognitionService.recognitionAllowed(
+                isOnline = true, wifiOnly = false, isMetered = true,
+            ),
+        )
+        assertTrue(
+            RecognitionService.recognitionAllowed(
+                isOnline = true, wifiOnly = false, isMetered = false,
+            ),
+        )
+        // Wi-Fi-only → allowed on unmetered, blocked on mobile data.
+        assertTrue(
+            RecognitionService.recognitionAllowed(
+                isOnline = true, wifiOnly = true, isMetered = false,
+            ),
+        )
+        assertFalse(
+            RecognitionService.recognitionAllowed(
+                isOnline = true, wifiOnly = true, isMetered = true,
+            ),
+        )
+        // Offline → never allowed.
+        assertFalse(
+            RecognitionService.recognitionAllowed(
+                isOnline = false, wifiOnly = false, isMetered = false,
+            ),
+        )
+    }
 }
