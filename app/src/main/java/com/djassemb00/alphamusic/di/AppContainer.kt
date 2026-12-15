@@ -35,6 +35,6 @@ class AppContainer(context: Context) {
     val streamsRepository = StreamsRepository(database)
     val settingsRepository = SettingsRepository(appContext)
     val connectivityObserver = ConnectivityObserver(appContext).also { it.start() }
-    val offlineManager = OfflineManager(appContext, database.downloadDao())
+    val offlineManager = OfflineManager(appContext, database.downloadDao(), connectivityObserver)
     val playerController = PlayerController(appContext) { connectivityObserver.isOnline.value }
 }
