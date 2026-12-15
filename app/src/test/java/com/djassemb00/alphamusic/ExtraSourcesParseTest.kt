@@ -62,7 +62,8 @@ class ExtraSourcesParseTest {
 
     @Test
     fun skipsStationsWithoutNameOrUrl() {
-        val payload = "[${stationJson(name = "")},${stationJson(url = "")},${stationJson()}]"
+        val payload = "[${stationJson(name = "")}," +
+            "${stationJson(url = "", resolved = null)},${stationJson()}]"
         assertEquals(1, radio.parseStations(payload).size)
     }
 
