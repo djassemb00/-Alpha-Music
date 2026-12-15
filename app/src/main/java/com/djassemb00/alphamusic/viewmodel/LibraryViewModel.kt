@@ -9,6 +9,7 @@ import com.djassemb00.alphamusic.data.db.FavoriteEntity
 import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
 import com.djassemb00.alphamusic.data.analysis.AnalysisCounts
 import com.djassemb00.alphamusic.data.analysis.RecognitionService
+import com.djassemb00.alphamusic.data.analysis.SongAnalyzer
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
 import com.djassemb00.alphamusic.data.db.SongAnalysisEntity
 import com.djassemb00.alphamusic.data.db.RecentPlayEntity
@@ -628,6 +629,92 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             _favoriteIds.value = favoritesRepository.favoriteIds()
             onReady(musicRepository.createDeleteIntentSender(duplicateIds.toList()))
         }
+    }
+
+    // ------------------------------------- advanced duplicates (R22)
+
+    /**
+     * Near-duplicate review groups (R22): normalized-title chains within
+     * ±1 s plus byte twins; the best-quality keeper leads each group.
+     */
+    fun findDuplicatesAdvanced(): List<List<Song>> {
+        val current = songs.value
+        if (current.isEmpty()) return emptyList()
+        val rows = current.map {
+            SongAnalyzer.DupKey(
+                id = it.id,
+                title = it.title,
+                artist = it.artist,
+                durationMs = it.durationMs,
+                sizeBytes = it.sizeBytes,
+                bitrateKbps = it.bitrateKbps,
+            )
+        }
+        val rowById = rows.associateBy { it.id }
+        val songById = current.associateBy { it.id }
+        return SongAnalyzer.groupDuplicateIds(rows).map { ids ->
+            val keeperId = SongAnalyzer.pickKeeperId(
+                ids.mapNotNull { rowById[it] },
+            )
+            listOfNotNull(songById[keeperId]) +
+                ids.filter { it != keeperId }.mapNotNull { songById[it] }
+        }
+    }
+
+    /**
+     * Deletes every non-keeper of [groups] (keeper must lead each group):
+     * repoints playlists/favorites first (#9), then asks the system to
+     * delete the extra files.
+     */
+    fun removeDuplicateGroups(
+        groups: List<List<Song>>,
+        onReady: (android.content.IntentSender?) -> Unit,
+    ) {
+        viewModelScope.launch {
+            val duplicateIds = mutableSetOf<Long>()
+            groups.forEach { group ->
+                val keeper = group.firstOrNull() ?: return@forEach
+                group.drop(1).forEach { duplicate ->
+                    playlistsRepository.repointToKeeper(keeper, duplicate)
+                    val favoriteIds = _favoriteIds.value
+                    if (duplicate.id in favoriteIds) {
+                        if (keeper.id !in favoriteIds) {
+                            favoritesRepository.toggle(keeper, true)
+                        }
+                        favoritesRepository.toggle(duplicate, false)
+                    }
+                    duplicateIds += duplicate.id
+                }
+            }
+            _favoriteIds.value = favoritesRepository.favoriteIds()
+            onReady(
+                musicRepository.createDeleteIntentSender(
+                    duplicateIds.toList(),
+                ),
+            )
+        }
+    }
+
+    /** Genres from tags plus R20 recognition results (R22 browser). */
+    suspend fun knownGenres(): List<String> {
+        val fromTags = songs.value.flatMap { it.genres }
+        val fromRecognition = container.analysisManager.recognizedGenres()
+        return (fromTags + fromRecognition)
+            .map { it.trim() }
+            .filter { it.isNotBlank() }
+            .distinct()
+            .sorted()
+    }
+
+    /** Songs whose tags OR recognized metadata carry [genre] (R22). */
+    suspend fun songsInGenre(genre: String): List<Song> {
+        val current = songs.value
+        val tagged = current.filter { song ->
+            song.genres.any { it.equals(genre, ignoreCase = true) }
+        }
+        if (tagged.isNotEmpty()) return tagged
+        val ids = container.analysisManager.idsWithGenre(genre).toSet()
+        return current.filter { it.id in ids }
     }
 
     // ------------------------------------------------------- M3U files (#10)

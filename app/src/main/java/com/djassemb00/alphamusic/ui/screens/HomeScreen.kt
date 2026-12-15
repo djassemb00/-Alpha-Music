@@ -121,6 +121,9 @@ private enum class SortMode(@StringRes val labelRes: Int) {
     ARTIST(R.string.sort_artist),
     DURATION(R.string.sort_duration),
     DATE_ADDED(R.string.sort_date_added),
+    ALBUM(R.string.sort_album),
+    TRACK(R.string.sort_track),
+    BITRATE(R.string.sort_bitrate),
 }
 
 /**
@@ -222,6 +225,17 @@ fun HomeScreen(
             SortMode.ARTIST -> filtered.sortedBy { it.artist.lowercase() }
             SortMode.DURATION -> filtered.sortedBy { it.durationMs }
             SortMode.DATE_ADDED -> filtered.sortedByDescending { it.dateAdded }
+            SortMode.ALBUM -> filtered.sortedWith(
+                compareBy(
+                    { it.album.lowercase() },
+                    { it.track },
+                    { it.title.lowercase() },
+                ),
+            )
+            SortMode.TRACK -> filtered.sortedWith(
+                compareBy({ it.track }, { it.title.lowercase() }),
+            )
+            SortMode.BITRATE -> filtered.sortedByDescending { it.bitrateKbps }
             SortMode.DEFAULT -> filtered
         }
     }

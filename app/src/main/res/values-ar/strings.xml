@@ -245,4 +245,11 @@
     <string name="tier_high">عالية</string>
     <string name="tier_medium">متوسطة</string>
     <string name="tier_low">منخفضة</string>
+    <string name="sort_album">الألبوم</string>
+    <string name="sort_track">رقم المقطع</string>
+    <string name="sort_bitrate">الجودة (الأعلى أولًا)</string>
+    <string name="dup_scan">فحص</string>
+    <string name="keep_best">الأفضل يُحفظ</string>
+    <string name="genres_title">الأصناف</string>
+    <string name="genres_empty">لا توجد أصناف مصنّفة بعد</string>
 </resources>

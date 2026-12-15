@@ -328,6 +328,23 @@ class AnalysisManager(
         return base + ext
     }
 
+    /** Distinct recognized genres for the R22 genre browser. */
+    suspend fun recognizedGenres(): List<String> =
+        dao.getAll()
+            .mapNotNull { it.bestGenre?.takeIf { g -> g.isNotBlank() } }
+            .distinct()
+
+    /** MediaStore ids whose recognized metadata carries [genre] (R22). */
+    suspend fun idsWithGenre(genre: String): List<Long> {
+        val target = SongAnalyzer.normalize(genre)
+        if (target.isBlank()) return emptyList()
+        return dao.getAll()
+            .filter {
+                SongAnalyzer.normalize(it.bestGenre.orEmpty()) == target
+            }
+            .map { it.mediaStoreId }
+    }
+
     private companion object {
         /** Gentle pacing between iTunes requests (sequential queue). */
         const val REQUEST_PAUSE_MS = 250L

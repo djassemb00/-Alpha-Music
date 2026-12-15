@@ -1,5 +1,8 @@
 package com.djassemb00.alphamusic.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.IntentSenderRequest
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -28,7 +31,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -37,6 +42,7 @@ import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.analysis.RecognitionService
 import com.djassemb00.alphamusic.data.analysis.RecognitionTier
 import com.djassemb00.alphamusic.data.db.SongAnalysisEntity
+import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 
 /**
@@ -60,8 +66,23 @@ fun LibraryToolsScreen(
     val hasHigh = suggestions.any {
         it.confidence >= RecognitionService.HIGH_THRESHOLD
     }
+    var dupScanned by remember { mutableStateOf(false) }
+    var dupGroups by remember { mutableStateOf(emptyList<List<Song>>()) }
+    var genres by remember { mutableStateOf(emptyList<String>()) }
+    var selectedGenre by remember { mutableStateOf<String?>(null) }
+    var genreSongs by remember { mutableStateOf(emptyList<Song>()) }
+    val deleteLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) {
+        dupGroups = library.findDuplicatesAdvanced()
+    }
 
     LaunchedEffect(Unit) { library.refreshRenameLists() }
+    LaunchedEffect(allSongs) { genres = library.knownGenres() }
+    LaunchedEffect(selectedGenre) {
+        genreSongs = selectedGenre?.let { library.songsInGenre(it) }
+            ?: emptyList()
+    }
 
     Scaffold(
         modifier = modifier,
@@ -196,6 +217,165 @@ fun LibraryToolsScreen(
                         songById[row.mediaStoreId]?.let { library.undoRename(it) }
                     },
                 )
+            }
+
+            // --- Advanced duplicates (R22) -----------------------------------
+            item {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(
+                        text = stringResource(R.string.duplicates_title),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
+                    TextButton(
+                        onClick = {
+                            dupGroups = library.findDuplicatesAdvanced()
+                            dupScanned = true
+                        },
+                    ) {
+                        Text(stringResource(R.string.dup_scan))
+                    }
+                }
+            }
+            if (dupScanned && dupGroups.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.duplicates_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            if (dupGroups.isNotEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(
+                            R.string.duplicates_summary,
+                            dupGroups.size,
+                            dupGroups.sumOf { it.size - 1 },
+                        ),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                items(
+                    dupGroups.withIndex().toList(),
+                    key = { "dup-${it.index}" },
+                ) { (_, group) ->
+                    val keeper = group.firstOrNull() ?: return@items
+                    Surface(
+                        shape = MaterialTheme.shapes.medium,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Column(Modifier.padding(16.dp)) {
+                            Text(
+                                text = "${group.size} × ${keeper.title}",
+                                style = MaterialTheme.typography.titleMedium,
+                            )
+                            Text(
+                                text = stringResource(R.string.keep_best),
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            group.forEach { song ->
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.SpaceBetween,
+                                ) {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(
+                                            text = song.title,
+                                            style = MaterialTheme.typography.bodyMedium,
+                                        )
+                                        Text(
+                                            text = "${song.bitrateKbps} kbps · " +
+                                                "${song.sizeBytes / (1024 * 1024)} MB",
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                            if (group.size > 1) {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth(),
+                                    horizontalArrangement = Arrangement.End,
+                                ) {
+                                    TextButton(
+                                        onClick = {
+                                            library.removeDuplicateGroups(
+                                                listOf(group),
+                                            ) { sender ->
+                                                if (sender != null) {
+                                                    deleteLauncher.launch(
+                                                        IntentSenderRequest
+                                                            .Builder(sender)
+                                                            .build(),
+                                                    )
+                                                }
+                                            }
+                                        },
+                                    ) {
+                                        Text(
+                                            stringResource(R.string.duplicates_confirm),
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // --- Genre browser (R22) ------------------------------------------
+            item {
+                Text(
+                    text = stringResource(R.string.genres_title),
+                    style = MaterialTheme.typography.titleMedium,
+                )
+            }
+            if (genres.isEmpty()) {
+                item {
+                    Text(
+                        text = stringResource(R.string.genres_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            items(genres, key = { it }) { genre ->
+                TextButton(
+                    onClick = {
+                        selectedGenre =
+                            if (selectedGenre == genre) null else genre
+                    },
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Text(
+                        text = if (selectedGenre == genre) "✓ $genre" else genre,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+            }
+            selectedGenre?.let { genre ->
+                items(genreSongs, key = { "g${it.id}" }) { song ->
+                    Text(
+                        text = if (song.artist.isBlank()) {
+                            song.title
+                        } else {
+                            "${song.title} — ${song.artist}"
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 6.dp),
+                    )
+                }
             }
         }
     }

@@ -245,4 +245,11 @@
     <string name="tier_high">High</string>
     <string name="tier_medium">Medium</string>
     <string name="tier_low">Low</string>
+    <string name="sort_album">Album</string>
+    <string name="sort_track">Track number</string>
+    <string name="sort_bitrate">Bitrate (best first)</string>
+    <string name="dup_scan">Scan</string>
+    <string name="keep_best">Best copy kept</string>
+    <string name="genres_title">Genres</string>
+    <string name="genres_empty">No tagged genres yet</string>
 </resources>

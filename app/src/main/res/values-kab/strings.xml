@@ -245,4 +245,11 @@
     <string name="tier_high">Haut</string>
     <string name="tier_medium">Talemmast</string>
     <string name="tier_low">Dawel</string>
+    <string name="sort_album">Albom</string>
+    <string name="sort_track">Lear n uṭṭaf</string>
+    <string name="sort_bitrate">Baab (aya nni yerǧa)</string>
+    <string name="dup_scan">Selken</string>
+    <string name="keep_best">Aḥric a nezznen ittnigre</string>
+    <string name="genres_title">Tawalin</string>
+    <string name="genres_empty">Ulac awal yettuneggar</string>
 </resources>
