@@ -185,4 +185,12 @@
 
     <!-- Round 11: tablet two-pane (#28) -->
     <string name="select_playlist_hint">Fren tibrat akken t-waliḍ</string>
+
+    <!-- Round 12: extra music sources — Radio Browser + Internet Archive -->
+    <string name="world_stations">Ideggas n udlu</string>
+    <string name="station_search_hint">Nadi ideggas (anaw, tanut…)</string>
+    <string name="station_add">Sekles ideggas</string>
+    <string name="stations_empty">Ulac ideggas yettwafen</string>
+    <string name="audius_source">Audius</string>
+    <string name="archive_source">Arṣiv</string>
 </resources>

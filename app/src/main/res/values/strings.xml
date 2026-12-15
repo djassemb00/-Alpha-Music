@@ -185,4 +185,12 @@
 
     <!-- Round 11: tablet two-pane (#28) -->
     <string name="select_playlist_hint">Select a playlist to view it</string>
+
+    <!-- Round 12: extra music sources — Radio Browser + Internet Archive -->
+    <string name="world_stations">World stations</string>
+    <string name="station_search_hint">Search stations (genre, country…)</string>
+    <string name="station_add">Save station</string>
+    <string name="stations_empty">No stations found</string>
+    <string name="audius_source">Audius</string>
+    <string name="archive_source">Archive</string>
 </resources>

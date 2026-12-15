@@ -26,6 +26,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Stream
+import com.djassemb00.alphamusic.data.repository.RadioStation
 import com.djassemb00.alphamusic.data.repository.StreamsRepository
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.Artwork
@@ -74,6 +76,10 @@ fun StreamsScreen(
     val live by library.live.collectAsState()
     val liveFavorites by library.liveFavorites.collectAsState()
     val recentLive by library.recentLive.collectAsState()
+    val liveSource by library.liveSource.collectAsState()
+    val stations by library.stations.collectAsState()
+    val stationsLoading by library.stationsLoading.collectAsState()
+    var stationQuery by remember { mutableStateOf("") }
 
     // Top played worldwide, derived from the trending payload (#13).
     val globalTop = remember(live.songs, live.query) {
@@ -130,6 +136,29 @@ fun StreamsScreen(
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 4.dp),
                 )
+            }
+            item(key = "live-source") {
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 2.dp),
+                ) {
+                    FilterChip(
+                        selected = liveSource == LibraryViewModel.LiveSource.AUDIUS,
+                        onClick = {
+                            library.setLiveSource(LibraryViewModel.LiveSource.AUDIUS)
+                        },
+                        label = { Text(stringResource(R.string.audius_source)) },
+                    )
+                    FilterChip(
+                        selected = liveSource == LibraryViewModel.LiveSource.ARCHIVE,
+                        onClick = {
+                            library.setLiveSource(LibraryViewModel.LiveSource.ARCHIVE)
+                        },
+                        label = { Text(stringResource(R.string.archive_source)) },
+                    )
+                }
             }
             if (live.loading) {
                 item(key = "live-loading") {
@@ -250,6 +279,61 @@ fun StreamsScreen(
                         onDelete = { streamToDelete = stream },
                     )
                 }
+            }
+
+            // -------------------------------------- world stations (R12)
+            item(key = "stations-header") {
+                SectionHeader(stringResource(R.string.world_stations))
+            }
+            item(key = "stations-search") {
+                OutlinedTextField(
+                    value = stationQuery,
+                    onValueChange = {
+                        stationQuery = it
+                        library.onStationQueryChange(it)
+                    },
+                    placeholder = { Text(stringResource(R.string.station_search_hint)) },
+                    leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                    singleLine = true,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                )
+            }
+            if (stationsLoading) {
+                item(key = "stations-loading") {
+                    LinearProgressIndicator(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            if (stationQuery.isNotBlank() && !stationsLoading && stations.isEmpty()) {
+                item(key = "stations-empty") {
+                    Text(
+                        text = stringResource(R.string.stations_empty),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                }
+            }
+            items(stations, key = { "st-${it.url}" }) { station ->
+                StationRow(
+                    station = station,
+                    onPlay = {
+                        library.playerController.playStream(
+                            Stream(
+                                id = station.url.hashCode().toLong(),
+                                name = station.name,
+                                url = station.url,
+                                isPreset = false,
+                            ),
+                        )
+                    },
+                    onAdd = { library.addStream(station.name, station.url) },
+                )
             }
         }
     }
@@ -492,6 +576,77 @@ private fun AddStreamDialog(
             TextButton(onClick = onDismiss) { Text(stringResource(R.string.cancel)) }
         },
     )
+}
+
+/** One world-station result: name, meta info, save + play actions (R12). */
+@Composable
+private fun StationRow(
+    station: RadioStation,
+    onPlay: () -> Unit,
+    onAdd: () -> Unit,
+) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceVariant,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Surface(
+                shape = MaterialTheme.shapes.small,
+                color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
+            ) {
+                Icon(
+                    imageVector = Icons.Default.Radio,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.padding(8.dp).size(22.dp),
+                )
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f)) {
+                Text(
+                    text = station.name,
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                val meta = listOf(
+                    station.country,
+                    if (station.bitrate > 0) "${station.bitrate} kbps" else "",
+                    station.tags,
+                ).filter { it.isNotBlank() }.joinToString(" · ")
+                if (meta.isNotBlank()) {
+                    Text(
+                        text = meta,
+                        style = MaterialTheme.typography.bodySmall,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+            IconButton(onClick = onAdd) {
+                Icon(
+                    imageVector = Icons.Default.Add,
+                    contentDescription = stringResource(R.string.station_add),
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            IconButton(onClick = onPlay) {
+                Icon(
+                    imageVector = Icons.Default.PlayArrow,
+                    contentDescription = stringResource(R.string.play),
+                    tint = MaterialTheme.colorScheme.primary,
+                )
+            }
+        }
+    }
 }
 
 private fun hostOf(url: String): String = runCatching { URI(url.trim()).host ?: url }.getOrDefault(url)

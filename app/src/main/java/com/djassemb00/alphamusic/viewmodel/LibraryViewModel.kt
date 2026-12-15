@@ -14,6 +14,7 @@ import com.djassemb00.alphamusic.data.model.Stream
 import com.djassemb00.alphamusic.data.model.isLive
 import com.djassemb00.alphamusic.data.model.toLiveSong
 import com.djassemb00.alphamusic.data.model.toSong
+import com.djassemb00.alphamusic.data.repository.RadioStation
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -178,14 +179,59 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         val query = _live.value.query.trim()
         _live.value = _live.value.copy(loading = true, error = false)
         val result = runCatching {
-            if (query.isEmpty()) liveMusicRepository.trending()
-            else liveMusicRepository.search(query)
+            when (_liveSource.value) {
+                LiveSource.AUDIUS ->
+                    if (query.isEmpty()) liveMusicRepository.trending()
+                    else liveMusicRepository.search(query)
+                LiveSource.ARCHIVE ->
+                    if (query.isEmpty()) archiveRepository.popular()
+                    else archiveRepository.search(query)
+            }
         }
         _live.value = _live.value.copy(
             loading = false,
             songs = result.getOrElse { emptyList() },
             error = result.isFailure,
         )
+    }
+
+    // --------------------------------------------- extra sources (round 12)
+
+    private val radioRepository = container.radioRepository
+    private val archiveRepository = container.archiveRepository
+
+    /** Catalog source for the Live tab: Audius or the Internet Archive. */
+    enum class LiveSource { AUDIUS, ARCHIVE }
+
+    private val _liveSource = MutableStateFlow(LiveSource.AUDIUS)
+    val liveSource: StateFlow<LiveSource> = _liveSource.asStateFlow()
+
+    fun setLiveSource(source: LiveSource) {
+        if (source == _liveSource.value) return
+        _liveSource.value = source
+        refreshLive()
+    }
+
+    // World radio stations from the open Radio Browser directory.
+    private val _stations = MutableStateFlow<List<RadioStation>>(emptyList())
+    val stations: StateFlow<List<RadioStation>> = _stations.asStateFlow()
+    private val _stationsLoading = MutableStateFlow(false)
+    val stationsLoading: StateFlow<Boolean> = _stationsLoading.asStateFlow()
+    private var stationsJob: Job? = null
+
+    fun onStationQueryChange(query: String) {
+        stationsJob?.cancel()
+        stationsJob = viewModelScope.launch {
+            delay(400) // debounce while typing
+            if (query.isBlank()) {
+                _stations.value = emptyList()
+                return@launch
+            }
+            _stationsLoading.value = true
+            val result = runCatching { radioRepository.search(query) }
+            _stationsLoading.value = false
+            _stations.value = result.getOrElse { emptyList() }
+        }
     }
 
     // --------------------------------------------------- unified search
