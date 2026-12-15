@@ -222,4 +222,10 @@
     <string name="offline_banner">Hors ligne — contenu enregistré affiché</string>
     <string name="offline_streams_empty">Le direct nécessite une connexion Internet</string>
     <string name="connection_lost">Connexion perdue — vérifiez votre réseau</string>
+
+    <!-- Round 18: quality — Wi-Fi-only downloads, integrity sweep -->
+    <string name="wifi_only_downloads">Télécharger uniquement en Wi-Fi</string>
+    <string name="wifi_only_desc">Suspendre les téléchargements en données mobiles</string>
+    <string name="download_needs_wifi">Le téléchargement en Wi-Fi uniquement est activé</string>
+    <string name="offline_corrupt_hint">Certains fichiers sont endommagés — supprimez-les de la liste</string>
 </resources>

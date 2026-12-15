@@ -222,4 +222,10 @@
     <string name="offline_banner">You\'re offline — showing saved content</string>
     <string name="offline_streams_empty">Live streams need an internet connection</string>
     <string name="connection_lost">Connection lost — check your network</string>
+
+    <!-- Round 18: quality — Wi-Fi-only downloads, integrity sweep -->
+    <string name="wifi_only_downloads">Download over Wi-Fi only</string>
+    <string name="wifi_only_desc">Pause downloads on mobile data</string>
+    <string name="download_needs_wifi">Wi-Fi-only downloads are enabled</string>
+    <string name="offline_corrupt_hint">Some files look damaged — delete them from the list</string>
 </resources>

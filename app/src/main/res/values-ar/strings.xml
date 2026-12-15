@@ -222,4 +222,10 @@
     <string name="offline_banner">غير متصل — يُعرض المحتوى المحفوظ</string>
     <string name="offline_streams_empty">البث المباشر يتطلب اتصالًا بالإنترنت</string>
     <string name="connection_lost">انقطع الاتصال — تحقق من الشبكة</string>
+
+    <!-- Round 18: quality — Wi-Fi-only downloads, integrity sweep -->
+    <string name="wifi_only_downloads">التنزيل عبر واي-فاي فقط</string>
+    <string name="wifi_only_desc">إيقاف التنزيل على بيانات الهاتف</string>
+    <string name="download_needs_wifi">التنزيل عبر واي-فاي فقط مفعّل</string>
+    <string name="offline_corrupt_hint">بعض الملفات تالفة — احذفها من القائمة</string>
 </resources>

@@ -34,6 +34,9 @@ class ConnectivityObserver(context: Context) {
         runCatching { connectivityManager.registerDefaultNetworkCallback(callback) }
     }
 
+    /** True when the active network is metered (mobile data) (R18). */
+    fun isMetered(): Boolean = connectivityManager.isActiveNetworkMetered
+
     private fun refresh() {
         _isOnline.value = currentOnline()
     }

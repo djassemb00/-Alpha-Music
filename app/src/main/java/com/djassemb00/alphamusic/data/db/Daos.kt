@@ -133,6 +133,9 @@ interface DownloadDao {
     @Query("DELETE FROM app_downloads WHERE mediaStoreId = :mediaStoreId")
     suspend fun delete(mediaStoreId: Long)
 
+    @Query("SELECT mediaStoreId FROM app_downloads")
+    suspend fun allIds(): List<Long>
+
     @Query("DELETE FROM app_downloads")
     suspend fun clear()
 }

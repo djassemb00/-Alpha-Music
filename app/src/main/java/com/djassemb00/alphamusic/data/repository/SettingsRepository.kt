@@ -34,6 +34,10 @@ class SettingsRepository(context: Context) {
     private val _showRemainingTime = MutableStateFlow(prefs.getBoolean(KEY_REMAINING, false))
     val showRemainingTime: StateFlow<Boolean> = _showRemainingTime.asStateFlow()
 
+    /** Download only over Wi-Fi/unmetered networks (R18 offline plan). */
+    private val _wifiOnlyDownloads = MutableStateFlow(prefs.getBoolean(KEY_WIFI_ONLY, false))
+    val wifiOnlyDownloads: StateFlow<Boolean> = _wifiOnlyDownloads.asStateFlow()
+
     /** Manual accent color as RRGGBB hex ("" = follow dynamic/brand, #25). */
     private val _accentColor = MutableStateFlow(prefs.getString(KEY_ACCENT, "") ?: "")
     val accentColor: StateFlow<String> = _accentColor.asStateFlow()
@@ -75,6 +79,11 @@ class SettingsRepository(context: Context) {
         _showRemainingTime.value = enabled
     }
 
+    fun setWifiOnlyDownloads(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_WIFI_ONLY, enabled).apply()
+        _wifiOnlyDownloads.value = enabled
+    }
+
     fun setAccentColor(hex: String) {
         prefs.edit().putString(KEY_ACCENT, hex).apply()
         _accentColor.value = hex
@@ -105,6 +114,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_CROSSFADE = "crossfade_ms"
         private const val KEY_GAPLESS = "gapless_enabled"
         private const val KEY_REMAINING = "show_remaining_time"
+        private const val KEY_WIFI_ONLY = "wifi_only_downloads"
         private const val KEY_ACCENT = "accent_color"
         private const val KEY_NIGHT = "night_schedule"
         private const val KEY_NIGHT_START = "night_start_min"

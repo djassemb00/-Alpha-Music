@@ -10,3 +10,10 @@ fun <T> filterOffline(
     isOnline: Boolean,
     isOnlineItem: (T) -> Boolean,
 ): List<T> = if (isOnline) items else items.filterNot(isOnlineItem)
+
+/**
+ * True when the Wi-Fi-only preference must block a download on the
+ * current network (R18): enabled and the active network is metered.
+ */
+fun wifiOnlyBlocks(wifiOnly: Boolean, isMetered: Boolean): Boolean =
+    wifiOnly && isMetered

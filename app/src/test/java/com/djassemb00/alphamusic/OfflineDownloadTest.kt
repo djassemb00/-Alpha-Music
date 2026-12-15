@@ -3,6 +3,7 @@ package com.djassemb00.alphamusic
 import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.playback.OfflineManager
 import com.djassemb00.alphamusic.util.filterOffline
+import com.djassemb00.alphamusic.util.wifiOnlyBlocks
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
@@ -93,6 +94,16 @@ class OfflineDownloadTest {
             cap = 2,
         )
         assertEquals(listOf("x", "y"), plan)
+    }
+
+    @Test
+    fun wifiOnlyBlocksOnlyOnMeteredNetworks() {
+        // Off: allowed anywhere.
+        assertEquals(false, wifiOnlyBlocks(wifiOnly = false, isMetered = true))
+        assertEquals(false, wifiOnlyBlocks(wifiOnly = false, isMetered = false))
+        // On: blocked on mobile data, allowed on Wi-Fi.
+        assertEquals(true, wifiOnlyBlocks(wifiOnly = true, isMetered = true))
+        assertEquals(false, wifiOnlyBlocks(wifiOnly = true, isMetered = false))
     }
 
     @Test

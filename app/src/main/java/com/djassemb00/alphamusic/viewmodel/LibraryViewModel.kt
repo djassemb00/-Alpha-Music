@@ -18,6 +18,7 @@ import com.djassemb00.alphamusic.data.model.toSong
 import com.djassemb00.alphamusic.data.repository.RadioStation
 import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.playback.OfflineManager
+import com.djassemb00.alphamusic.util.wifiOnlyBlocks
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -398,6 +399,14 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             toast(R.string.download_needs_network)
             return
         }
+        if (wifiOnlyBlocks(
+                container.settingsRepository.wifiOnlyDownloads.value,
+                container.connectivityObserver.isMetered(),
+            )
+        ) {
+            toast(R.string.download_needs_wifi)
+            return
+        }
         if (offlineManager.enqueue(url = url, title = title, artist = artist)) {
             toast(R.string.download_queued)
         }
@@ -415,6 +424,14 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     fun downloadSongsForOffline(songs: List<LiveSong>) {
         if (!container.connectivityObserver.isOnline.value) {
             toast(R.string.download_needs_network)
+            return
+        }
+        if (wifiOnlyBlocks(
+                container.settingsRepository.wifiOnlyDownloads.value,
+                container.connectivityObserver.isMetered(),
+            )
+        ) {
+            toast(R.string.download_needs_wifi)
             return
         }
         val candidates = songs.filter { it.isDownloadable }.map { it.streamUrl }
@@ -456,6 +473,12 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
         return musicRepository.createDeleteIntentSender(mediaStoreIds)
     }
+
+    /**
+     * Integrity sweep for the Downloads screen (R18): drops records
+     * whose files vanished and returns how many kept files look damaged.
+     */
+    suspend fun sweepIntegrity(): Int = container.offlineManager.sweepIntegrity()
 
     private companion object {
         const val BULK_DOWNLOAD_CAP = 50

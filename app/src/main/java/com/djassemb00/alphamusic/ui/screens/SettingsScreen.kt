@@ -58,6 +58,7 @@ fun SettingsScreen(
     val nightEnabled by settings.nightScheduleEnabled.collectAsState()
     val nightStartMin by settings.nightStartMin.collectAsState()
     val nightEndMin by settings.nightEndMin.collectAsState()
+    val wifiOnlyDownloads by settings.wifiOnlyDownloads.collectAsState()
     var showStartPicker by remember { mutableStateOf(false) }
     var showEndPicker by remember { mutableStateOf(false) }
     val context = LocalContext.current
@@ -215,6 +216,36 @@ fun SettingsScreen(
                     Switch(
                         checked = gaplessEnabled,
                         onCheckedChange = settings::setGaplessEnabled,
+                    )
+                }
+            }
+
+            SectionLabel(stringResource(R.string.wifi_only_downloads))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.wifi_only_downloads),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.wifi_only_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.padding(4.dp))
+                    Switch(
+                        checked = wifiOnlyDownloads,
+                        onCheckedChange = settings::setWifiOnlyDownloads,
                     )
                 }
             }

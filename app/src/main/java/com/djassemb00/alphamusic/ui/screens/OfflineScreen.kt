@@ -24,9 +24,12 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -64,6 +67,14 @@ fun OfflineScreen(
         allSongs.filter { it.id in ids }
     }
     val totalBytes = remember(downloads) { downloads.sumOf { it.sizeBytes } }
+
+    // Drop vanished files and surface damaged ones (R18).
+    var corruptCount by remember { mutableStateOf(0) }
+    LaunchedEffect(downloads) {
+        if (downloads.isNotEmpty()) {
+            corruptCount = library.sweepIntegrity()
+        }
+    }
 
     Scaffold(
         modifier = modifier,
@@ -146,6 +157,14 @@ fun OfflineScreen(
                             tint = MaterialTheme.colorScheme.error,
                         )
                     }
+                }
+                if (corruptCount > 0) {
+                    Text(
+                        text = stringResource(R.string.offline_corrupt_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.error,
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
                 }
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),

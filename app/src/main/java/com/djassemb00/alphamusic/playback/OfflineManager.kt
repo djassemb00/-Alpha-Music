@@ -14,6 +14,7 @@ import android.provider.MediaStore
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.AppDownloadEntity
 import com.djassemb00.alphamusic.data.db.DownloadDao
+import com.djassemb00.alphamusic.util.ConnectivityObserver
 import java.io.File
 import java.net.URL
 import java.util.Locale
@@ -27,6 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /** UI state of one download, keyed by its stream url. */
 sealed interface DownloadState {
@@ -54,6 +56,8 @@ sealed interface DownloadState {
 class OfflineManager(
     private val context: Context,
     private val downloadDao: DownloadDao,
+    /** Connectivity probe used for the one-shot reconnect retry (R18). */
+    private val connectivity: ConnectivityObserver,
 ) {
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -69,9 +73,23 @@ class OfflineManager(
     @Volatile
     private var activeJob: Job? = null
 
+    /** Task details kept so failed downloads can be retried (R18). */
+    private val lastTasks = HashMap<String, DownloadTask>()
+
+    /** Urls already given their single automatic retry (R18). */
+    private val autoRetried = HashSet<String>()
+
     init {
         // Crash/kill leftovers would otherwise stay invisible-but-pending.
         scope.launch { cleanupStalePending() }
+        // One automatic retry wave when the connection comes back (R18).
+        scope.launch {
+            var wasOnline = connectivity.isOnline.value
+            connectivity.isOnline.collect { online ->
+                if (online && !wasOnline) retryFailed()
+                wasOnline = online
+            }
+        }
     }
 
     /**
@@ -84,7 +102,10 @@ class OfflineManager(
             return false
         }
         _states.update { it + (url to DownloadState.Queued) }
-        synchronized(pending) { pending.addLast(DownloadTask(url, title, artist)) }
+        synchronized(pending) {
+            lastTasks[url] = DownloadTask(url, title, artist)
+            pending.addLast(DownloadTask(url, title, artist))
+        }
         pump()
         return true
     }
@@ -243,6 +264,55 @@ class OfflineManager(
         _states.update { current ->
             if (key in current) current + (key to state) else current
         }
+    }
+
+    /** Re-queues failed downloads once per url after a reconnect (R18). */
+    private fun retryFailed() {
+        synchronized(pending) {
+            val failedUrls = _states.value
+                .filterValues { it is DownloadState.Failed }
+                .keys
+            failedUrls.forEach { url ->
+                val task = lastTasks[url] ?: return@forEach
+                if (url in autoRetried) return@forEach
+                autoRetried += url
+                _states.update { it + (url to DownloadState.Queued) }
+                pending.addLast(task)
+            }
+        }
+        pump()
+    }
+
+    /**
+     * Integrity sweep (R18): removes records whose MediaStore row is
+     * gone and returns how many kept files look damaged (duration <= 0).
+     */
+    suspend fun sweepIntegrity(): Int = withContext(Dispatchers.IO) {
+        runCatching {
+            val resolver = context.contentResolver
+            var corrupt = 0
+            downloadDao.allIds().forEach { id ->
+                val uri = ContentUris.withAppendedId(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    id,
+                )
+                val info = resolver.query(
+                    uri,
+                    arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DURATION),
+                    null,
+                    null,
+                    null,
+                )?.use { cursor ->
+                    if (cursor.moveToFirst()) cursor.getLong(1) else null
+                }
+                when (info) {
+                    null -> downloadDao.delete(id) // vanished from MediaStore
+                    0L -> corrupt++
+                    else -> Unit
+                }
+            }
+            corrupt
+        }.getOrDefault(0)
     }
 
     // ------------------------------------------------------- notification

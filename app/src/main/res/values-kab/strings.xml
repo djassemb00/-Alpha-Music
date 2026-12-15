@@ -222,4 +222,10 @@
     <string name="offline_banner">War internet — ahil yettwakkes</string>
     <string name="offline_streams_empty">Alɣemmi yezla s usenneḍ internet</string>
     <string name="connection_lost">Ttuɣala tessbeḍ — wali tneqqint</string>
+
+    <!-- Round 18: quality — Wi-Fi-only downloads, integrity sweep -->
+    <string name="wifi_only_downloads">Sader s Wi-Fi kan</string>
+    <string name="wifi_only_desc">Sefreḍ isadaran s data n tiliɣri</string>
+    <string name="download_needs_wifi">Usader s Wi-Fi kan ittwasekker</string>
+    <string name="offline_corrupt_hint">Kra n ifaylu ur ttwakksen ara — sfeḍ-ittan seg tawlist</string>
 </resources>
