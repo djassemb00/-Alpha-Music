@@ -15,8 +15,9 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         StreamEntity::class,
         RecentPlayEntity::class,
         AppDownloadEntity::class,
+        SongAnalysisEntity::class,
     ],
-    version = 4,
+    version = 5,
     exportSchema = false,
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -26,6 +27,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun streamDao(): StreamDao
     abstract fun recentDao(): RecentDao
     abstract fun downloadDao(): DownloadDao
+    abstract fun songAnalysisDao(): SongAnalysisDao
 
     companion object {
 
@@ -119,6 +121,41 @@ abstract class AppDatabase : RoomDatabase() {
             }
         }
 
+        // v5: local song analysis cache (R19). Recognition (R20) and
+        // rename-undo (R21) columns are created now so those rounds
+        // never need another migration.
+        private val MIGRATION_4_5 = object : Migration(4, 5) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """CREATE TABLE IF NOT EXISTS song_analysis (
+                        mediaStoreId INTEGER NOT NULL PRIMARY KEY,
+                        dateModified INTEGER NOT NULL,
+                        fileName TEXT NOT NULL,
+                        parsedTrack INTEGER NOT NULL,
+                        parsedArtist TEXT NOT NULL,
+                        parsedTitle TEXT NOT NULL,
+                        normalizedTitle TEXT NOT NULL,
+                        normalizedArtist TEXT NOT NULL,
+                        bitrateKbps INTEGER NOT NULL,
+                        sizeBytes INTEGER NOT NULL,
+                        fingerprint TEXT NOT NULL,
+                        status INTEGER NOT NULL,
+                        analyzedAt INTEGER NOT NULL,
+                        bestTitle TEXT,
+                        bestArtist TEXT,
+                        bestAlbum TEXT,
+                        bestGenre TEXT,
+                        bestArtworkUrl TEXT,
+                        confidence REAL NOT NULL,
+                        recognizedAt INTEGER NOT NULL,
+                        prevTitle TEXT,
+                        prevArtist TEXT,
+                        prevFileName TEXT
+                    )""",
+                )
+            }
+        }
+
         @Volatile
         private var instance: AppDatabase? = null
 
@@ -129,7 +166,7 @@ abstract class AppDatabase : RoomDatabase() {
                     AppDatabase::class.java,
                     "alpha_music.db",
                 )
-                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+                    .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
                     .build()
                     .also { instance = it }
             }

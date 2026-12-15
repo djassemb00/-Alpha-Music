@@ -1,6 +1,7 @@
 package com.djassemb00.alphamusic.di
 
 import android.content.Context
+import com.djassemb00.alphamusic.data.analysis.AnalysisManager
 import com.djassemb00.alphamusic.data.db.AppDatabase
 import com.djassemb00.alphamusic.data.repository.ArchiveRepository
 import com.djassemb00.alphamusic.data.repository.FavoritesRepository
@@ -36,5 +37,8 @@ class AppContainer(context: Context) {
     val settingsRepository = SettingsRepository(appContext)
     val connectivityObserver = ConnectivityObserver(appContext).also { it.start() }
     val offlineManager = OfflineManager(appContext, database.downloadDao(), connectivityObserver)
+
+    /** Local analysis pipeline (R19): filename/quality/fingerprint cache. */
+    val analysisManager = AnalysisManager(database.songAnalysisDao())
     val playerController = PlayerController(appContext) { connectivityObserver.isOnline.value }
 }

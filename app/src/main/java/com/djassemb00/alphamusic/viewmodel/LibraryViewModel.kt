@@ -7,6 +7,7 @@ import com.djassemb00.alphamusic.AlphaMusicApp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.FavoriteEntity
 import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
+import com.djassemb00.alphamusic.data.analysis.AnalysisCounts
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
 import com.djassemb00.alphamusic.data.db.RecentPlayEntity
 import com.djassemb00.alphamusic.data.model.LiveSong
@@ -479,6 +480,25 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
      * whose files vanished and returns how many kept files look damaged.
      */
     suspend fun sweepIntegrity(): Int = container.offlineManager.sweepIntegrity()
+
+    // --- Local analysis pipeline (R19) -------------------------------------
+
+    /** Live progress of the analysis pass for the future tools UI (R21). */
+    val analysisRunning: StateFlow<Boolean> = container.analysisManager.running
+
+    /** Counters (total/analyzed/skipped/failed) of the analysis pass. */
+    val analysisCounts: StateFlow<AnalysisCounts> = container.analysisManager.counts
+
+    /**
+     * Runs the local analysis pass over the current library snapshot.
+     * Rows whose DATE_MODIFIED did not change are skipped by the manager.
+     */
+    fun startAnalysis() {
+        val snapshot = songs.value
+        if (snapshot.isNotEmpty()) {
+            container.analysisManager.analyzeAll(snapshot)
+        }
+    }
 
     private companion object {
         const val BULK_DOWNLOAD_CAP = 50

@@ -139,3 +139,20 @@ interface DownloadDao {
     @Query("DELETE FROM app_downloads")
     suspend fun clear()
 }
+
+/** Cached local analysis + recognition results for a song (R19–R21). */
+@Dao
+interface SongAnalysisDao {
+
+    @Query("SELECT * FROM song_analysis WHERE mediaStoreId = :mediaStoreId")
+    suspend fun get(mediaStoreId: Long): SongAnalysisEntity?
+
+    @Query("SELECT * FROM song_analysis")
+    suspend fun getAll(): List<SongAnalysisEntity>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsert(analysis: SongAnalysisEntity)
+
+    @Query("DELETE FROM song_analysis WHERE mediaStoreId = :mediaStoreId")
+    suspend fun delete(mediaStoreId: Long)
+}

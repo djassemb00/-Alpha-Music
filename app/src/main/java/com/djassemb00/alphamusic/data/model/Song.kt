@@ -17,6 +17,16 @@ data class Song(
     val genres: List<String> = emptyList(),
     /** When the file was added (MediaStore DATE_ADDED, ms), for sorting. */
     val dateAdded: Long = 0L,
+    /** When the file last changed (DATE_MODIFIED, ms) — analysis cache key. */
+    val dateModified: Long = 0L,
+    /** Raw filename (DISPLAY_NAME) — input for the analysis engine. */
+    val displayName: String = "",
+    /** File size in bytes — quality and duplicate signals. */
+    val sizeBytes: Long = 0L,
+    /** Track number from MediaStore (0 when unknown). */
+    val track: Int = 0,
+    /** Reported or estimated bitrate in kbps (0 when unknown). */
+    val bitrateKbps: Int = 0,
 ) {
     val mediaId: String get() = id.toString()
 }

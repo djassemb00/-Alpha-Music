@@ -67,6 +67,13 @@ class MusicRepository(private val context: Context) {
 
     private fun querySongsInternal(): List<Song> {
         val genreMap = queryGenreMap()
+        // BITRATE only exists on API 29+; older devices fall back to an estimate.
+        fun estimateKbps(sizeBytes: Long, durationMs: Long): Int =
+            if (sizeBytes > 0 && durationMs > 0) {
+                ((sizeBytes * 8) / durationMs).toInt().coerceAtLeast(1)
+            } else {
+                0
+            }
         val projection = arrayOf(
             MediaStore.Audio.Media._ID,
             MediaStore.Audio.Media.TITLE,
@@ -75,6 +82,10 @@ class MusicRepository(private val context: Context) {
             MediaStore.Audio.Media.DURATION,
             MediaStore.Audio.Media.ALBUM_ID,
             MediaStore.Audio.Media.DATE_ADDED,
+            MediaStore.Audio.Media.DATE_MODIFIED,
+            MediaStore.Audio.Media.DISPLAY_NAME,
+            MediaStore.Audio.Media.SIZE,
+            MediaStore.Audio.Media.TRACK,
         )
         val selection = "${MediaStore.Audio.Media.IS_MUSIC} != 0"
         val sort = "${MediaStore.Audio.Media.TITLE} COLLATE NOCASE ASC"
@@ -94,10 +105,21 @@ class MusicRepository(private val context: Context) {
             val durationCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DURATION)
             val albumIdCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.ALBUM_ID)
             val dateAddedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_ADDED)
+            val dateModifiedCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATE_MODIFIED)
+            val displayNameCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DISPLAY_NAME)
+            val sizeCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.SIZE)
+            val trackCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.TRACK)
+            val bitrateCol = if (android.os.Build.VERSION.SDK_INT >= 29) {
+                cursor.getColumnIndex(MediaStore.Audio.Media.BITRATE)
+            } else {
+                -1
+            }
 
             while (cursor.moveToNext()) {
                 val id = cursor.getLong(idCol)
                 val albumId = cursor.getLong(albumIdCol)
+                val durationMs = cursor.getLong(durationCol)
+                val sizeBytes = cursor.getLong(sizeCol)
                 val contentUri = ContentUris.withAppendedId(
                     MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
                     id,
@@ -107,17 +129,27 @@ class MusicRepository(private val context: Context) {
                 } else {
                     null
                 }
+                val reportedBitrate = if (bitrateCol >= 0) cursor.getLong(bitrateCol) else 0L
                 songs += Song(
                     id = id,
                     title = cursor.getString(titleCol).orEmpty(),
                     artist = cursor.getString(artistCol).orEmpty(),
                     album = cursor.getString(albumCol).orEmpty(),
-                    durationMs = cursor.getLong(durationCol),
+                    durationMs = durationMs,
                     uri = contentUri,
                     artworkUri = artworkUri,
                     genres = genreMap[id].orEmpty(),
                     // MediaStore reports DATE_ADDED in seconds.
                     dateAdded = cursor.getLong(dateAddedCol) * 1000,
+                    dateModified = cursor.getLong(dateModifiedCol) * 1000,
+                    displayName = cursor.getString(displayNameCol).orEmpty(),
+                    sizeBytes = sizeBytes,
+                    track = cursor.getInt(trackCol),
+                    bitrateKbps = if (reportedBitrate > 0) {
+                        reportedBitrate.toInt()
+                    } else {
+                        estimateKbps(sizeBytes, durationMs)
+                    },
                 )
             }
         }

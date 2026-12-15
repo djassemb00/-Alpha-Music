@@ -90,3 +90,38 @@ data class AppDownloadEntity(
     val sizeBytes: Long,
     val downloadedAt: Long = System.currentTimeMillis(),
 )
+
+/**
+ * Cached local analysis for one song (R19). The recognition (R20) and
+ * rename-undo (R21) columns are created up front so later rounds never
+ * need another migration. status: 0 local, 1 recognized, 2 renamed.
+ */
+@Entity(tableName = "song_analysis")
+data class SongAnalysisEntity(
+    @PrimaryKey val mediaStoreId: Long,
+    /** DATE_MODIFIED of the file at analysis time — skip key for reruns. */
+    val dateModified: Long,
+    val fileName: String,
+    val parsedTrack: Int,
+    val parsedArtist: String,
+    val parsedTitle: String,
+    val normalizedTitle: String,
+    val normalizedArtist: String,
+    val bitrateKbps: Int,
+    val sizeBytes: Long,
+    val fingerprint: String,
+    val status: Int,
+    val analyzedAt: Long,
+    // Recognition cache (R20) — null until recognized online.
+    val bestTitle: String? = null,
+    val bestArtist: String? = null,
+    val bestAlbum: String? = null,
+    val bestGenre: String? = null,
+    val bestArtworkUrl: String? = null,
+    val confidence: Float = 0f,
+    val recognizedAt: Long = 0L,
+    // Rename undo record (R21) — previous values before applyRename.
+    val prevTitle: String? = null,
+    val prevArtist: String? = null,
+    val prevFileName: String? = null,
+)
