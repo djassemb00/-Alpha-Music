@@ -1,0 +1,1 @@
+Local and online music player with playlists, lyrics and live radio.

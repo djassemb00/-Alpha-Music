@@ -1,0 +1,10 @@
+# Baseline profile for Alpha Music (#35) — hand-curated startup rules
+# bundled into the APK so ART pre-compiles the hot paths on install.
+# For a richer profile, run a macrobenchmark module on a device later;
+# this set covers Application/Activity/Service startup and first paint.
+HSPLcom/djassemb00/alphamusic/AlphaMusicApp;->onCreate()V
+HSPLcom/djassemb00/alphamusic/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/djassemb00/alphamusic/MainActivity;->onResume()V
+HSPLcom/djassemb00/alphamusic/playback/PlaybackService;->onCreate()V
+Landroidx/activity/ComponentActivity;->onCreate(Landroid/os/Bundle;)V
+Landroidx/activity/ComponentActivity;->onResume()V

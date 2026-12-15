@@ -182,4 +182,7 @@
     <string name="download_song">Télécharger vers la bibliothèque</string>
     <string name="download_done">Téléchargé vers la bibliothèque</string>
     <string name="download_failed">Échec du téléchargement</string>
+
+    <!-- Round 11: tablet two-pane (#28) -->
+    <string name="select_playlist_hint">Sélectionnez une playlist à afficher</string>
 </resources>

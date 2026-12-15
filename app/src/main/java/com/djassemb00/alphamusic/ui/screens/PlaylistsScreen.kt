@@ -52,6 +52,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
+import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
@@ -61,10 +62,14 @@ import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 @Composable
 fun PlaylistsScreen(
     library: LibraryViewModel,
+    playback: PlaybackUiState,
     onOpenPlaylist: (Long) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val playlists by library.playlists.collectAsState()
+    // Two-pane layout on tablets (#28): grid on the left, detail on the right.
+    val twoPane = LocalConfiguration.current.screenWidthDp >= 840
+    var selectedPlaylistId by remember { mutableStateOf(-1L) }
     var createDialogOpen by remember { mutableStateOf(false) }
     var playlistToDelete by remember { mutableStateOf<PlaylistWithCount?>(null) }
 
@@ -133,34 +138,64 @@ fun PlaylistsScreen(
             }
         },
     ) { padding ->
-        if (playlists.isEmpty()) {
-            Column(Modifier.padding(padding).fillMaxSize()) {
-                EmptyState(
-                    title = stringResource(R.string.playlists_empty_title),
-                    text = stringResource(R.string.playlists_empty_text),
-                )
-            }
-        } else {
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                modifier = Modifier.padding(padding).fillMaxSize(),
-                contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-            ) {
-                items(playlists, key = { it.id }) { playlist ->
-                    PlaylistTile(
-                        playlist = playlist,
-                        library = library,
-                        onClick = { onOpenPlaylist(playlist.id) },
-                        onDelete = { playlistToDelete = playlist },
-                        onExport = {
-                            exportingPlaylist = playlist
-                            exportLauncher.launch("${playlist.name}.m3u")
-                        },
+        val gridPane: @Composable (Modifier) -> Unit = { paneModifier ->
+            if (playlists.isEmpty()) {
+                Column(paneModifier) {
+                    EmptyState(
+                        title = stringResource(R.string.playlists_empty_title),
+                        text = stringResource(R.string.playlists_empty_text),
                     )
                 }
+            } else {
+                LazyVerticalGrid(
+                    columns = GridCells.Adaptive(130.dp),
+                    modifier = paneModifier,
+                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 88.dp),
+                    horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    items(playlists, key = { it.id }) { playlist ->
+                        PlaylistTile(
+                            playlist = playlist,
+                            library = library,
+                            onClick = {
+                                if (twoPane) {
+                                    selectedPlaylistId = playlist.id
+                                } else {
+                                    onOpenPlaylist(playlist.id)
+                                }
+                            },
+                            onDelete = { playlistToDelete = playlist },
+                            onExport = {
+                                exportingPlaylist = playlist
+                                exportLauncher.launch("${playlist.name}.m3u")
+                            },
+                        )
+                    }
+                }
             }
+        }
+        if (twoPane) {
+            Row(Modifier.padding(padding).fillMaxSize()) {
+                gridPane(Modifier.weight(0.45f).fillMaxSize())
+                Box(Modifier.weight(1f).fillMaxSize()) {
+                    if (selectedPlaylistId > 0) {
+                        PlaylistDetailScreen(
+                            playlistId = selectedPlaylistId,
+                            library = library,
+                            playback = playback,
+                            onBack = { selectedPlaylistId = -1 },
+                        )
+                    } else {
+                        EmptyState(
+                            title = stringResource(R.string.nav_playlists),
+                            text = stringResource(R.string.select_playlist_hint),
+                        )
+                    }
+                }
+            }
+        } else {
+            gridPane(Modifier.padding(padding).fillMaxSize())
         }
     }
 
@@ -224,7 +259,9 @@ private fun PlaylistTile(
     LaunchedEffect(playlist.id) {
         artworkUri = library.playlistFirstArtwork(playlist.id)
     }
-    val artSize = ((LocalConfiguration.current.screenWidthDp - 44) / 2) - 24
+    // Scaled for the pane width on large screens (#28), capped so tiles fit.
+    val artSize = (((LocalConfiguration.current.screenWidthDp - 44) / 2) - 24)
+        .coerceAtMost(150)
 
     Surface(
         shape = MaterialTheme.shapes.large,

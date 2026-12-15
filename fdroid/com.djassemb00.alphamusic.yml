@@ -1,0 +1,40 @@
+# fdroiddata-style recipe for Alpha Music (#33).
+# Copy this file into your fdroiddata checkout under
+# metadata/com.djassemb00.alphamusic.yml and open a merge request.
+# See docs/PUBLISHING.md for the full submission steps.
+Categories:
+  - Music
+Name: Alpha Music
+Summary: Local and online music player with playlists, lyrics and live radio
+Description: |
+  Alpha Music is an offline-first music player for Android.
+
+  * Plays the local library with sorting, mood filters, favorites and history
+  * Streams online songs from Audius (search, trending, artist pages)
+  * Playlists mixing local and online songs, M3U import/export
+  * Lyrics, crossfade, playback speed, sleep timer, equalizer
+  * Home screen widget, night schedule, accent colors, AMOLED mode
+  * Duplicate detection with smart merging
+  * Amazigh, Arabic, French and English interfaces
+
+  No ads, no accounts, no tracking.
+WebSite: https://github.com/djassemb00/-Alpha-Music
+SourceCode: https://github.com/djassemb00/-Alpha-Music
+IssueTracker: https://github.com/djassemb00/-Alpha-Music/issues
+# NOTE: pick a FOSS license (GPL-3.0-or-later recommended) and add a
+# LICENSE file at the repo root BEFORE submitting to F-Droid.
+License: UNSPECIFIED
+AutoUpdate: true
+RepoType: git
+Repo: https://github.com/djassemb00/-Alpha-Music.git
+Builds:
+  - vName: 1.0
+    versionCode: 1
+    commit: main
+    subdir: app
+    gradle:
+      - yes
+    srclibs:
+    rm:
+CurrentVersion: 1.0
+CurrentVersionCode: 1

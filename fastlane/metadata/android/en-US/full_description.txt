@@ -1,0 +1,12 @@
+Alpha Music is a free, offline-first music player for Android.
+
+Features:
+- Plays the songs stored on your device with smart sorting, mood filters, favorites and a full listening history.
+- Streams online songs from Audius: search, trending, artist pages and related-track recommendations.
+- Playlists that mix local and online songs, with M3U import/export.
+- Lyrics (LRCLIB), crossfade, playback speed, sleep timer and an equalizer.
+- Home screen widget, app shortcuts, night schedule, accent colors and AMOLED dark mode.
+- Duplicate-song detection with smart merging.
+- Amazigh, Arabic, French and English interfaces.
+
+No ads, no accounts, no tracking. Works fully offline for your local library.

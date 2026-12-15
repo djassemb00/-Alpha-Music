@@ -97,6 +97,8 @@ dependencies {
     // headset / Bluetooth button support)
     implementation("androidx.media3:media3-exoplayer:1.5.1")
     implementation("androidx.media3:media3-session:1.5.1")
+    // Installs the bundled baseline profile for faster startup (#35).
+    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 
     // Unit tests: JSON parsing regression guards for the Audius catalog.
     // org.json is stubbed in android.jar, so tests use the real artifact.

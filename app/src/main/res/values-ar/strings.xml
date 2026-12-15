@@ -182,4 +182,7 @@
     <string name="download_song">تنزيل إلى المكتبة</string>
     <string name="download_done">تم التنزيل إلى المكتبة</string>
     <string name="download_failed">تعذّر التنزيل</string>
+
+    <!-- Round 11: tablet two-pane (#28) -->
+    <string name="select_playlist_hint">اختر قائمة لعرضها</string>
 </resources>

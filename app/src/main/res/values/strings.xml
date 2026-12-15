@@ -182,4 +182,7 @@
     <string name="download_song">Download to library</string>
     <string name="download_done">Downloaded to library</string>
     <string name="download_failed">Download failed</string>
+
+    <!-- Round 11: tablet two-pane (#28) -->
+    <string name="select_playlist_hint">Select a playlist to view it</string>
 </resources>

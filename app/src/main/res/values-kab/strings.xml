@@ -1,0 +1,188 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Alpha Music</string>
+
+    <!-- Bottom navigation -->
+    <string name="nav_home">Taghzit</string>
+    <string name="nav_streams">Direct</string>
+    <string name="nav_favorites">Tayrin</string>
+    <string name="nav_playlists">Tibratin</string>
+    <string name="nav_artists">Imduḥen</string>
+    <string name="nav_albums">Iderwan</string>
+
+    <!-- Songs screen -->
+    <string name="search_hint">Nadi tiwwiwin…</string>
+    <string name="unknown_artist">Amduḥ ur yettwaf</string>
+    <string name="unknown_album">Aderwa ur yettwaf</string>
+    <string name="songs_empty_title">Ulac tiwwiwin yettwafen</string>
+    <string name="songs_empty_text">Ifuyla n tamusniwt n ufeck-k ad d-urfaceḍ hano.</string>
+    <string name="filter_all">Akk</string>
+    <string name="filter_light">Miciw</string>
+    <string name="filter_energetic">Ahder</string>
+    <string name="filter_calm">Lmeẓẓi</string>
+    <string name="section_recent">In yaḍan maḍi</string>
+    <string name="section_recommended">Igerrez</string>
+    <string name="no_mood_songs">Ulac tiwwiwin deg uṭṭaf-agi.</string>
+    <string name="permission_title">Aneẓḍi ɣer tamusniwt-ik</string>
+    <string name="permission_text">Alpha Music tḥetmen tisirem akken t-feṣlef ifuyla n tameslayt n ufeck-k i wakken ad t-tenbiḍi ad t-rɣiɣ-sent.</string>
+    <string name="grant_permission">Seneḍ tisirem</string>
+    <string name="open_settings">Ldi imeẓluyen n uspur</string>
+    <string name="notification_permission_text">Seneḍ tisirem n ilγa-k akken tigawin n uran ad qlint deg uḍellel.</string>
+
+    <!-- Player -->
+    <string name="play">Rɣi</string>
+    <string name="pause">Beddel</string>
+    <string name="next">Ḍar</string>
+    <string name="previous">Yezrin</string>
+    <string name="shuffle">Adru</string>
+    <string name="repeat">Smuni</string>
+    <string name="repeat_off">Ur ittwasmun</string>
+    <string name="repeat_all">Smuni akk</string>
+    <string name="repeat_one">Smuni yiwen</string>
+    <string name="now_playing">Tura ad tettwar</string>
+    <string name="nothing_playing">Ulac wayen yettwarin</string>
+    <string name="nothing_playing_text">Fren tawwalt neɣ uselway n uḍellel akken tgejd tamesliwt.</string>
+    <string name="sleep_timer">Akud n tkebbi</string>
+    <string name="equalizer">Asawes</string>
+    <string name="eq_enable">Senqed</string>
+    <string name="eq_hint">Rɣi tawwalt akken tesbeddeḍ asawes.</string>
+    <string name="sleep_timer_set">Akud n tkebbi: %1$s yegduren</string>
+    <string name="cancel_timer">Sens akud</string>
+    <string name="minutes_15">15 n tdeqqiyin</string>
+    <string name="minutes_30">30 n tdeqqiyin</string>
+    <string name="minutes_45">45 n tdeqqiyin</string>
+    <string name="minutes_60">60 n tdeqqiyin</string>
+    <string name="seek_position">Mekdi n uran</string>
+
+    <!-- Song actions -->
+    <string name="more_actions">Tigawin nniḍen</string>
+    <string name="add_to_favorites">Rnu ɣer tayrin</string>
+    <string name="remove_from_favorites">Khwer si tayrin</string>
+    <string name="add_to_playlist">Rnu ɣer tibrat</string>
+    <string name="favorite">Tayri</string>
+
+    <!-- Favorites -->
+    <string name="favorites_empty_title">Ulac tayrin</string>
+    <string name="favorites_empty_text">Senned taḥebbubt ɣer yal tawwalt akken t-k-teldiḍ hano.</string>
+
+    <!-- Playlists -->
+    <string name="new_playlist">Tibrat tagi</string>
+    <string name="playlist_name">Isem n tibrat</string>
+    <string name="create">Rnu</string>
+    <string name="cancel">Sefsex</string>
+    <string name="delete">Kkes</string>
+    <string name="delete_playlist">Kkes tibrat</string>
+    <string name="delete_playlist_text">Tibrat ad ttwakkes. Tiwwiwin ur nttwakksen ara.</string>
+    <string name="playlists_empty_title">Ulac tibratin</string>
+    <string name="playlists_empty_text">Rnu tibrat akken t-seddḍiḍ tiwwiwin-ik.</string>
+    <string name="songs_count_one">Tawwalt 1</string>
+    <string name="songs_count_many">%1$d n tiwwiwin</string>
+    <string name="play_all">Rɣi akk</string>
+    <string name="shuffle_play">Rɣi adru</string>
+    <string name="playlist_empty_title">Tibrat tayeẓran</string>
+    <string name="playlist_empty_text">Rnu tiwwiwin ɣer tibrat-agi si tebdart n tiwwiwin.</string>
+    <string name="added_to_playlist">Yettwanadda ɣer %1$s</string>
+
+    <!-- Radio / streams -->
+    <string name="streams_empty_title">Ulac iselwayen</string>
+    <string name="streams_empty_text">Rnu turl n uselway n internet akken tesliḍ s web.</string>
+    <string name="live_section">Tiwwiwin d tura</string>
+    <string name="live_search_hint">Nadi tiwwiwin s web…</string>
+    <string name="live_error">Ur yezrin uddl n tiwwiwin d tura.</string>
+    <string name="live_empty">Ulac iɣewwaren.</string>
+    <string name="retry">Jelbed</string>
+    <string name="radio_section">Ideggas n uɣemmid</string>
+    <string name="home_greeting_morning">Acu n wass</string>
+    <string name="home_greeting_afternoon">Azehri</string>
+    <string name="home_greeting_evening">Ayeffus</string>
+    <string name="section_trending">Yettḍehhir tura</string>
+    <string name="see_all">Wali akk</string>
+    <string name="sidebar_hide">Ffi alɛgal</string>
+    <string name="sidebar_show">Sken alɛgal</string>
+    <string name="playback_error">Ur yezrin awal-agi.</string>
+    <string name="nav_settings">Iseɣbar</string>
+    <string name="appearance">Tawennaḍt</string>
+    <string name="theme_system">S yimawen n ufeck</string>
+    <string name="theme_light">Amellal</string>
+    <string name="theme_dark">Aḍelli</string>
+    <string name="theme_amoled">AMOLED</string>
+    <string name="dynamic_colors">Ihwen ittdihen</string>
+    <string name="dynamic_colors_desc">Segrew ahwen s taryan n tnnaḍt n udellel</string>
+    <string name="about">Erta</string>
+    <string name="version_label">Tawurt</string>
+    <string name="source_audius">Tiwwiwin d tura s Audius</string>
+    <string name="source_vivi">Tawennaḍt: VIVI Music</string>
+    <string name="queue_title">Alugget</string>
+    <string name="queue_reorder_hint">Tḥet aṭṭeḍ akken tesbedḍiḍ</string>
+    <string name="crossfade">Asfali</string>
+    <string name="crossfade_desc">Tdiqin akken ad-yemdel gar tiwwiwin</string>
+    <string name="crossfade_off">Ufuɣ</string>
+    <string name="selected_count">%1$d yettwafren</string>
+    <string name="artist_page">Sahel n umduḥ</string>
+    <string name="recent_live">In yaḍan maḍi</string>
+    <string name="global_top_played">Amur n udlu</string>
+    <string name="playback_speed">Awessu</string>
+    <string name="remaining_time">Sken akud yegduren</string>
+    <string name="remaining_time_desc">Deg usttu ɣer tummast n uran</string>
+    <string name="shortcut_random">Rɣi adru</string>
+    <string name="shortcut_favorites">Tayrin</string>
+    <string name="accent_color">Ahwen n tagsut</string>
+    <string name="accent_none">Awurman</string>
+    <string name="night_schedule">Akud n yiḍ</string>
+    <string name="night_schedule_desc">Tagsut tayḍliyat awurman deg isawalen i d-yettfren</string>
+    <string name="night_from">Seg</string>
+    <string name="night_to">Ɣer</string>
+    <string name="ok">IH</string>
+    <string name="sort">Smles</string>
+    <string name="sort_default">Amzil</string>
+    <string name="sort_title">Isem</string>
+    <string name="sort_artist">Amduḥ</string>
+    <string name="sort_duration">Tummast</string>
+    <string name="up_next">Ḍar</string>
+    <string name="live_favorites">Tayrin d tura</string>
+    <string name="lyrics">Iremmuden</string>
+    <string name="lyrics_not_found">Ur yettwaf iremmuden n tawwalt-agi</string>
+    <string name="show_more">Sken meḍḥi</string>
+    <string name="show_less">Sken waṭṭu</string>
+    <string name="search_section_local">Deg ufeck-agi</string>
+    <string name="nav_history">Ahil</string>
+    <string name="history_title">Ahil n tamesliwt</string>
+    <string name="total_listening">Tummast n tamesliwt</string>
+    <string name="most_played">Amur yuran</string>
+    <string name="plays_count">Yettwaɣṛa %1$d n tikkal</string>
+    <string name="history_empty_title">Ulac ahil</string>
+    <string name="history_empty_text">Tiwwiwin i t-ḍrane ad d-uben hano.</string>
+    <string name="show_all">Wali akk</string>
+    <string name="sort_date_added">In yernan maḍi</string>
+    <string name="add_stream">Rnu uselway</string>
+    <string name="stream_name">Ideggas</string>
+    <string name="stream_url">Turl n uselway</string>
+    <string name="save">Sekles</string>
+    <string name="invalid_url">Sekcem turl tagemmayt yettbddun s http:// neɣ https://</string>
+    <string name="preset_badge">Aḍman</string>
+    <string name="live">D TURA</string>
+    <string name="delete_stream">Kkes uselway</string>
+
+    <!-- Round 9: duplicate songs (#9) and M3U playlists (#10) -->
+    <string name="duplicates_title">Tiwwiwin icḍen</string>
+    <string name="duplicates_empty">Ulac amsli — tagast-ik temdid!</string>
+    <string name="duplicates_summary">%1$d tugniwin · %2$d n amsli zdat</string>
+    <string name="duplicates_confirm">Kkes amsli zdat</string>
+    <string name="import_m3u">Sali M3U</string>
+    <string name="export_m3u">Suffeɣ M3U</string>
+    <string name="m3u_import_result">Yettwanadda %1$d · ur yettun %2$d</string>
+    <string name="m3u_import_failed">Asali ur yezri — afaylu ur yettwasleḥ</string>
+    <string name="m3u_export_done">Tibrat tesafla (%1$d n tiwwiwin)</string>
+    <string name="m3u_export_failed">Asuffeɣ ur yezri</string>
+
+    <!-- Round 10: similar recommendations (#15), gapless (#20), live downloads (#14) -->
+    <string name="similar_section">Amzun n wayen i t-ḍrane</string>
+    <string name="gapless">Uran ssumaḍi</string>
+    <string name="gapless_desc">Timdulin tamezduit gar tiwwiwin — asfali ad tettweffi</string>
+    <string name="download_song">Sader ɣer tagast</string>
+    <string name="download_done">Yettusader ɣer tagast</string>
+    <string name="download_failed">Asader ur yezri</string>
+
+    <!-- Round 11: tablet two-pane (#28) -->
+    <string name="select_playlist_hint">Fren tibrat akken t-waliḍ</string>
+</resources>

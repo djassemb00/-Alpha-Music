@@ -329,6 +329,7 @@ private fun AppContent(
             composable(Routes.PLAYLISTS) {
                 PlaylistsScreen(
                     library = library,
+                    playback = playback,
                     onOpenPlaylist = { id -> navController.navigate(Routes.playlist(id)) },
                 )
             }

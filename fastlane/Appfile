@@ -1,0 +1,2 @@
+# fastlane Appfile — Alpha Music
+package_name("com.djassemb00.alphamusic")

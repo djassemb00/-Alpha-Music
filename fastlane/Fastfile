@@ -1,0 +1,32 @@
+# Fastlane lanes for Alpha Music (#33 F-Droid, #34 Google Play).
+# Static automation config — metadata lives in fastlane/metadata/android.
+default_platform(:android)
+
+platform :android do
+  desc "Build the signed release APK + AAB (uses keystore/ from the repo)"
+  lane :build do
+    gradle(task: "clean assembleRelease bundleRelease")
+  end
+
+  desc "Upload the AAB to Google Play internal track (draft release)"
+  lane :play do
+    # Requires SUPPLY_SERVICE_ACCOUNT_JSON pointing at a Play service
+    # account JSON with release permissions on the app.
+    upload_to_play_store(
+      package_name: "com.djassemb00.alphamusic",
+      aab: "app/build/outputs/bundle/release/app-release.aab",
+      track: "internal",
+      release_status: "draft",
+      skip_upload_metadata: false,
+      skip_upload_changelog: false,
+    )
+  end
+
+  desc "Check that per-language store metadata is present (F-Droid/Play)"
+  lane :metadata_check do
+    Dir.glob("fastlane/metadata/android/*/*.txt").each do |f|
+      UI.user_error!("Empty metadata file: #{f}") if File.read(f).strip.empty?
+    end
+    UI.success("Store metadata OK")
+  end
+end
