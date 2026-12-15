@@ -276,7 +276,8 @@ class LyricsRepository(context: Context) {
          * For tests.
          */
         internal fun cleanQuery(text: String): String = text
-            .replace(Regex("""[([][^)\]]*[)\]]"""), " ")
+            .replace(Regex("""\[[^\[\]]*\]"""), " ")
+            .replace(Regex("""\([^()]*\)"""), " ")
             .replace(Regex("""\b(?:feat|ft|featuring|with)\.?\s+.*$"""), " ")
             .replace(
                 Regex("""\b(?:official\s+(?:video|audio|lyric\s+video)|lyric\s+video|lyrics?|audio|remix|live)\b"""),
