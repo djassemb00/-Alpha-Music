@@ -500,6 +500,29 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    /**
+     * R20 deferral: flush rows analyzed while offline once a real library
+     * snapshot exists, then again on every connectivity return.
+     */
+    init {
+        // Flush rows analyzed while offline once a real snapshot exists…
+        viewModelScope.launch {
+            songs.first { it.isNotEmpty() }.let { snapshot ->
+                container.analysisManager.recognizePending(snapshot)
+            }
+        }
+        // …and again on every connectivity return.
+        viewModelScope.launch {
+            var wasOnline = container.connectivityObserver.isOnline.value
+            container.connectivityObserver.isOnline.collect { online ->
+                if (online && !wasOnline) {
+                    container.analysisManager.recognizePending(songs.value)
+                }
+                wasOnline = online
+            }
+        }
+    }
+
     private companion object {
         const val BULK_DOWNLOAD_CAP = 50
     }
