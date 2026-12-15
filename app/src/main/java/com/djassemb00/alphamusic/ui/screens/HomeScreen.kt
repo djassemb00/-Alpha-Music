@@ -31,6 +31,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CopyAll
@@ -156,6 +157,7 @@ fun HomeScreen(
     onOpenPlaylist: (Long) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenLiveArtist: (LiveSong) -> Unit,
+    onOpenTools: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val context = LocalContext.current
@@ -277,6 +279,14 @@ fun HomeScreen(
                         }
                     },
                     actions = {
+                        IconButton(onClick = onOpenTools) {
+                            Icon(
+                                imageVector = Icons.Default.AutoFixHigh,
+                                contentDescription = stringResource(
+                                    R.string.tools_title,
+                                ),
+                            )
+                        }
                         IconButton(
                             onClick = {
                                 duplicateGroups = library.findDuplicates()

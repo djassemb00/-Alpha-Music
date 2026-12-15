@@ -8,7 +8,9 @@ import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.FavoriteEntity
 import com.djassemb00.alphamusic.data.db.PlaylistSongEntity
 import com.djassemb00.alphamusic.data.analysis.AnalysisCounts
+import com.djassemb00.alphamusic.data.analysis.RecognitionService
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
+import com.djassemb00.alphamusic.data.db.SongAnalysisEntity
 import com.djassemb00.alphamusic.data.db.RecentPlayEntity
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
@@ -520,6 +522,54 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 }
                 wasOnline = online
             }
+        }
+    }
+
+    // --- Rename suggestions (R21) ------------------------------------------
+
+    /** Pending rename suggestions (recognized but not applied yet). */
+    private val _suggestions = MutableStateFlow<List<SongAnalysisEntity>>(emptyList())
+    val suggestions: StateFlow<List<SongAnalysisEntity>> = _suggestions.asStateFlow()
+
+    /** Applied renames that are still undoable. */
+    private val _renamedSongs = MutableStateFlow<List<SongAnalysisEntity>>(emptyList())
+    val renamedSongs: StateFlow<List<SongAnalysisEntity>> = _renamedSongs.asStateFlow()
+
+    /** Reloads the pending/renamed lists after analysis or a rename action. */
+    fun refreshRenameLists() {
+        viewModelScope.launch {
+            _suggestions.value = container.analysisManager.suggestionRows()
+            _renamedSongs.value = container.analysisManager.renamedRows()
+        }
+    }
+
+    /** Applies one suggestion (R21); restricted files are marked, not crashed. */
+    fun applyRename(song: Song) {
+        viewModelScope.launch {
+            container.analysisManager.applyRename(song)
+            refreshRenameLists()
+        }
+    }
+
+    /** Restores the previous name of an applied rename (R21 undo). */
+    fun undoRename(song: Song) {
+        viewModelScope.launch {
+            container.analysisManager.undoRename(song)
+            refreshRenameLists()
+        }
+    }
+
+    /** One-tap batch: applies every suggestion that hits the HIGH tier. */
+    fun applyHighConfidence(songs: List<Song>) {
+        viewModelScope.launch {
+            val byId = songs.associateBy { it.id }
+            container.analysisManager.suggestionRows().forEach { row ->
+                if (row.confidence >= RecognitionService.HIGH_THRESHOLD) {
+                    val song = byId[row.mediaStoreId] ?: return@forEach
+                    container.analysisManager.applyRename(song)
+                }
+            }
+            refreshRenameLists()
         }
     }
 

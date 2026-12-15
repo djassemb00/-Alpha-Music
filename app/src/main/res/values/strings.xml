@@ -228,4 +228,21 @@
     <string name="wifi_only_desc">Pause downloads on mobile data</string>
     <string name="download_needs_wifi">Wi-Fi-only downloads are enabled</string>
     <string name="offline_corrupt_hint">Some files look damaged — delete them from the list</string>
+    <string name="tools_title">Library tools</string>
+    <string name="analyze_all">Analyze all</string>
+    <string name="analysis_progress">Analyzed %1$d · recognized %2$d · skipped %3$d</string>
+    <string name="analysis_idle">Not analyzed yet</string>
+    <string name="rename_suggestions">Rename suggestions</string>
+    <string name="rename_current">Current</string>
+    <string name="rename_proposed">Proposed</string>
+    <string name="rename_apply">Apply</string>
+    <string name="rename_apply_high">Apply all high confidence</string>
+    <string name="rename_undo">Undo</string>
+    <string name="rename_restricted">Restricted file — the app cannot modify it</string>
+    <string name="rename_none">No suggestions yet — run the analysis first</string>
+    <string name="rename_done_section">Renamed</string>
+    <string name="rename_none_done">Nothing renamed yet</string>
+    <string name="tier_high">High</string>
+    <string name="tier_medium">Medium</string>
+    <string name="tier_low">Low</string>
 </resources>

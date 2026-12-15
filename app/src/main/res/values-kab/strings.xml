@@ -228,4 +228,21 @@
     <string name="wifi_only_desc">Sefreḍ isadaran s data n tiliɣri</string>
     <string name="download_needs_wifi">Usader s Wi-Fi kan ittwasekker</string>
     <string name="offline_corrupt_hint">Kra n ifaylu ur ttwakksen ara — sfeḍ-ittan seg tawlist</string>
+    <string name="tools_title">Imawalen n tebdit</string>
+    <string name="analyze_all">Aḍen akk</string>
+    <string name="analysis_progress">%1$d itṭlekn · %2$d ttwasnen · %3$d dduɣal</string>
+    <string name="analysis_idle">Ur yettḍerr ara</string>
+    <string name="rename_suggestions">Ihnan n uḥellel n isem</string>
+    <string name="rename_current">Amiran</string>
+    <string name="rename_proposed">Yeffuḍ</string>
+    <string name="rename_apply">Snes</string>
+    <string name="rename_apply_high">Snes akk n tɣuri-d</string>
+    <string name="rename_undo">Uɣal</string>
+    <string name="rename_restricted">Afaylu ur yettwasir ara — ahil ur yezmir ara ad t-issekne</string>
+    <string name="rename_none">Ulac ihnan — rukkḍḍeḍ tḍerwin tamara</string>
+    <string name="rename_done_section">Isem yettwabeddel</string>
+    <string name="rename_none_done">Ulac isem yettwabeddel</string>
+    <string name="tier_high">Haut</string>
+    <string name="tier_medium">Talemmast</string>
+    <string name="tier_low">Dawel</string>
 </resources>

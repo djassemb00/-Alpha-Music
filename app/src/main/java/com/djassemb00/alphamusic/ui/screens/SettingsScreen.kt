@@ -47,6 +47,7 @@ import com.djassemb00.alphamusic.data.repository.SettingsRepository
 @Composable
 fun SettingsScreen(
     settings: SettingsRepository,
+    onOpenTools: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val themeMode by settings.themeMode.collectAsState()
@@ -247,6 +248,36 @@ fun SettingsScreen(
                         checked = wifiOnlyDownloads,
                         onCheckedChange = settings::setWifiOnlyDownloads,
                     )
+                }
+            }
+
+            SectionLabel(stringResource(R.string.tools_title))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onOpenTools() },
+            ) {
+                Row(
+                    modifier = Modifier.padding(
+                        horizontal = 16.dp,
+                        vertical = 14.dp,
+                    ),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.tools_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.rename_suggestions),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                 }
             }
 

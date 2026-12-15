@@ -228,4 +228,21 @@
     <string name="wifi_only_desc">إيقاف التنزيل على بيانات الهاتف</string>
     <string name="download_needs_wifi">التنزيل عبر واي-فاي فقط مفعّل</string>
     <string name="offline_corrupt_hint">بعض الملفات تالفة — احذفها من القائمة</string>
+    <string name="tools_title">إدارة الأغاني</string>
+    <string name="analyze_all">تحليل الكل</string>
+    <string name="analysis_progress">تم تحليل %1$d · تعرُّف %2$d · تخطَّ %3$d</string>
+    <string name="analysis_idle">لم يبدأ التحليل بعد</string>
+    <string name="rename_suggestions">اقتراحات إعادة التسمية</string>
+    <string name="rename_current">الحالي</string>
+    <string name="rename_proposed">المقترح</string>
+    <string name="rename_apply">تطبيق</string>
+    <string name="rename_apply_high">تطبيق كل عالية الثقة</string>
+    <string name="rename_undo">تراجع</string>
+    <string name="rename_restricted">ملف مقيّد — لا يستطيع التطبيق تعديله</string>
+    <string name="rename_none">لا توجد اقتراحات — شغّل التحليل أولًا</string>
+    <string name="rename_done_section">المُعاد تسميتها</string>
+    <string name="rename_none_done">لا توجد أسماء مُعاد تسميتها</string>
+    <string name="tier_high">عالية</string>
+    <string name="tier_medium">متوسطة</string>
+    <string name="tier_low">منخفضة</string>
 </resources>

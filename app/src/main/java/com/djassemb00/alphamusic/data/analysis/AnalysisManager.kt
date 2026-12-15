@@ -1,5 +1,8 @@
 package com.djassemb00.alphamusic.data.analysis
 
+import android.content.ContentValues
+import android.content.Context
+import android.provider.MediaStore
 import com.djassemb00.alphamusic.data.db.SongAnalysisDao
 import com.djassemb00.alphamusic.data.db.SongAnalysisEntity
 import com.djassemb00.alphamusic.data.model.Song
@@ -12,6 +15,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
+/** Result of an apply/undo rename attempt (R21). */
+enum class RenameOutcome { OK, RESTRICTED, FAILED }
+
 /** Counters of one analysis/recognition pass over the library. */
 data class AnalysisCounts(
     val total: Int = 0,
@@ -22,14 +28,17 @@ data class AnalysisCounts(
 )
 
 /**
- * Runs the local analysis pass (R19) and the online recognition stage
- * (R20) over the library: parses filenames, normalizes titles/artists,
- * records quality and a fingerprint, then looks unmatched rows up on the
- * iTunes Search API when connectivity allows. Rows whose DATE_MODIFIED
- * did not change are skipped; recognition results are cached until the
- * file changes. Gentle pacing (250 ms) sits between network lookups.
+ * Runs the local analysis pass (R19), the online recognition stage (R20)
+ * and the consent-based rename engine (R21) over the library: parses
+ * filenames, normalizes titles/artists, records quality and a fingerprint,
+ * looks unmatched rows up on the iTunes Search API when connectivity
+ * allows, then applies recognized metadata back to MediaStore with a full
+ * undo record. Rows whose DATE_MODIFIED did not change are skipped;
+ * recognition results are cached until the file changes. Gentle pacing
+ * (250 ms) sits between network lookups.
  */
 class AnalysisManager(
+    private val context: Context,
     private val dao: SongAnalysisDao,
     private val connectivity: ConnectivityObserver? = null,
 ) {
@@ -149,10 +158,123 @@ class AnalysisManager(
         }
     }
 
+    // --- Rename engine (R21) ----------------------------------------------
+
+    /** Rows with a stored suggestion that are not renamed yet (or restricted). */
+    suspend fun suggestionRows(): List<SongAnalysisEntity> =
+        dao.getAll().filter { it.bestTitle != null && it.status != 2 }
+
+    /** Rows renamed earlier, ready for undo. */
+    suspend fun renamedRows(): List<SongAnalysisEntity> =
+        dao.getAll().filter { it.status == 2 && it.prevTitle != null }
+
+    /**
+     * Applies the recognized metadata to MediaStore (title/artist/album +
+     * display-name file rename). Previous values are recorded first so
+     * [undoRename] can restore them; files the app does not own raise a
+     * SecurityException (or update nothing) and are marked RESTRICTED
+     * instead of crashing.
+     */
+    suspend fun applyRename(song: Song): RenameOutcome {
+        val entity = dao.get(song.id) ?: return RenameOutcome.FAILED
+        if (entity.status == 2) return RenameOutcome.FAILED
+        val newTitle = entity.bestTitle?.takeIf { it.isNotBlank() }
+            ?: return RenameOutcome.FAILED
+        val newArtist = entity.bestArtist?.takeIf { it.isNotBlank() }
+            ?: song.artist
+        val newFileName = buildFileName(newArtist, newTitle, entity.fileName)
+        val unchanged = newTitle == song.title &&
+            newArtist == song.artist &&
+            (entity.bestAlbum ?: song.album) == song.album &&
+            (newFileName.isBlank() || newFileName == song.displayName)
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.TITLE, newTitle)
+            put(MediaStore.Audio.Media.ARTIST, newArtist)
+            entity.bestAlbum?.takeIf { it.isNotBlank() }?.let {
+                put(MediaStore.Audio.Media.ALBUM, it)
+            }
+            if (newFileName.isNotBlank()) {
+                put(MediaStore.Audio.Media.DISPLAY_NAME, newFileName)
+            }
+        }
+        return try {
+            val uri = android.content.ContentUris.withAppendedId(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                song.id,
+            )
+            val updated = context.contentResolver.update(uri, values, null, null)
+            if (updated <= 0 && !unchanged) {
+                dao.upsert(entity.copy(status = 3))
+                RenameOutcome.RESTRICTED
+            } else {
+                dao.upsert(
+                    entity.copy(
+                        status = 2,
+                        prevTitle = song.title,
+                        prevArtist = song.artist,
+                        prevFileName = song.displayName,
+                    ),
+                )
+                RenameOutcome.OK
+            }
+        } catch (e: SecurityException) {
+            runCatching { dao.upsert(entity.copy(status = 3)) }
+            RenameOutcome.RESTRICTED
+        } catch (e: Exception) {
+            RenameOutcome.FAILED
+        }
+    }
+
+    /** Restores the pre-rename title/artist/fileName (R21 undo). */
+    suspend fun undoRename(song: Song): RenameOutcome {
+        val entity = dao.get(song.id) ?: return RenameOutcome.FAILED
+        val prevTitle = entity.prevTitle ?: return RenameOutcome.FAILED
+        val prevArtist = entity.prevArtist ?: song.artist
+        val prevFileName = entity.prevFileName ?: song.displayName
+        val restoredAlready = prevTitle == song.title &&
+            prevArtist == song.artist
+        val values = ContentValues().apply {
+            put(MediaStore.Audio.Media.TITLE, prevTitle)
+            put(MediaStore.Audio.Media.ARTIST, prevArtist)
+            if (prevFileName.isNotBlank()) {
+                put(MediaStore.Audio.Media.DISPLAY_NAME, prevFileName)
+            }
+        }
+        val outcome = if (restoredAlready) {
+            RenameOutcome.OK
+        } else {
+            try {
+                val uri = android.content.ContentUris.withAppendedId(
+                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    song.id,
+                )
+                val updated = context.contentResolver.update(uri, values, null, null)
+                if (updated <= 0) RenameOutcome.RESTRICTED else RenameOutcome.OK
+            } catch (e: SecurityException) {
+                RenameOutcome.RESTRICTED
+            } catch (e: Exception) {
+                RenameOutcome.FAILED
+            }
+        }
+        if (outcome == RenameOutcome.OK) {
+            dao.upsert(
+                entity.copy(
+                    prevTitle = null,
+                    prevArtist = null,
+                    prevFileName = null,
+                    status = if (entity.recognizedAt > 0L) 1 else 0,
+                ),
+            )
+        }
+        return outcome
+    }
+
+    // --- shared helpers -----------------------------------------------------
+
     /**
      * One iTunes lookup for [song]; stores the best candidate with its
-     * confidence score (any tier is cached — the rename UI (R21) filters
-     * by tier, which also prevents re-hammering the API).
+     * confidence score (any tier is cached — the rename UI filters by
+     * tier, which also prevents re-hammering the API).
      */
     private suspend fun recognizeOne(
         song: Song,
@@ -190,6 +312,20 @@ class AnalysisManager(
             ),
         )
         return true
+    }
+
+    /** "Artist - Title.ext" with filesystem-illegal characters stripped. */
+    private fun buildFileName(artist: String, title: String, current: String): String {
+        val ext = current.substringAfterLast('.', "").let {
+            if (it.isEmpty()) "" else ".$it"
+        }
+        val base = listOf(artist.trim(), title.trim())
+            .filter { it.isNotBlank() }
+            .joinToString(" - ")
+            .replace(Regex("""[\\/:*?"<>|]"""), " ")
+            .replace(Regex("""\s+"""), " ")
+            .trim()
+        return base + ext
     }
 
     private companion object {

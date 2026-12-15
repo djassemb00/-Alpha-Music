@@ -228,4 +228,21 @@
     <string name="wifi_only_desc">Suspendre les téléchargements en données mobiles</string>
     <string name="download_needs_wifi">Le téléchargement en Wi-Fi uniquement est activé</string>
     <string name="offline_corrupt_hint">Certains fichiers sont endommagés — supprimez-les de la liste</string>
+    <string name="tools_title">Outils de bibliothèque</string>
+    <string name="analyze_all">Tout analyser</string>
+    <string name="analysis_progress">Analysés %1$d · reconnus %2$d · ignorés %3$d</string>
+    <string name="analysis_idle">Pas encore analysé</string>
+    <string name="rename_suggestions">Suggestions de renommage</string>
+    <string name="rename_current">Actuel</string>
+    <string name="rename_proposed">Proposé</string>
+    <string name="rename_apply">Appliquer</string>
+    <string name="rename_apply_high">Tout appliquer (confiance haute)</string>
+    <string name="rename_undo">Annuler</string>
+    <string name="rename_restricted">Fichier restreint — l\'application ne peut pas le modifier</string>
+    <string name="rename_none">Aucune suggestion — lancez d\'abord l\'analyse</string>
+    <string name="rename_done_section">Renommés</string>
+    <string name="rename_none_done">Rien n\'a été renommé</string>
+    <string name="tier_high">Élevée</string>
+    <string name="tier_medium">Moyenne</string>
+    <string name="tier_low">Faible</string>
 </resources>
