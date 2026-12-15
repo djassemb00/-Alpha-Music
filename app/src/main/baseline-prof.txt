@@ -6,5 +6,5 @@ HSPLcom/djassemb00/alphamusic/AlphaMusicApp;->onCreate()V
 HSPLcom/djassemb00/alphamusic/MainActivity;->onCreate(Landroid/os/Bundle;)V
 HSPLcom/djassemb00/alphamusic/MainActivity;->onResume()V
 HSPLcom/djassemb00/alphamusic/playback/PlaybackService;->onCreate()V
-Landroidx/activity/ComponentActivity;->onCreate(Landroid/os/Bundle;)V
-Landroidx/activity/ComponentActivity;->onResume()V
+HSPLandroidx/activity/ComponentActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLandroidx/activity/ComponentActivity;->onResume()V
