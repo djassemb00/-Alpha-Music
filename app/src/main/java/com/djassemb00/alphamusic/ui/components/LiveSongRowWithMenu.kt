@@ -40,6 +40,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.LiveSong
+import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.util.formatTime
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 
