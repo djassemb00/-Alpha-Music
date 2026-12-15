@@ -193,4 +193,8 @@
     <string name="stations_empty">Ulac ideggas yettwafen</string>
     <string name="audius_source">Audius</string>
     <string name="archive_source">Arṣiv</string>
+
+    <!-- Round 13: lyrics enrichment — manual editor -->
+    <string name="lyrics_manual_add">Rnu / beddel iremmuden</string>
+    <string name="lyrics_manual_hint">Sali iremmuden da — israguen LRC tettwaqbal…</string>
 </resources>

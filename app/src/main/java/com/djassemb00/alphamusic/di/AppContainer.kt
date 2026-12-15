@@ -27,7 +27,7 @@ class AppContainer(context: Context) {
     val radioRepository = RadioRepository()
     val archiveRepository = ArchiveRepository()
     val liveFavoritesRepository = LiveFavoritesRepository(appContext)
-    val lyricsRepository = LyricsRepository()
+    val lyricsRepository = LyricsRepository(appContext)
     val favoritesRepository = FavoritesRepository(database)
     val playlistsRepository = PlaylistsRepository(database)
     val streamsRepository = StreamsRepository(database)

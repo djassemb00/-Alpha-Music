@@ -56,11 +56,17 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     private var lyricsJob: Job? = null
     private var lyricsMediaId: String? = null
+    private var lyricsTitle: String? = null
+    private var lyricsArtist: String? = null
+    private var lyricsDurationMs: Long = 0L
 
     /** Fetches lyrics for the given song (no-op when already loading it). */
     fun loadLyrics(mediaId: String?, title: String?, artist: String?, durationMs: Long) {
         if (mediaId == null || mediaId == lyricsMediaId) return
         lyricsMediaId = mediaId
+        lyricsTitle = title
+        lyricsArtist = artist
+        lyricsDurationMs = durationMs
         _lyrics.value = null
         _lyricsNotFound.value = false
         lyricsJob?.cancel()
@@ -79,6 +85,25 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
             )
             _lyrics.value = result
             _lyricsNotFound.value = result == null
+            _lyricsLoading.value = false
+        }
+    }
+
+    /**
+     * Saves lyrics typed by the user for the current song — persisted
+     * forever (works offline) and never overwritten by network results.
+     */
+    fun saveManualLyrics(text: String) {
+        val mediaId = lyricsMediaId ?: return
+        if (text.isBlank()) return
+        viewModelScope.launch {
+            val parsed = kotlinx.coroutines.withContext(
+                kotlinx.coroutines.Dispatchers.IO,
+            ) {
+                lyricsRepository.saveManual(mediaId, text)
+            }
+            _lyrics.value = parsed
+            _lyricsNotFound.value = false
             _lyricsLoading.value = false
         }
     }

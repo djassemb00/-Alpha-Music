@@ -193,4 +193,8 @@
     <string name="stations_empty">No stations found</string>
     <string name="audius_source">Audius</string>
     <string name="archive_source">Archive</string>
+
+    <!-- Round 13: lyrics enrichment — manual editor -->
+    <string name="lyrics_manual_add">Add / edit lyrics</string>
+    <string name="lyrics_manual_hint">Paste the song lyrics here — LRC timestamps are supported…</string>
 </resources>

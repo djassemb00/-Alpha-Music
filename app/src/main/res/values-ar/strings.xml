@@ -193,4 +193,8 @@
     <string name="stations_empty">لا توجد محطات</string>
     <string name="audius_source">Audius</string>
     <string name="archive_source">الأرشيف</string>
+
+    <!-- Round 13: lyrics enrichment — manual editor -->
+    <string name="lyrics_manual_add">إضافة/تعديل كلمات</string>
+    <string name="lyrics_manual_hint">الصق كلمات الأغنية هنا — تدعم التوقيت LRC…</string>
 </resources>

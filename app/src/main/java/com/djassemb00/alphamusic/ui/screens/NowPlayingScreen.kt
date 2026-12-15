@@ -39,6 +39,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -64,6 +65,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -635,6 +637,7 @@ fun NowPlayingScreen(
                             positionMs = playback.positionMs,
                             expanded = lyricsExpanded,
                             onToggleExpanded = { lyricsExpanded = !lyricsExpanded },
+                            onSaveManual = player::saveManualLyrics,
                         )
                         Spacer(Modifier.size(12.dp))
                     }
@@ -849,8 +852,24 @@ fun NowPlayingScreen(
 }
 
 /**
+ * Prefills the manual lyrics editor: synced lyrics round-trip back to
+ * LRC timestamps, plain lyrics stay as they are.
+ */
+private fun lyricsTextFor(lyrics: Lyrics?): String = when {
+    lyrics == null -> ""
+    lyrics.isSynced -> lyrics.lines.joinToString("\n") { line ->
+        val mm = (line.timeMs / 60_000).toString().padStart(2, '0')
+        val ss = ((line.timeMs / 1000) % 60).toString().padStart(2, '0')
+        val cs = ((line.timeMs % 1000) / 10).toString().padStart(2, '0')
+        "[$mm:$ss.$cs]${line.text}"
+    }
+    else -> lyrics.plain.orEmpty()
+}
+
+/**
  * Lyrics card: a loading bar while fetching, synced lines that
  * highlight and auto-scroll with playback, or plain collapsible text.
+ * Includes a manual editor for lyrics no service can find.
  */
 @Composable
 private fun LyricsCard(
@@ -859,8 +878,12 @@ private fun LyricsCard(
     positionMs: Long,
     expanded: Boolean,
     onToggleExpanded: () -> Unit,
+    onSaveManual: (String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    var editOpen by remember { mutableStateOf(false) }
+    var draft by remember(lyrics) { mutableStateOf(lyricsTextFor(lyrics)) }
+
     Surface(
         shape = MaterialTheme.shapes.medium,
         color = MaterialTheme.colorScheme.surface.copy(alpha = 0.55f),
@@ -874,6 +897,16 @@ private fun LyricsCard(
                     color = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.weight(1f),
                 )
+                if (lyrics != null || notFound) {
+                    IconButton(onClick = { editOpen = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Edit,
+                            contentDescription = stringResource(R.string.lyrics_manual_add),
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.size(20.dp),
+                        )
+                    }
+                }
                 if (lyrics != null && (lyrics.isSynced || (lyrics.plain?.length ?: 0) > 360)) {
                     TextButton(onClick = onToggleExpanded) {
                         Text(
@@ -931,6 +964,40 @@ private fun LyricsCard(
                 }
             }
         }
+    }
+
+    if (editOpen) {
+        AlertDialog(
+            onDismissRequest = { editOpen = false },
+            title = { Text(stringResource(R.string.lyrics_manual_add)) },
+            text = {
+                OutlinedTextField(
+                    value = draft,
+                    onValueChange = { draft = it },
+                    placeholder = { Text(stringResource(R.string.lyrics_manual_hint)) },
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .height(260.dp),
+                    textStyle = MaterialTheme.typography.bodySmall,
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        onSaveManual(draft)
+                        editOpen = false
+                    },
+                    enabled = draft.isNotBlank(),
+                ) {
+                    Text(stringResource(R.string.save))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { editOpen = false }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
     }
 }
 
