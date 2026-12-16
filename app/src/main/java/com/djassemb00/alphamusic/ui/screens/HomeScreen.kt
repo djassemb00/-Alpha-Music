@@ -31,10 +31,8 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Sort
 import androidx.compose.material.icons.filled.Album
-import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.CopyAll
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
@@ -45,6 +43,7 @@ import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WifiOff
+import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
@@ -295,7 +294,7 @@ fun HomeScreen(
                     actions = {
                         IconButton(onClick = onOpenTools) {
                             Icon(
-                                imageVector = Icons.Default.AutoFixHigh,
+                                imageVector = AlphaIcons.sparkle,
                                 contentDescription = stringResource(
                                     R.string.tools_title,
                                 ),
@@ -308,7 +307,7 @@ fun HomeScreen(
                             },
                         ) {
                             Icon(
-                                imageVector = Icons.Default.CopyAll,
+                                imageVector = AlphaIcons.duplicates,
                                 contentDescription = stringResource(R.string.duplicates_title),
                             )
                         }

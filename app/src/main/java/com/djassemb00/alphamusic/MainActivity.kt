@@ -32,15 +32,9 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.CloudDownload
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.History
-import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.QueueMusic
-import androidx.compose.material.icons.filled.Settings
+import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -124,13 +118,13 @@ private data class NavTab(
 
 /** Destinations of the vertical side rail (pinned to the right edge). */
 private val navTabs = listOf(
-    NavTab(Routes.HOME, Icons.Default.Home, R.string.nav_home),
-    NavTab(Routes.STREAMS, Icons.Default.Public, R.string.nav_streams),
-    NavTab(Routes.FAVORITES, Icons.Default.Favorite, R.string.nav_favorites),
-    NavTab(Routes.PLAYLISTS, Icons.Default.QueueMusic, R.string.nav_playlists),
-    NavTab(Routes.HISTORY, Icons.Default.History, R.string.nav_history),
-    NavTab(Routes.OFFLINE, Icons.Default.CloudDownload, R.string.nav_downloads),
-    NavTab(Routes.SETTINGS, Icons.Default.Settings, R.string.nav_settings),
+    NavTab(Routes.HOME, AlphaIcons.home, R.string.nav_home),
+    NavTab(Routes.STREAMS, AlphaIcons.streams, R.string.nav_streams),
+    NavTab(Routes.FAVORITES, AlphaIcons.favorites, R.string.nav_favorites),
+    NavTab(Routes.PLAYLISTS, AlphaIcons.playlists, R.string.nav_playlists),
+    NavTab(Routes.HISTORY, AlphaIcons.history, R.string.nav_history),
+    NavTab(Routes.OFFLINE, AlphaIcons.downloads, R.string.nav_downloads),
+    NavTab(Routes.SETTINGS, AlphaIcons.settings, R.string.nav_settings),
 )
 
 private object Routes {
