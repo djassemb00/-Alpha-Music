@@ -3,6 +3,7 @@ package com.djassemb00.alphamusic.ui.components
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -68,21 +69,21 @@ fun TagEditorDialog(
                     onValueChange = { title = it },
                     label = { Text(stringResource(R.string.tag_field_title)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidthCompat(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = artist,
                     onValueChange = { artist = it },
                     label = { Text(stringResource(R.string.tag_field_artist)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidthCompat(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = album,
                     onValueChange = { album = it },
                     label = { Text(stringResource(R.string.tag_field_album)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidthCompat(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = track,
@@ -90,7 +91,7 @@ fun TagEditorDialog(
                     label = { Text(stringResource(R.string.tag_field_track)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidthCompat(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = year,
@@ -98,14 +99,14 @@ fun TagEditorDialog(
                     label = { Text(stringResource(R.string.tag_field_year)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    modifier = Modifier.fillMaxWidthCompat(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
                 OutlinedTextField(
                     value = genre,
                     onValueChange = { genre = it },
                     label = { Text(stringResource(R.string.tag_field_genre)) },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidthCompat(),
+                    modifier = Modifier.fillMaxWidth(),
                 )
             }
         },

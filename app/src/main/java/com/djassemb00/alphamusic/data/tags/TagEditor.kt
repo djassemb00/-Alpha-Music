@@ -117,7 +117,7 @@ class TagEditor(
         } else {
             "external"
         }
-        val membership = MediaStore.Audio.Genres.getContentUriForAudioId(volume, audioId)
+        val membership = MediaStore.Audio.Genres.getContentUriForAudioId(volume, audioId.toInt())
         val resolver = context.contentResolver
         resolver.delete(membership, null, null)
         if (genre.isNotBlank()) {
