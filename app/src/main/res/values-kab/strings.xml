@@ -254,4 +254,5 @@
     <string name="genres_empty">Ulac awal yettuneggar</string>
     <string name="auto_analyze">Aḍen awurman n tayriyin</string>
     <string name="auto_analyze_desc">Wenneḍ afaylan i yettbeddelin</string>
+    <string name="songs_section">Tiwwiwin</string>
 </resources>

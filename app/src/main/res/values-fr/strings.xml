@@ -254,4 +254,5 @@
     <string name="genres_empty">Aucun genre étiqueté</string>
     <string name="auto_analyze">Analyse auto des nouveaux morceaux</string>
     <string name="auto_analyze_desc">Re-scan des fichiers modifiés</string>
+    <string name="songs_section">Titres</string>
 </resources>

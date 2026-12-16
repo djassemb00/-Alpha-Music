@@ -254,4 +254,5 @@
     <string name="genres_empty">لا توجد أصناف مصنّفة بعد</string>
     <string name="auto_analyze">تحليل تلقائي للأغاني الجديدة</string>
     <string name="auto_analyze_desc">إعادة الفحص عند تغيّر الملفات</string>
+    <string name="songs_section">الأغاني</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Android Auto (R24): declares the media capability so the app shows
+     up as a music source in the car projection. -->
+<automotiveApp>
+    <uses name="media" />
+</automotiveApp>

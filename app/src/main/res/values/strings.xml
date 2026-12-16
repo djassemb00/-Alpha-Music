@@ -254,4 +254,5 @@
     <string name="genres_empty">No tagged genres yet</string>
     <string name="auto_analyze">Auto-analyze new songs</string>
     <string name="auto_analyze_desc">Re-scan files when they change</string>
+    <string name="songs_section">Songs</string>
 </resources>

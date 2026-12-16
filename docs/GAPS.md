@@ -33,7 +33,7 @@
 
 ## 1. تكامل المنصة — الأهم والأسرع (محلي بالكامل)
 
-- [ ] 🔴 **Android Auto**: الخدمة `PlaybackService : MediaSessionService`
+- [x] 🔴 **Android Auto** *(نُفِّذ في R24)*: الخدمة `PlaybackService : MediaSessionService`
       فقط — لا يوجد `MediaLibraryService` ولا شجرة تصفّح (`browse tree`)،
       أي مكتبة كاملة داخل السيارة مستحيلة حاليًا. قياسي عند: Spotify،
       YTM، Poweramp. *(التنفيذ: ترقية الخدمة + بناء `MediaItem` شجري)*
