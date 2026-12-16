@@ -54,6 +54,10 @@ class CastBridge(
             startCurrent()
         }
 
+        override fun onSessionResuming(session: CastSession, sessionId: String) {
+            _casting.value = true
+        }
+
         override fun onSessionResumed(session: CastSession, wasSuspended: Boolean) {
             _casting.value = true
         }
@@ -96,7 +100,7 @@ class CastBridge(
     private fun loadIndex() {
         val client = remote() ?: return
         val item = queue.getOrNull(index) ?: return
-        val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC).apply {
+        val metadata = MediaMetadata(MediaMetadata.MEDIA_TYPE_MUSIC_TRACK).apply {
             putString(MediaMetadata.KEY_TITLE, item.title)
             putString(MediaMetadata.KEY_ARTIST, item.artist)
             // The receiver can only fetch http(s) artwork, not content://.
@@ -148,7 +152,7 @@ class CastBridge(
     }
 
     fun seekTo(positionMs: Long) {
-        runCatching { remote()?.seekTo(positionMs) }
+        runCatching { remote()?.seek(positionMs) }
     }
 
     fun next() {
@@ -166,7 +170,7 @@ class CastBridge(
             index--
             loadIndex()
         } else {
-            runCatching { remote()?.seekTo(0L) }
+            runCatching { remote()?.seek(0L) }
             _castPlaying.value = true
         }
     }

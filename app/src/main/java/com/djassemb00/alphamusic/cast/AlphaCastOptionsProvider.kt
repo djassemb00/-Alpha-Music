@@ -2,7 +2,7 @@ package com.djassemb00.alphamusic.cast
 
 import android.content.Context
 import com.google.android.gms.cast.CastMediaControlIntent
-import com.google.android.gms.cast.CastOptions
+import com.google.android.gms.cast.framework.CastOptions
 import com.google.android.gms.cast.framework.OptionsProvider
 import com.google.android.gms.cast.framework.SessionProvider
 
