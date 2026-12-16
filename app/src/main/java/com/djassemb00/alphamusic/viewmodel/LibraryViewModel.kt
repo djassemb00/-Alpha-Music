@@ -603,6 +603,44 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             .groupBy({ it.first }, { it.second })
     }
 
+    // ---------------------------------------------------------- seed radio (R26)
+
+    /**
+     * Builds and plays an extended local queue from one seed song:
+     * same album → same artist → same genre → random fill, deduplicated,
+     * capped at 50. Fully offline — no streaming backend involved.
+     */
+    fun startSeedRadio(seed: Song) {
+        val all = songs.value
+        if (all.isEmpty()) return
+        val others = all.filter { it.id != seed.id }
+        val sameAlbum = if (seed.album.isNotBlank()) {
+            others.filter { it.album == seed.album }
+        } else {
+            emptyList()
+        }
+        val sameArtist = if (seed.artist.isNotBlank()) {
+            others.filter { it.artist == seed.artist }
+        } else {
+            emptyList()
+        }
+        val sameGenre = if (seed.genres.isNotEmpty()) {
+            others.filter { other -> seed.genres.any { it in other.genres } }
+        } else {
+            emptyList()
+        }
+        val near = (sameAlbum + sameArtist + sameGenre).distinctBy { it.id }.shuffled()
+        val nearIds = near.map { it.id }.toSet()
+        val rest = others.filter { it.id !in nearIds }.shuffled()
+        val cap = 50
+        val queue = buildList {
+            add(seed)
+            addAll(near)
+            if (size < cap) addAll(rest.take(cap - size))
+        }
+        playerController.playSongs(queue, 0)
+    }
+
     /** One-tap batch: applies every suggestion that hits the HIGH tier. */
     fun applyHighConfidence(songs: List<Song>) {
         viewModelScope.launch {

@@ -8,6 +8,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -29,8 +30,8 @@ import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 
 /**
- * [SongRow] with a favorite toggle and a "more" menu (add to playlist,
- * edit tags, optionally remove from the current playlist).
+ * [SongRow] with a favorite toggle and a "more" menu (seed radio, add to
+ * playlist, edit tags, optionally remove from the current playlist).
  */
 @Composable
 fun SongRowWithMenu(
@@ -93,6 +94,16 @@ fun SongRowWithMenu(
                     )
                 }
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.play_radio)) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Radio, contentDescription = null)
+                        },
+                        onClick = {
+                            menuOpen = false
+                            library.startSeedRadio(song)
+                        },
+                    )
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.add_to_playlist)) },
                         leadingIcon = {

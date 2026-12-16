@@ -264,4 +264,5 @@
     <string name="tag_field_genre">Genre</string>
     <string name="tags_saved">Tags enregistrés</string>
     <string name="browse_folders">Parcourir les dossiers</string>
+    <string name="play_radio">Lancer la radio</string>
 </resources>
