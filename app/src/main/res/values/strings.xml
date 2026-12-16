@@ -265,4 +265,5 @@
     <string name="tags_saved">Tags saved</string>
     <string name="browse_folders">Browse folders</string>
     <string name="play_radio">Start radio</string>
+    <string name="share_song">Share song</string>
 </resources>

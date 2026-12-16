@@ -1,5 +1,6 @@
 package com.djassemb00.alphamusic.ui.components
 
+import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
@@ -9,6 +10,7 @@ import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -24,6 +26,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.Song
@@ -31,7 +34,7 @@ import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 
 /**
  * [SongRow] with a favorite toggle and a "more" menu (seed radio, add to
- * playlist, edit tags, optionally remove from the current playlist).
+ * playlist, edit tags, share, optionally remove from the current playlist).
  */
 @Composable
 fun SongRowWithMenu(
@@ -49,6 +52,7 @@ fun SongRowWithMenu(
     var menuOpen by remember { mutableStateOf(false) }
     var addToPlaylistOpen by remember { mutableStateOf(false) }
     var tagEditorOpen by remember { mutableStateOf(false) }
+    val context = LocalContext.current
 
     val favoriteIds by library.favoriteIds.collectAsState()
     val playlists by library.playlists.collectAsState()
@@ -122,6 +126,33 @@ fun SongRowWithMenu(
                         onClick = {
                             menuOpen = false
                             tagEditorOpen = true
+                        },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.share_song)) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Share, contentDescription = null)
+                        },
+                        onClick = {
+                            menuOpen = false
+                            val artist = song.artist.takeIf {
+                                it.isNotBlank() && it != "<unknown>"
+                            }
+                            val text = if (artist != null) {
+                                "${song.title} — $artist"
+                            } else {
+                                song.title
+                            }
+                            val send = Intent(Intent.ACTION_SEND).apply {
+                                type = "text/plain"
+                                putExtra(Intent.EXTRA_TEXT, text)
+                            }
+                            context.startActivity(
+                                Intent.createChooser(
+                                    send,
+                                    context.getString(R.string.share_song),
+                                ),
+                            )
                         },
                     )
                     if (onRemove != null) {

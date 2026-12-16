@@ -265,4 +265,5 @@
     <string name="tags_saved">Tags enregistrés</string>
     <string name="browse_folders">Parcourir les dossiers</string>
     <string name="play_radio">Lancer la radio</string>
+    <string name="share_song">Partager le morceau</string>
 </resources>
