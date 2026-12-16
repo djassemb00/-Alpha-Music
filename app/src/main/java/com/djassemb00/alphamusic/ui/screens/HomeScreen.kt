@@ -82,7 +82,9 @@ import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.toSong
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.Artwork
+import com.djassemb00.alphamusic.ui.components.CarouselCard
 import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.ui.components.LiveCarousel
 import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
 import com.djassemb00.alphamusic.ui.components.SongRowWithMenu
 import com.djassemb00.alphamusic.util.audioPermission
@@ -868,59 +870,7 @@ private fun SongCarousel(
     }
 }
 
-/** Horizontal carousel of online (live) songs. */
-@Composable
-private fun LiveCarousel(
-    songs: List<LiveSong>,
-    onClick: (LiveSong) -> Unit,
-    modifier: Modifier = Modifier,
-) {
-    LazyRow(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
-        items(songs.take(15), key = { "live-${it.id}" }) { song ->
-            CarouselCard(
-                artworkUri = song.artworkUrl,
-                title = song.title,
-                subtitle = song.artist,
-                onClick = { onClick(song) },
-            )
-        }
-    }
-}
 
-@Composable
-private fun CarouselCard(
-    artworkUri: Any?,
-    title: String,
-    subtitle: String,
-    onClick: () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .width(130.dp)
-            .clickable(onClick = onClick),
-    ) {
-        Artwork(artworkUri = artworkUri, size = 130)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            text = title.ifBlank { "—" },
-            style = MaterialTheme.typography.bodyMedium,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurface,
-        )
-        Text(
-            text = subtitle.ifBlank { "—" },
-            style = MaterialTheme.typography.bodySmall,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-    }
-}
 
 /** Row for a playlist match inside unified search. */
 @Composable

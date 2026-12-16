@@ -1,6 +1,5 @@
 package com.djassemb00.alphamusic.ui.screens
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -17,8 +16,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Radio
@@ -59,12 +56,17 @@ import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
+import com.djassemb00.alphamusic.ui.components.LiveCarousel
 import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
 import com.djassemb00.alphamusic.util.formatPlayCount
-import com.djassemb00.alphamusic.util.formatTime
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import java.net.URI
 
+/**
+ * The live (streams) page, redesigned as a layered feed:
+ * search card → personal + discovery carousels → full result rows →
+ * radio → world stations. All controls of the previous layout are kept.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun StreamsScreen(
@@ -94,7 +96,7 @@ fun StreamsScreen(
                 .take(10)
         }
     }
-    val liveFavoriteIds = remember(liveFavorites) { liveFavorites.mapTo(HashSet()) { it.id } }
+    val browsing = live.query.isBlank()
     var addDialogOpen by remember { mutableStateOf(false) }
     var streamToDelete by remember { mutableStateOf<Stream?>(null) }
 
@@ -142,56 +144,48 @@ fun StreamsScreen(
                     }
                 }
             }
-            // ------------------------------------------------ live songs
-            item(key = "live-header") {
-                LiveSectionHeader(
-                    showActions = live.songs.isNotEmpty(),
-                    onPlayAll = {
-                        library.playerController.playLiveSongs(live.songs, 0)
-                    },
-                    onShuffleAll = {
-                        library.playerController.playLiveSongs(live.songs, 0, shuffle = true)
-                    },
-                )
-            }
+
+            // ------------------------------------------- unified search card
             if (isOnline) {
-                item(key = "live-search") {
-                    OutlinedTextField(
-                        value = live.query,
-                        onValueChange = library::onLiveQueryChange,
-                        placeholder = { Text(stringResource(R.string.live_search_hint)) },
-                        leadingIcon = {
-                            Icon(Icons.Default.Search, contentDescription = null)
-                        },
-                        singleLine = true,
+                item(key = "search-card") {
+                    Surface(
+                        shape = MaterialTheme.shapes.large,
+                        color = MaterialTheme.colorScheme.surfaceVariant,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                }
-            }
-            if (isOnline) {
-                item(key = "live-source") {
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 2.dp),
+                            .padding(horizontal = 16.dp, vertical = 6.dp),
                     ) {
-                        FilterChip(
-                            selected = liveSource == LibraryViewModel.LiveSource.AUDIUS,
-                            onClick = {
-                                library.setLiveSource(LibraryViewModel.LiveSource.AUDIUS)
-                            },
-                            label = { Text(stringResource(R.string.audius_source)) },
-                        )
-                        FilterChip(
-                            selected = liveSource == LibraryViewModel.LiveSource.ARCHIVE,
-                            onClick = {
-                                library.setLiveSource(LibraryViewModel.LiveSource.ARCHIVE)
-                            },
-                            label = { Text(stringResource(R.string.archive_source)) },
-                        )
+                        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+                            OutlinedTextField(
+                                value = live.query,
+                                onValueChange = library::onLiveQueryChange,
+                                placeholder = { Text(stringResource(R.string.live_search_hint)) },
+                                leadingIcon = {
+                                    Icon(Icons.Default.Search, contentDescription = null)
+                                },
+                                singleLine = true,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                modifier = Modifier.padding(top = 8.dp),
+                            ) {
+                                FilterChip(
+                                    selected = liveSource == LibraryViewModel.LiveSource.AUDIUS,
+                                    onClick = {
+                                        library.setLiveSource(LibraryViewModel.LiveSource.AUDIUS)
+                                    },
+                                    label = { Text(stringResource(R.string.audius_source)) },
+                                )
+                                FilterChip(
+                                    selected = liveSource == LibraryViewModel.LiveSource.ARCHIVE,
+                                    onClick = {
+                                        library.setLiveSource(LibraryViewModel.LiveSource.ARCHIVE)
+                                    },
+                                    label = { Text(stringResource(R.string.archive_source)) },
+                                )
+                            }
+                        }
                     }
                 }
             }
@@ -234,26 +228,56 @@ fun StreamsScreen(
                     )
                 }
             }
+
+            // ------------------------------------- personal favorites carousel
+            if (isOnline && browsing && liveFavorites.isNotEmpty()) {
+                item(key = "live-fav-header") {
+                    SectionHeader(stringResource(R.string.live_favorites))
+                }
+                item(key = "live-fav-row") {
+                    LiveCarousel(
+                        songs = liveFavorites,
+                        onClick = { song ->
+                            val index = liveFavorites.indexOfFirst { it.id == song.id }
+                            library.playerController.playLiveSongs(
+                                liveFavorites,
+                                index.coerceAtLeast(0),
+                            )
+                        },
+                    )
+                }
+            }
+
+            // -------------------------------------- worldwide top carousel
             if (globalTop.isNotEmpty()) {
                 item(key = "global-top-header") {
                     SectionHeader(stringResource(R.string.global_top_played))
                 }
-                items(globalTop, key = { "top-${it.id}" }) { song ->
-                    LiveSongRowWithMenu(
-                        song = song,
-                        library = library,
-                        isCurrent = playback.mediaId == song.mediaId,
-                        onClick = {
+                item(key = "global-top-row") {
+                    LiveCarousel(
+                        songs = globalTop,
+                        onClick = { song ->
                             val index = globalTop.indexOfFirst { it.id == song.id }
                             library.playerController.playLiveSongs(
                                 globalTop,
                                 index.coerceAtLeast(0),
                             )
                         },
-                        onOpenArtist = { onOpenLiveArtist(song) },
-                        playCountLabel = formatPlayCount(song.playCount),
                     )
                 }
+            }
+
+            // ------------------------------------------- main live results
+            item(key = "live-header") {
+                LiveSectionHeader(
+                    showActions = live.songs.isNotEmpty(),
+                    onPlayAll = {
+                        library.playerController.playLiveSongs(live.songs, 0)
+                    },
+                    onShuffleAll = {
+                        library.playerController.playLiveSongs(live.songs, 0, shuffle = true)
+                    },
+                )
             }
             items(live.songs, key = { "live-${it.id}" }) { song ->
                 LiveSongRowWithMenu(
@@ -268,27 +292,25 @@ fun StreamsScreen(
                         )
                     },
                     onOpenArtist = { onOpenLiveArtist(song) },
+                    playCountLabel = if (browsing) formatPlayCount(song.playCount) else null,
                 )
             }
 
-            // ------------------------------------- recently played live (#12)
-            if (live.query.isBlank() && recentLive.isNotEmpty()) {
+            // ------------------------------------- recently played carousel
+            if (browsing && recentLive.isNotEmpty()) {
                 item(key = "recent-live-header") {
                     SectionHeader(stringResource(R.string.recent_live))
                 }
-                items(recentLive.take(10), key = { "rl-${it.id}" }) { song ->
-                    LiveSongRowWithMenu(
-                        song = song,
-                        library = library,
-                        isCurrent = playback.mediaId == song.mediaId,
-                        onClick = {
+                item(key = "recent-live-row") {
+                    LiveCarousel(
+                        songs = recentLive,
+                        onClick = { song ->
                             val index = recentLive.indexOfFirst { it.id == song.id }
                             library.playerController.playLiveSongs(
                                 recentLive,
                                 index.coerceAtLeast(0),
                             )
                         },
-                        onOpenArtist = { onOpenLiveArtist(song) },
                     )
                 }
             }
