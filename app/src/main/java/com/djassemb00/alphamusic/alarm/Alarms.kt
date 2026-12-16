@@ -133,7 +133,9 @@ class AlarmReceiver : BroadcastReceiver() {
             {
                 runCatching {
                     val controller = future.get()
-                    val items = buildQueue(container, playlistId)
+                    val items = kotlinx.coroutines.runBlocking {
+                        buildQueue(container, playlistId)
+                    }
                     if (items.isNotEmpty()) {
                         controller.setMediaItems(items, 0, 0L)
                         controller.prepare()
