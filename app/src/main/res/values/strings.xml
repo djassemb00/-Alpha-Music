@@ -272,4 +272,11 @@
     <string name="backup_export_done">%1$d playlists and %2$d favorites exported</string>
     <string name="backup_import_result">%1$d added, %2$d skipped</string>
     <string name="backup_failed">Couldn\'t read or write the file</string>
+    <string name="alarm_section">Wake-up alarm</string>
+    <string name="alarm_time">Time</string>
+    <string name="alarm_playlist">Playlist</string>
+    <string name="alarm_set">Alarm set for %1$s</string>
+    <string name="alarm_cleared">Alarm cleared</string>
+    <string name="alarm_no_playlists">Create a playlist first</string>
+    <string name="alarm_exact_denied">Grant exact alarm access in Settings</string>
 </resources>

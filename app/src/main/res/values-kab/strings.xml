@@ -272,4 +272,11 @@
     <string name="backup_export_done">%1$d tiblawin akked %2$d tixtiṛin ttwasuffɣen</string>
     <string name="backup_import_result">%1$d ttwasnnin, %2$d ttwakkan</string>
     <string name="backup_failed">Ur yezmir ad d-igh amufyu neɣ ad t-sekne</string>
+    <string name="alarm_section">Amber n tnerḍit</string>
+    <string name="alarm_time">Akud</string>
+    <string name="alarm_playlist">Tablyiwt</string>
+    <string name="alarm_set">Amber ittusbeddu ɣer %1$s</string>
+    <string name="alarm_cleared">Amber yettwakkes</string>
+    <string name="alarm_no_playlists">Rnu tablyiwit tuffirt</string>
+    <string name="alarm_exact_denied">Sefrek tisirigt n yimberren iğden deg isγewwanen</string>
 </resources>

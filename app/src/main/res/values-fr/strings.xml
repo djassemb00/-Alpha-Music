@@ -272,4 +272,11 @@
     <string name="backup_export_done">%1$d playlists et %2$d favoris exportés</string>
     <string name="backup_import_result">%1$d ajoutés, %2$d ignorés</string>
     <string name="backup_failed">Impossible de lire ou d\'écrire le fichier</string>
+    <string name="alarm_section">Réveil</string>
+    <string name="alarm_time">Heure</string>
+    <string name="alarm_playlist">Playlist</string>
+    <string name="alarm_set">Réveil réglé à %1$s</string>
+    <string name="alarm_cleared">Réveil annulé</string>
+    <string name="alarm_no_playlists">Créez d\'abord une playlist</string>
+    <string name="alarm_exact_denied">Autorisez les alarmes exactes dans les Réglages</string>
 </resources>

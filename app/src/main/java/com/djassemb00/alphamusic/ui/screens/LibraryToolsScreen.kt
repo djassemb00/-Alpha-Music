@@ -253,6 +253,165 @@ fun LibraryToolsScreen(
                 }
             }
 
+            // --- Wake-up alarm (R30) --------------------------------------------
+            item {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                var alarmOn by remember {
+                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.isEnabled(context))
+                }
+                var alarmMinute by remember {
+                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.minute(context))
+                }
+                var alarmPlaylistId by remember {
+                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.playlistId(context))
+                }
+                var showTimePicker by remember { mutableStateOf(false) }
+                var showPlaylistPicker by remember { mutableStateOf(false) }
+                val playlists by library.playlists.collectAsState()
+                val timeLabel = String.format("%02d:%02d", alarmMinute / 60, alarmMinute % 60)
+                val playlistLabel = playlists.firstOrNull { it.id == alarmPlaylistId }?.name
+                    ?: stringResource(R.string.alarm_playlist)
+
+                if (showTimePicker) {
+                    val timeState = androidx.compose.material3.rememberTimePickerState(
+                        initialHour = alarmMinute / 60,
+                        initialMinute = alarmMinute % 60,
+                        is24Hour = true,
+                    )
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { showTimePicker = false },
+                        title = { Text(stringResource(R.string.alarm_time)) },
+                        text = { androidx.compose.material3.TimePicker(state = timeState) },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    alarmMinute = timeState.hour * 60 + timeState.minute
+                                    if (alarmOn) {
+                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .set(context, alarmMinute, alarmPlaylistId)
+                                        val label = String.format(
+                                            "%02d:%02d",
+                                            alarmMinute / 60,
+                                            alarmMinute % 60,
+                                        )
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.alarm_set, label),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                    showTimePicker = false
+                                },
+                            ) { Text(stringResource(R.string.save)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showTimePicker = false }) {
+                                Text(stringResource(R.string.cancel))
+                            }
+                        },
+                    )
+                }
+
+                if (showPlaylistPicker) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { showPlaylistPicker = false },
+                        title = { Text(stringResource(R.string.alarm_playlist)) },
+                        text = {
+                            if (playlists.isEmpty()) {
+                                Text(stringResource(R.string.alarm_no_playlists))
+                            } else {
+                                androidx.compose.foundation.lazy.LazyColumn {
+                                    items(playlists, key = { it.id }) { p ->
+                                        TextButton(
+                                            onClick = {
+                                                alarmPlaylistId = p.id
+                                                if (alarmOn) {
+                                                    com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                                        .set(context, alarmMinute, p.id)
+                                                }
+                                                showPlaylistPicker = false
+                                            },
+                                        ) { Text(p.name) }
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showPlaylistPicker = false }) {
+                                Text(stringResource(R.string.cancel))
+                            }
+                        },
+                    )
+                }
+
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.alarm_section),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = "$timeLabel · $playlistLabel",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            androidx.compose.material3.Switch(
+                                checked = alarmOn,
+                                onCheckedChange = { enable ->
+                                    if (enable &&
+                                        !com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .canExact(context)
+                                    ) {
+                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .requestExactPermission(context)
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.alarm_exact_denied),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    } else if (enable) {
+                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .set(context, alarmMinute, alarmPlaylistId)
+                                        alarmOn = true
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.alarm_set, timeLabel),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    } else {
+                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .clear(context)
+                                        alarmOn = false
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.alarm_cleared),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { showTimePicker = true }) {
+                                Text(stringResource(R.string.alarm_time))
+                            }
+                            TextButton(onClick = { showPlaylistPicker = true }) {
+                                Text(stringResource(R.string.alarm_playlist))
+                            }
+                        }
+                    }
+                }
+            }
+
             // --- Rename suggestions -------------------------------------------
             item {
                 Row(

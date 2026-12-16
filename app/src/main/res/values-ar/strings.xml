@@ -272,4 +272,11 @@
     <string name="backup_export_done">صُدِّرت %1$d قائمة و%2$d مفضلة</string>
     <string name="backup_import_result">أُضيف %1$d، تُخطّي %2$d</string>
     <string name="backup_failed">تعذّرت قراءة الملف أو كتابته</string>
+    <string name="alarm_section">منبه الاستيقاظ</string>
+    <string name="alarm_time">الوقت</string>
+    <string name="alarm_playlist">القائمة</string>
+    <string name="alarm_set">ضُبط المنبه على %1$s</string>
+    <string name="alarm_cleared">أُلغي المنبه</string>
+    <string name="alarm_no_playlists">أنشئ قائمة تشغيل أولًا</string>
+    <string name="alarm_exact_denied">امنح التطبيق إذن المنبهات الدقيقة من الإعدادات</string>
 </resources>
