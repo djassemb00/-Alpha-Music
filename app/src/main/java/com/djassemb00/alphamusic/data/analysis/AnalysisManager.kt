@@ -44,6 +44,7 @@ class AnalysisManager(
     private val dao: SongAnalysisDao,
     private val connectivity: ConnectivityObserver? = null,
     private val settings: SettingsRepository? = null,
+    private val requestWriteAccess: suspend (List<android.net.Uri>) -> Boolean = { false },
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -195,11 +196,12 @@ class AnalysisManager(
     /**
      * Applies the recognized metadata to MediaStore (title/artist/album +
      * display-name file rename). Previous values are recorded first so
-     * [undoRename] can restore them; files the app does not own raise a
-     * SecurityException (or update nothing) and are marked RESTRICTED
-     * instead of crashing.
+     * [undoRename] can restore them. Files created by other apps raise a
+     * SecurityException on Android 11+; the engine then asks the user once
+     * through the system consent dialog and retries, or marks the row
+     * RESTRICTED instead of crashing.
      */
-    suspend fun applyRename(song: Song): RenameOutcome {
+    suspend fun applyRename(song: Song, requestGrantIfBlocked: Boolean = true): RenameOutcome {
         val entity = dao.get(song.id) ?: return RenameOutcome.FAILED
         if (entity.status == 2) return RenameOutcome.FAILED
         val newTitle = entity.bestTitle?.takeIf { it.isNotBlank() }
@@ -221,13 +223,13 @@ class AnalysisManager(
                 put(MediaStore.Audio.Media.DISPLAY_NAME, newFileName)
             }
         }
-        return try {
-            val uri = android.content.ContentUris.withAppendedId(
-                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                song.id,
-            )
+        val uri = android.content.ContentUris.withAppendedId(
+            MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+            song.id,
+        )
+        suspend fun commit(): RenameOutcome {
             val updated = context.contentResolver.update(uri, values, null, null)
-            if (updated <= 0 && !unchanged) {
+            return if (updated <= 0 && !unchanged) {
                 dao.upsert(entity.copy(status = 3))
                 RenameOutcome.RESTRICTED
             } else {
@@ -241,9 +243,28 @@ class AnalysisManager(
                 )
                 RenameOutcome.OK
             }
+        }
+        return try {
+            commit()
         } catch (e: SecurityException) {
-            runCatching { dao.upsert(entity.copy(status = 3)) }
-            RenameOutcome.RESTRICTED
+            // Files owned by other apps (Android 11+): one system consent
+            // dialog, then the same write is retried.
+            val granted = if (requestGrantIfBlocked) {
+                runCatching { requestWriteAccess(listOf(uri)) }.getOrDefault(false)
+            } else {
+                false
+            }
+            if (granted) {
+                try {
+                    commit()
+                } catch (e2: SecurityException) {
+                    runCatching { dao.upsert(entity.copy(status = 3)) }
+                    RenameOutcome.RESTRICTED
+                }
+            } else {
+                runCatching { dao.upsert(entity.copy(status = 3)) }
+                RenameOutcome.RESTRICTED
+            }
         } catch (e: Exception) {
             RenameOutcome.FAILED
         }
@@ -267,15 +288,29 @@ class AnalysisManager(
         val outcome = if (restoredAlready) {
             RenameOutcome.OK
         } else {
-            try {
-                val uri = android.content.ContentUris.withAppendedId(
-                    MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
-                    song.id,
-                )
+            val uri = android.content.ContentUris.withAppendedId(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                song.id,
+            )
+            suspend fun commit(): RenameOutcome {
                 val updated = context.contentResolver.update(uri, values, null, null)
-                if (updated <= 0) RenameOutcome.RESTRICTED else RenameOutcome.OK
+                return if (updated <= 0) RenameOutcome.RESTRICTED else RenameOutcome.OK
+            }
+            try {
+                commit()
             } catch (e: SecurityException) {
-                RenameOutcome.RESTRICTED
+                // Same one-time system consent as applyRename (Android 11+).
+                val granted = runCatching { requestWriteAccess(listOf(uri)) }
+                    .getOrDefault(false)
+                if (granted) {
+                    try {
+                        commit()
+                    } catch (e2: SecurityException) {
+                        RenameOutcome.RESTRICTED
+                    }
+                } else {
+                    RenameOutcome.RESTRICTED
+                }
             } catch (e: Exception) {
                 RenameOutcome.FAILED
             }

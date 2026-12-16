@@ -582,11 +582,20 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     fun applyHighConfidence(songs: List<Song>) {
         viewModelScope.launch {
             val byId = songs.associateBy { it.id }
-            container.analysisManager.suggestionRows().forEach { row ->
-                if (row.confidence >= RecognitionService.HIGH_THRESHOLD) {
-                    val song = byId[row.mediaStoreId] ?: return@forEach
-                    container.analysisManager.applyRename(song)
-                }
+            val targets = container.analysisManager.suggestionRows()
+                .filter { it.confidence >= RecognitionService.HIGH_THRESHOLD }
+                .mapNotNull { row -> byId[row.mediaStoreId] }
+            // One system consent covers every foreign file in the batch;
+            // per-row retries are suppressed so a denial asks only once.
+            val uris = targets.map { song ->
+                android.content.ContentUris.withAppendedId(
+                    android.provider.MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                    song.id,
+                )
+            }
+            container.requestMediaWriteAccess(uris)
+            targets.forEach { song ->
+                container.analysisManager.applyRename(song, requestGrantIfBlocked = false)
             }
             refreshRenameLists()
         }

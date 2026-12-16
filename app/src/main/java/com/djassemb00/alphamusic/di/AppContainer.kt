@@ -38,12 +38,42 @@ class AppContainer(context: Context) {
     val connectivityObserver = ConnectivityObserver(appContext).also { it.start() }
     val offlineManager = OfflineManager(appContext, database.downloadDao(), connectivityObserver)
 
+    // ---- one-time MediaStore write consent (rename engine, Android 11+) ----
+    private var writeGrant: kotlinx.coroutines.CompletableDeferred<Boolean>? = null
+
+    /** Set by MainActivity: launches the system consent dialog (Android 11+). */
+    var launchWriteRequest: ((android.app.PendingIntent) -> Unit)? = null
+
+    /**
+     * Asks the user for one-time write access to the given media rows so
+     * the rename engine may touch files created by other apps. Returns
+     * false below Android 11, without a bridge, or when denied.
+     */
+    suspend fun requestMediaWriteAccess(uris: List<android.net.Uri>): Boolean {
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.R) return false
+        if (uris.isEmpty()) return false
+        val launcher = launchWriteRequest ?: return false
+        val pending = android.provider.MediaStore.createWriteRequest(appContext.contentResolver, uris)
+        val deferred = kotlinx.coroutines.CompletableDeferred<Boolean>()
+        writeGrant?.complete(false)
+        writeGrant = deferred
+        launcher(pending)
+        return kotlinx.coroutines.withTimeoutOrNull(120_000L) { deferred.await() } ?: false
+    }
+
+    /** Resolves the pending consent dialog with the user's answer. */
+    fun completeMediaWriteGrant(granted: Boolean) {
+        writeGrant?.complete(granted)
+        writeGrant = null
+    }
+
     /** Local analysis + recognition + rename pipeline (R19–R23). */
     val analysisManager = AnalysisManager(
         appContext,
         database.songAnalysisDao(),
         connectivityObserver,
         settingsRepository,
+        ::requestMediaWriteAccess,
     )
     val playerController = PlayerController(appContext) { connectivityObserver.isOnline.value }
 }

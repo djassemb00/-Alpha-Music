@@ -232,6 +232,23 @@ private fun AppContent(
         permissionLauncher.launch(permissions.toTypedArray())
     }
 
+    // One-time MediaStore write consent for the rename engine (Android 11+):
+    // MediaStore.createWriteRequest() resolves through this launcher.
+    val appContainer = (LocalContext.current.applicationContext as AlphaMusicApp).container
+    val writeLauncher = rememberLauncherForActivityResult(
+        ActivityResultContracts.StartIntentSenderForResult(),
+    ) { result ->
+        appContainer.completeMediaWriteGrant(
+            result.resultCode == android.app.Activity.RESULT_OK,
+        )
+    }
+    DisposableEffect(appContainer) {
+        appContainer.launchWriteRequest = { pending ->
+            writeLauncher.launch(pending.intentSender)
+        }
+        onDispose { appContainer.launchWriteRequest = null }
+    }
+
     val navController = rememberNavController()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
