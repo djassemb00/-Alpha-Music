@@ -266,4 +266,10 @@
     <string name="browse_folders">Seɣles tduliwin</string>
     <string name="play_radio">Rmed radiyu</string>
     <string name="share_song">Beṭṭu tadawt</string>
+    <string name="backup_section">Ammas</string>
+    <string name="backup_export">Suffɣeḍ ameskan</string>
+    <string name="backup_import">Sekcem ameskan</string>
+    <string name="backup_export_done">%1$d tiblawin akked %2$d tixtiṛin ttwasuffɣen</string>
+    <string name="backup_import_result">%1$d ttwasnnin, %2$d ttwakkan</string>
+    <string name="backup_failed">Ur yezmir ad d-igh amufyu neɣ ad t-sekne</string>
 </resources>

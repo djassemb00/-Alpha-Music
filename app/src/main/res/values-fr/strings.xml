@@ -266,4 +266,10 @@
     <string name="browse_folders">Parcourir les dossiers</string>
     <string name="play_radio">Lancer la radio</string>
     <string name="share_song">Partager le morceau</string>
+    <string name="backup_section">Sauvegarde</string>
+    <string name="backup_export">Exporter la sauvegarde</string>
+    <string name="backup_import">Importer la sauvegarde</string>
+    <string name="backup_export_done">%1$d playlists et %2$d favoris exportés</string>
+    <string name="backup_import_result">%1$d ajoutés, %2$d ignorés</string>
+    <string name="backup_failed">Impossible de lire ou d\'écrire le fichier</string>
 </resources>

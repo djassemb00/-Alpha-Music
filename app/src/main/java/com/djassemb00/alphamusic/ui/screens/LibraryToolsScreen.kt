@@ -187,6 +187,72 @@ fun LibraryToolsScreen(
                 }
             }
 
+            // --- Full backup (R29) ---------------------------------------------
+            item {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val exportLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.CreateDocument("application/json"),
+                ) { uri ->
+                    if (uri != null) {
+                        library.exportBackup(uri) { lists, favs ->
+                            val msg = if (lists < 0) {
+                                context.getString(R.string.backup_failed)
+                            } else {
+                                context.getString(R.string.backup_export_done, lists, favs)
+                            }
+                            android.widget.Toast
+                                .makeText(context, msg, android.widget.Toast.LENGTH_SHORT)
+                                .show()
+                        }
+                    }
+                }
+                val importLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenDocument(),
+                ) { uri ->
+                    if (uri != null) {
+                        library.importBackup(uri) { added, skipped ->
+                            val msg = if (added < 0) {
+                                context.getString(R.string.backup_failed)
+                            } else {
+                                context.getString(R.string.backup_import_result, added, skipped)
+                            }
+                            android.widget.Toast
+                                .makeText(context, msg, android.widget.Toast.LENGTH_SHORT)
+                                .show()
+                        }
+                    }
+                }
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.backup_section),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(
+                                onClick = { exportLauncher.launch("AlphaMusic-backup.json") },
+                            ) {
+                                Text(stringResource(R.string.backup_export))
+                            }
+                            TextButton(
+                                onClick = {
+                                    importLauncher.launch(
+                                        arrayOf("application/json", "text/plain"),
+                                    )
+                                },
+                            ) {
+                                Text(stringResource(R.string.backup_import))
+                            }
+                        }
+                    }
+                }
+            }
+
             // --- Rename suggestions -------------------------------------------
             item {
                 Row(

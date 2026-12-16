@@ -902,6 +902,143 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // -------------------------------------------------- full backup (R29)
+
+    /** Writes favorites + playlists to [uri] as JSON; reports (playlists, favorites). */
+    fun exportBackup(uri: android.net.Uri, onDone: (playlists: Int, favorites: Int) -> Unit) {
+        viewModelScope.launch {
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val favs = favoritesRepository.favorites.first()
+                    val lists = playlistsRepository.playlists.first()
+                    val json = org.json.JSONObject().apply {
+                        put("app", "AlphaMusic")
+                        put("version", 1)
+                        put("favorites", org.json.JSONArray().apply {
+                            favs.forEach { f ->
+                                put(org.json.JSONObject().apply {
+                                    put("songId", f.songId)
+                                    put("title", f.title)
+                                    put("artist", f.artist)
+                                    put("album", f.album)
+                                    put("durationMs", f.durationMs)
+                                    put("contentUri", f.contentUri)
+                                })
+                            }
+                        })
+                        put("playlists", org.json.JSONArray().apply {
+                            lists.forEach { p ->
+                                val rows = playlistsRepository.songsIn(p.id).first()
+                                put(org.json.JSONObject().apply {
+                                    put("name", p.name)
+                                    put("songs", org.json.JSONArray().apply {
+                                        rows.forEach { row ->
+                                            put(org.json.JSONObject().apply {
+                                                put("mediaId", row.mediaId)
+                                                put("title", row.title)
+                                                put("artist", row.artist)
+                                                put("album", row.album)
+                                                put("artworkUri", row.artworkUri ?: "")
+                                                put("durationMs", row.durationMs)
+                                                put("contentUri", row.contentUri)
+                                            })
+                                        }
+                                    })
+                                })
+                            }
+                        })
+                    }
+                    check(musicRepository.writeText(uri, json.toString(2))) { "write failed" }
+                    lists.size to favs.size
+                }.getOrNull()
+            }
+            if (result == null) {
+                onDone(-1, 0)
+            } else {
+                onDone(result.first, result.second)
+            }
+        }
+    }
+
+    /**
+     * Restores a JSON backup picked with SAF: playlists are matched by
+     * name (merged), favorites by song id, live entries rebuilt from
+     * their snapshot. Songs missing from the current library are counted
+     * as skipped. [onDone] gets (-1, 0) for an unusable file.
+     */
+    fun importBackup(uri: android.net.Uri, onDone: (added: Int, skipped: Int) -> Unit) {
+        viewModelScope.launch {
+            val result = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching {
+                    val text = musicRepository.readText(uri)
+                    val root = text?.let { org.json.JSONObject(it) } ?: return@runCatching null
+                    var added = 0
+                    var skipped = 0
+                    val libraryById = songs.value.associateBy { it.id }
+
+                    val playlistsArr = root.optJSONArray("playlists")
+                    if (playlistsArr != null) {
+                        for (i in 0 until playlistsArr.length()) {
+                            val p = playlistsArr.getJSONObject(i)
+                            val name = p.optString("name").ifBlank { "Imported" }
+                            val existing = playlistsRepository.playlists.first()
+                                .firstOrNull { it.name == name }
+                            val playlistId = existing?.id ?: playlistsRepository.create(name)
+                            val songsArr = p.optJSONArray("songs") ?: continue
+                            for (j in 0 until songsArr.length()) {
+                                val s = songsArr.getJSONObject(j)
+                                val mediaId = s.optString("mediaId")
+                                if (mediaId.startsWith("live-")) {
+                                    playlistsRepository.addLiveSong(
+                                        playlistId,
+                                        LiveSong(
+                                            id = mediaId.removePrefix("live-"),
+                                            title = s.optString("title"),
+                                            artist = s.optString("artist"),
+                                            durationMs = s.optLong("durationMs"),
+                                            artworkUrl = s.optString("artworkUri")
+                                                .takeIf { it.isNotBlank() },
+                                            streamUrl = s.optString("contentUri"),
+                                        ),
+                                    )
+                                    added++
+                                } else {
+                                    val song = mediaId.toLongOrNull()?.let { libraryById[it] }
+                                    if (song != null) {
+                                        playlistsRepository.addSong(playlistId, song)
+                                        added++
+                                    } else {
+                                        skipped++
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    val favsArr = root.optJSONArray("favorites")
+                    if (favsArr != null) {
+                        for (i in 0 until favsArr.length()) {
+                            val songId = favsArr.getJSONObject(i).optLong("songId")
+                            val song = songId.takeIf { it > 0L }?.let { libraryById[it] }
+                            if (song != null) {
+                                favoritesRepository.toggle(song, true)
+                                added++
+                            } else {
+                                skipped++
+                            }
+                        }
+                    }
+                    added to skipped
+                }.getOrNull()
+            }
+            if (result == null) {
+                onDone(-1, 0)
+            } else {
+                onDone(result.first, result.second)
+            }
+        }
+    }
+
     // --------------------------------------------------- artists & albums
 
     /** Artist/album chosen for the detail screen, set right before navigating. */

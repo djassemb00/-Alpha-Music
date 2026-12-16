@@ -266,4 +266,10 @@
     <string name="browse_folders">تصفّح المجلدات</string>
     <string name="play_radio">شغّل الراديو</string>
     <string name="share_song">مشاركة الأغنية</string>
+    <string name="backup_section">نسخ احتياطي</string>
+    <string name="backup_export">تصدير نسخة احتياطية</string>
+    <string name="backup_import">استيراد نسخة احتياطية</string>
+    <string name="backup_export_done">صُدِّرت %1$d قائمة و%2$d مفضلة</string>
+    <string name="backup_import_result">أُضيف %1$d، تُخطّي %2$d</string>
+    <string name="backup_failed">تعذّرت قراءة الملف أو كتابته</string>
 </resources>

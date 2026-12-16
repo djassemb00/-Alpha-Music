@@ -266,4 +266,10 @@
     <string name="browse_folders">Browse folders</string>
     <string name="play_radio">Start radio</string>
     <string name="share_song">Share song</string>
+    <string name="backup_section">Backup</string>
+    <string name="backup_export">Export backup</string>
+    <string name="backup_import">Import backup</string>
+    <string name="backup_export_done">%1$d playlists and %2$d favorites exported</string>
+    <string name="backup_import_result">%1$d added, %2$d skipped</string>
+    <string name="backup_failed">Couldn\'t read or write the file</string>
 </resources>
