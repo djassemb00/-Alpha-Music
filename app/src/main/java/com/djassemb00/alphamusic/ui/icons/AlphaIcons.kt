@@ -232,7 +232,7 @@ object AlphaIcons {
         }
     } }
 
-    private fun build(name: String, block: androidx.compose.ui.graphics.vector.VectorBuilder.() -> Unit): ImageVector =
+    private fun build(name: String, block: ImageVector.Builder.() -> Unit): ImageVector =
         ImageVector.Builder(
             name = name,
             defaultWidth = 24.dp,
