@@ -244,7 +244,10 @@ private fun AppContent(
     }
     DisposableEffect(appContainer) {
         appContainer.launchWriteRequest = { pending ->
-            writeLauncher.launch(pending.intentSender)
+            writeLauncher.launch(
+                androidx.activity.result.IntentSenderRequest.Builder(pending.intentSender)
+                    .build(),
+            )
         }
         onDispose { appContainer.launchWriteRequest = null }
     }
