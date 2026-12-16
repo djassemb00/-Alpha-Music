@@ -147,7 +147,7 @@ class AutoBrowseTree(context: Context) {
     suspend fun search(query: String): List<MediaItem> {
         val q = query.trim()
         if (q.isEmpty()) return emptyList()
-        return container.musicRepository.observeSongs()
+        val results = container.musicRepository.observeSongs()
             .first()
             .asSequence()
             .filter {
@@ -157,6 +157,10 @@ class AutoBrowseTree(context: Context) {
             .take(MAX_SEARCH_RESULTS)
             .map { it.asItem() }
             .toList()
+        // Register so a search-result tap resolves to a playable queue.
+        served["search:$q"] = results
+        results.forEach { items[it.mediaId] = it }
+        return results
     }
 
     private fun rootChildren(): List<MediaItem> = listOf(

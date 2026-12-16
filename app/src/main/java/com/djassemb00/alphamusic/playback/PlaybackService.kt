@@ -141,20 +141,50 @@ class PlaybackService : MediaLibraryService() {
             return future
         }
 
-        override fun onPlayFromMediaId(
-            session: MediaSession,
-            mediaId: String,
-            params: Bundle?,
-        ): ListenableFuture<SessionResult> {
-            val player = mediaSession?.player
-            val queue = browseTree.queueFor(mediaId)
-            if (player == null || queue == null) {
-                return Futures.immediateFuture(SessionResult(SessionResult.RESULT_ERROR_BAD_VALUE))
+        override fun onSetMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: List<MediaItem>,
+            startIndex: Int,
+            startPositionMs: Long,
+        ): ListenableFuture<MediaSession.MediaItemsWithStartPosition> {
+            // In-app queueing already carries URIs — pass through untouched.
+            // Android Auto's playFromMediaId arrives as a URI-less item and
+            // must be expanded to the full served queue (R24).
+            val target = if (mediaItems.any { it.localConfiguration == null }) {
+                mediaItems.firstOrNull()?.let { browseTree.queueFor(it.mediaId) }
+                    ?.let { (queue, index) ->
+                        MediaSession.MediaItemsWithStartPosition(
+                            ImmutableList.copyOf(queue),
+                            index,
+                            0L,
+                        )
+                    }
+            } else {
+                null
             }
-            player.setMediaItems(queue.first, queue.second, 0L)
-            player.prepare()
-            player.play()
-            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+            return Futures.immediateFuture(
+                target ?: MediaSession.MediaItemsWithStartPosition(
+                    ImmutableList.copyOf(mediaItems),
+                    startIndex,
+                    startPositionMs,
+                ),
+            )
+        }
+
+        override fun onAddMediaItems(
+            mediaSession: MediaSession,
+            controller: MediaSession.ControllerInfo,
+            mediaItems: List<MediaItem>,
+        ): ListenableFuture<List<MediaItem>> {
+            val resolved = mediaItems.map { item ->
+                if (item.localConfiguration != null) {
+                    item
+                } else {
+                    browseTree.itemOf(item.mediaId) ?: item
+                }
+            }
+            return Futures.immediateFuture(resolved)
         }
 
         override fun onSearch(
