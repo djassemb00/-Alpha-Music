@@ -9,6 +9,7 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
 import androidx.media3.session.SessionResult
@@ -98,26 +99,22 @@ class PlaybackService : MediaLibraryService() {
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             params: MediaLibraryService.LibraryParams?,
-        ): ListenableFuture<MediaLibraryService.LibraryResult<MediaItem>> =
+        ): ListenableFuture<LibraryResult<MediaItem>> =
             Futures.immediateFuture(
-                MediaLibraryService.LibraryResult.ofItem(browseTree.root, params),
+                LibraryResult.ofItem(browseTree.root, params),
             )
 
         override fun onGetItem(
             session: MediaLibrarySession,
             browser: MediaSession.ControllerInfo,
             mediaId: String,
-        ): ListenableFuture<MediaLibraryService.LibraryResult<MediaItem>> {
+        ): ListenableFuture<LibraryResult<MediaItem>> {
             val item = browseTree.itemOf(mediaId)
             return if (item != null) {
-                Futures.immediateFuture(
-                    MediaLibraryService.LibraryResult.ofItem(item, null),
-                )
+                Futures.immediateFuture(LibraryResult.ofItem(item, null))
             } else {
                 Futures.immediateFuture(
-                    MediaLibraryService.LibraryResult.ofError(
-                        MediaLibraryService.LibraryResult.RESULT_ERROR_BAD_VALUE,
-                    ),
+                    LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE),
                 )
             }
         }
@@ -129,23 +126,15 @@ class PlaybackService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: MediaLibraryService.LibraryParams?,
-        ): ListenableFuture<MediaLibraryService.LibraryResult<ImmutableList<MediaItem>>> {
-            val future =
-                SettableFuture.create<MediaLibraryService.LibraryResult<ImmutableList<MediaItem>>>()
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            val future = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
             serviceScope.launch {
                 val children = runCatching { browseTree.childrenOf(parentId) }.getOrNull()
                 if (children == null) {
-                    future.set(
-                        MediaLibraryService.LibraryResult.ofError(
-                            MediaLibraryService.LibraryResult.RESULT_ERROR_BAD_VALUE,
-                        ),
-                    )
+                    future.set(LibraryResult.ofError(LibraryResult.RESULT_ERROR_BAD_VALUE))
                 } else {
                     future.set(
-                        MediaLibraryService.LibraryResult.ofItemList(
-                            ImmutableList.copyOf(children),
-                            params,
-                        ),
+                        LibraryResult.ofItemList(ImmutableList.copyOf(children), params),
                     )
                 }
             }
@@ -173,12 +162,12 @@ class PlaybackService : MediaLibraryService() {
             browser: MediaSession.ControllerInfo,
             query: String,
             params: MediaLibraryService.LibraryParams?,
-        ): ListenableFuture<MediaLibraryService.LibraryResult<Void>> {
-            val future = SettableFuture.create<MediaLibraryService.LibraryResult<Void>>()
+        ): ListenableFuture<LibraryResult<Void>> {
+            val future = SettableFuture.create<LibraryResult<Void>>()
             serviceScope.launch {
                 val count = runCatching { browseTree.search(query).size }.getOrDefault(0)
                 session.notifySearchResultChanged(browser, query, count, params)
-                future.set(MediaLibraryService.LibraryResult.ofVoid())
+                future.set(LibraryResult.ofVoid())
             }
             return future
         }
@@ -190,16 +179,12 @@ class PlaybackService : MediaLibraryService() {
             page: Int,
             pageSize: Int,
             params: MediaLibraryService.LibraryParams?,
-        ): ListenableFuture<MediaLibraryService.LibraryResult<ImmutableList<MediaItem>>> {
-            val future =
-                SettableFuture.create<MediaLibraryService.LibraryResult<ImmutableList<MediaItem>>>()
+        ): ListenableFuture<LibraryResult<ImmutableList<MediaItem>>> {
+            val future = SettableFuture.create<LibraryResult<ImmutableList<MediaItem>>>()
             serviceScope.launch {
                 val results = runCatching { browseTree.search(query) }.getOrDefault(emptyList())
                 future.set(
-                    MediaLibraryService.LibraryResult.ofItemList(
-                        ImmutableList.copyOf(results),
-                        params,
-                    ),
+                    LibraryResult.ofItemList(ImmutableList.copyOf(results), params),
                 )
             }
             return future

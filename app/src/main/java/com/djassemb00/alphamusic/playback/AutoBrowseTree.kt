@@ -7,6 +7,7 @@ import androidx.media3.common.MediaMetadata
 import com.djassemb00.alphamusic.AlphaMusicApp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.Song
+import com.djassemb00.alphamusic.data.model.isLive
 import com.djassemb00.alphamusic.data.model.toSong
 import kotlinx.coroutines.flow.first
 
