@@ -409,6 +409,53 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.padding(6.dp))
+            SectionLabel(stringResource(R.string.notif_actions))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column {
+                    val notifShuffle by settings.notifShuffle.collectAsState()
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.notif_shuffle),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        Spacer(Modifier.padding(4.dp))
+                        Switch(
+                            checked = notifShuffle,
+                            onCheckedChange = settings::setNotifShuffle,
+                        )
+                    }
+                    val notifRepeat by settings.notifRepeat.collectAsState()
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = stringResource(R.string.notif_repeat),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        Spacer(Modifier.padding(4.dp))
+                        Switch(
+                            checked = notifRepeat,
+                            onCheckedChange = settings::setNotifRepeat,
+                        )
+                    }
+                }
+            }
+
+            Spacer(Modifier.padding(6.dp))
             SectionLabel(stringResource(R.string.about))
 
             Surface(

@@ -279,4 +279,7 @@
     <string name="alarm_cleared">Alarm cleared</string>
     <string name="alarm_no_playlists">Create a playlist first</string>
     <string name="alarm_exact_denied">Grant exact alarm access in Settings</string>
+    <string name="notif_actions">Notification actions</string>
+    <string name="notif_shuffle">Shuffle in notification</string>
+    <string name="notif_repeat">Repeat in notification</string>
 </resources>

@@ -9,19 +9,27 @@ import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
 import androidx.media3.session.MediaSession
+import androidx.media3.session.SessionCommand
 import androidx.media3.session.SessionResult
 import com.google.common.collect.ImmutableList
 import com.google.common.util.concurrent.Futures
 import com.google.common.util.concurrent.ListenableFuture
 import com.google.common.util.concurrent.SettableFuture
+import com.djassemb00.alphamusic.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+
+/** Custom notification actions (R31): shuffle toggle. */
+private const val ACTION_SHUFFLE = "com.djassemb00.alphamusic.action.SHUFFLE"
+/** Custom notification actions (R31): repeat-mode cycle. */
+private const val ACTION_REPEAT = "com.djassemb00.alphamusic.action.REPEAT"
 
 /**
  * Foreground service that owns the [ExoPlayer] instance.
@@ -35,13 +43,20 @@ import kotlinx.coroutines.launch
  * Since R24 the service is a [MediaLibraryService]: Android Auto (and any
  * other MediaBrowser) can browse the library tree served by
  * [AutoBrowseTree] and start playback from it.
+ *
+ * Since R31 the notification can carry opt-in shuffle/repeat actions
+ * (custom layout commands, see Settings → Notification actions).
  */
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaLibraryService() {
 
     private var mediaSession: MediaLibrarySession? = null
     private lateinit var browseTree: AutoBrowseTree
+    private lateinit var player: ExoPlayer
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private val shuffleCommand = SessionCommand(ACTION_SHUFFLE, android.os.Bundle())
+    private val repeatCommand = SessionCommand(ACTION_REPEAT, android.os.Bundle())
 
     override fun onCreate() {
         super.onCreate()
@@ -56,7 +71,7 @@ class PlaybackService : MediaLibraryService() {
         // Gapless (#20): ExoPlayer trims container padding itself, and the
         // app-level toggle suppresses the crossfade ramp (PlayerController)
         // so nothing fades between consecutive tracks.
-        val player = ExoPlayer.Builder(this)
+        player = ExoPlayer.Builder(this)
             .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
@@ -75,6 +90,17 @@ class PlaybackService : MediaLibraryService() {
             }
         })
 
+        // Keep the notification action icons in step with the player (R31).
+        player.addListener(object : Player.Listener {
+            override fun onEvents(player: Player, events: Player.Events) {
+                if (events.contains(Player.EVENT_SHUFFLE_MODE_ENABLED_CHANGED) ||
+                    events.contains(Player.EVENT_REPEAT_MODE_CHANGED)
+                ) {
+                    mediaSession?.setCustomLayout(notificationButtons())
+                }
+            }
+        })
+
         browseTree = AutoBrowseTree(this)
 
         val sessionActivity = PendingIntent.getActivity(
@@ -86,13 +112,60 @@ class PlaybackService : MediaLibraryService() {
 
         mediaSession = MediaLibrarySession.Builder(this, player, libraryCallback)
             .setSessionActivity(sessionActivity)
+            .setCustomLayout(notificationButtons())
             .build()
+
+        // Re-emit the layout when the two settings toggles change (R31).
+        serviceScope.launch {
+            kotlinx.coroutines.withContext(Dispatchers.Main) {
+                val settings = (application as com.djassemb00.alphamusic.AlphaMusicApp)
+                    .container.settingsRepository
+                kotlinx.coroutines.flow.combine(
+                    settings.notifShuffle,
+                    settings.notifRepeat,
+                ) { _, _ -> }.collect {
+                    mediaSession?.setCustomLayout(notificationButtons())
+                }
+            }
+        }
+    }
+
+    /** Opt-in shuffle/repeat buttons for the media notification (R31). */
+    private fun notificationButtons(): List<CommandButton> {
+        val settings = (application as com.djassemb00.alphamusic.AlphaMusicApp)
+            .container.settingsRepository
+        val buttons = mutableListOf<CommandButton>()
+        if (settings.notifShuffle.value) {
+            buttons += CommandButton.Builder(
+                if (player.shuffleModeEnabled) {
+                    CommandButton.ICON_SHUFFLE_ON
+                } else {
+                    CommandButton.ICON_SHUFFLE_OFF
+                },
+            )
+                .setSessionCommand(shuffleCommand)
+                .setDisplayName(getString(R.string.shuffle))
+                .build()
+        }
+        if (settings.notifRepeat.value) {
+            buttons += CommandButton.Builder(
+                when (player.repeatMode) {
+                    Player.REPEAT_MODE_ONE -> CommandButton.ICON_REPEAT_ONE
+                    Player.REPEAT_MODE_ALL -> CommandButton.ICON_REPEAT_ALL
+                    else -> CommandButton.ICON_REPEAT_OFF
+                },
+            )
+                .setSessionCommand(repeatCommand)
+                .setDisplayName(getString(R.string.repeat))
+                .build()
+        }
+        return buttons
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaLibrarySession? =
         mediaSession
 
-    /** Browse + playback callbacks for Android Auto (R24). */
+    /** Browse + playback callbacks for Android Auto (R24) and notification actions (R31). */
     private val libraryCallback = object : MediaLibrarySession.Callback {
 
         override fun onGetLibraryRoot(
@@ -218,6 +291,31 @@ class PlaybackService : MediaLibraryService() {
                 )
             }
             return future
+        }
+
+        /** Notification shuffle/repeat actions (R31). */
+        override fun onCustomCommand(
+            session: MediaLibrarySession,
+            controller: MediaSession.ControllerInfo,
+            customCommand: SessionCommand,
+            args: android.os.Bundle,
+        ): ListenableFuture<SessionResult> {
+            when (customCommand.customAction) {
+                ACTION_SHUFFLE -> player.shuffleModeEnabled = !player.shuffleModeEnabled
+                ACTION_REPEAT -> player.repeatMode = when (player.repeatMode) {
+                    Player.REPEAT_MODE_OFF -> Player.REPEAT_MODE_ALL
+                    Player.REPEAT_MODE_ALL -> Player.REPEAT_MODE_ONE
+                    else -> Player.REPEAT_MODE_OFF
+                }
+                else -> return super.onCustomCommand(
+                    session,
+                    controller,
+                    customCommand,
+                    args,
+                )
+            }
+            mediaSession?.setCustomLayout(notificationButtons())
+            return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
         }
     }
 

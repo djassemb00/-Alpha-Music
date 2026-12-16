@@ -58,6 +58,14 @@ class SettingsRepository(context: Context) {
     private val _nightEndMin = MutableStateFlow(prefs.getInt(KEY_NIGHT_END, 7 * 60))
     val nightEndMin: StateFlow<Int> = _nightEndMin.asStateFlow()
 
+    /** Show a shuffle toggle in the media notification (R31, opt-in). */
+    private val _notifShuffle = MutableStateFlow(prefs.getBoolean(KEY_NOTIF_SHUFFLE, false))
+    val notifShuffle: StateFlow<Boolean> = _notifShuffle.asStateFlow()
+
+    /** Show a repeat toggle in the media notification (R31, opt-in). */
+    private val _notifRepeat = MutableStateFlow(prefs.getBoolean(KEY_NOTIF_REPEAT, false))
+    val notifRepeat: StateFlow<Boolean> = _notifRepeat.asStateFlow()
+
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
         _themeMode.value = mode
@@ -113,6 +121,16 @@ class SettingsRepository(context: Context) {
         _nightEndMin.value = min
     }
 
+    fun setNotifShuffle(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NOTIF_SHUFFLE, enabled).apply()
+        _notifShuffle.value = enabled
+    }
+
+    fun setNotifRepeat(enabled: Boolean) {
+        prefs.edit().putBoolean(KEY_NOTIF_REPEAT, enabled).apply()
+        _notifRepeat.value = enabled
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -129,5 +147,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_NIGHT = "night_schedule"
         private const val KEY_NIGHT_START = "night_start_min"
         private const val KEY_NIGHT_END = "night_end_min"
+        private const val KEY_NOTIF_SHUFFLE = "notif_shuffle"
+        private const val KEY_NOTIF_REPEAT = "notif_repeat"
     }
 }

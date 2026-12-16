@@ -279,4 +279,7 @@
     <string name="alarm_cleared">Amber yettwakkes</string>
     <string name="alarm_no_playlists">Rnu tablyiwit tuffirt</string>
     <string name="alarm_exact_denied">Sefrek tisirigt n yimberren iğden deg isγewwanen</string>
+    <string name="notif_actions">Timekliwin n tilɣa</string>
+    <string name="notif_shuffle">Asdewi deg tilɣa</string>
+    <string name="notif_repeat">Alemmus deg tilɣa</string>
 </resources>

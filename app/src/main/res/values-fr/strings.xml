@@ -279,4 +279,7 @@
     <string name="alarm_cleared">Réveil annulé</string>
     <string name="alarm_no_playlists">Créez d\'abord une playlist</string>
     <string name="alarm_exact_denied">Autorisez les alarmes exactes dans les Réglages</string>
+    <string name="notif_actions">Actions de notification</string>
+    <string name="notif_shuffle">Aléatoire dans la notification</string>
+    <string name="notif_repeat">Répétition dans la notification</string>
 </resources>

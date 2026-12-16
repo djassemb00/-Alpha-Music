@@ -279,4 +279,7 @@
     <string name="alarm_cleared">أُلغي المنبه</string>
     <string name="alarm_no_playlists">أنشئ قائمة تشغيل أولًا</string>
     <string name="alarm_exact_denied">امنح التطبيق إذن المنبهات الدقيقة من الإعدادات</string>
+    <string name="notif_actions">إجراءات الإشعار</string>
+    <string name="notif_shuffle">عشوائي في الإشعار</string>
+    <string name="notif_repeat">تكرار في الإشعار</string>
 </resources>
