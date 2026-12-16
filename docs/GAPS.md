@@ -37,7 +37,7 @@
       فقط — لا يوجد `MediaLibraryService` ولا شجرة تصفّح (`browse tree`)،
       أي مكتبة كاملة داخل السيارة مستحيلة حاليًا. قياسي عند: Spotify،
       YTM، Poweramp. *(التنفيذ: ترقية الخدمة + بناء `MediaItem` شجري)*
-- [ ] 🟠 **Chromecast / Cast**: صفر إشارات (`Chromecast`/`MediaRouter`).
+- [x] 🟠 **Chromecast / Cast** *(R28)*: صفر إشارات (`Chromecast`/`MediaRouter`).
       قياسي عند: Spotify، Apple Music، YTM. *(التنفيذ: Cast SDK — يحتاج
       مفتاح تطبيق، وليس خادمًا)*
 - [ ] 🟡 **Wear OS**: صفر إشارات. قياسي عند: Spotify.

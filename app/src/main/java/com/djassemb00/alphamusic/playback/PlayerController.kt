@@ -106,6 +106,9 @@ class PlayerController(
      */
     var gaplessEnabled: Boolean = true
 
+    /** Cast bridge (R28) — transport routes here while a session is active. */
+    val cast = CastBridge(appContext, this)
+
     private val fadeJob: Job = scope.launch {
         while (true) {
             val fade = if (gaplessEnabled) 0 else crossfadeMs
@@ -345,6 +348,21 @@ class PlayerController(
                     .ifBlank { "—" },
                 artist = item.mediaMetadata.artist?.toString().orEmpty(),
                 isCurrent = i == player.currentMediaItemIndex,
+            )
+        }
+    }
+
+    /** Queue entries for the Cast receiver: uri + metadata (R28). */
+    fun castableQueue(): List<CastableItem> {
+        val player = controller ?: return emptyList()
+        return (0 until player.mediaItemCount).mapNotNull { i ->
+            val item = player.getMediaItemAt(i)
+            val uri = item.localConfiguration?.uri?.toString() ?: return@mapNotNull null
+            CastableItem(
+                uri = uri,
+                title = item.mediaMetadata.title?.toString().orEmpty(),
+                artist = item.mediaMetadata.artist?.toString().orEmpty(),
+                artwork = item.mediaMetadata.artworkUri?.toString(),
             )
         }
     }

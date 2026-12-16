@@ -170,10 +170,25 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
 
     // -------------------------------------------------------- transport
 
-    fun playPause() = controller.playPause()
-    fun next() = controller.next()
-    fun previous() = controller.previous()
-    fun seekTo(positionMs: Long) = controller.seekTo(positionMs)
+    fun playPause() {
+        val cast = controller.cast
+        if (cast.casting.value) cast.playPause() else controller.playPause()
+    }
+
+    fun next() {
+        val cast = controller.cast
+        if (cast.casting.value) cast.next() else controller.next()
+    }
+
+    fun previous() {
+        val cast = controller.cast
+        if (cast.casting.value) cast.previous() else controller.previous()
+    }
+
+    fun seekTo(positionMs: Long) {
+        val cast = controller.cast
+        if (cast.casting.value) cast.seekTo(positionMs) else controller.seekTo(positionMs)
+    }
     fun toggleShuffle() = controller.toggleShuffle()
     fun cycleRepeatMode() = controller.cycleRepeatMode()
 

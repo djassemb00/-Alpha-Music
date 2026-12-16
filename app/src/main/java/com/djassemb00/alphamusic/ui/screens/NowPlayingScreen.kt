@@ -326,6 +326,8 @@ fun NowPlayingScreen(
                             }
                         }
                     }
+                    com.djassemb00.alphamusic.ui.components.CastRouteButton()
+
                     IconButton(
                         onClick = {
                             queueEntries = player.controller.queueSnapshot()
@@ -575,13 +577,16 @@ fun NowPlayingScreen(
                                 contentColor = MaterialTheme.colorScheme.onPrimary,
                             ),
                         ) {
+                            val castPlaying by player.controller.cast.castPlaying.collectAsState()
+                            val playing = playback.isPlaying ||
+                                (player.controller.cast.casting.value && castPlaying)
                             Icon(
-                                imageVector = if (playback.isPlaying) {
+                                imageVector = if (playing) {
                                     Icons.Default.Pause
                                 } else {
                                     Icons.Default.PlayArrow
                                 },
-                                contentDescription = if (playback.isPlaying) {
+                                contentDescription = if (playing) {
                                     stringResource(R.string.pause)
                                 } else {
                                     stringResource(R.string.play)
