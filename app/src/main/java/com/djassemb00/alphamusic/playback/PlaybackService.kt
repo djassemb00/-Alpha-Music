@@ -295,7 +295,7 @@ class PlaybackService : MediaLibraryService() {
 
         /** Notification shuffle/repeat actions (R31). */
         override fun onCustomCommand(
-            session: MediaLibrarySession,
+            session: MediaSession,
             controller: MediaSession.ControllerInfo,
             customCommand: SessionCommand,
             args: android.os.Bundle,
