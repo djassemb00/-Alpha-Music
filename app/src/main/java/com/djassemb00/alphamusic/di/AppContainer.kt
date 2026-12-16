@@ -75,5 +75,10 @@ class AppContainer(context: Context) {
         settingsRepository,
         ::requestMediaWriteAccess,
     )
+    /** Full tag editor (R25) — reuses the write-consent bridge above. */
+    val tagEditor = com.djassemb00.alphamusic.data.tags.TagEditor(appContext) { uris ->
+        requestMediaWriteAccess(uris)
+    }
+
     val playerController = PlayerController(appContext) { connectivityObserver.isOnline.value }
 }

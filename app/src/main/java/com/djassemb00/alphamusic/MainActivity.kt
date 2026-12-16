@@ -81,6 +81,7 @@ import com.djassemb00.alphamusic.ui.screens.LiveArtistScreen
 import com.djassemb00.alphamusic.ui.screens.FavoritesScreen
 import com.djassemb00.alphamusic.ui.screens.HistoryScreen
 import com.djassemb00.alphamusic.ui.screens.HomeScreen
+import com.djassemb00.alphamusic.ui.screens.FoldersScreen
 import com.djassemb00.alphamusic.ui.screens.LibraryToolsScreen
 import com.djassemb00.alphamusic.ui.screens.NowPlayingScreen
 import com.djassemb00.alphamusic.ui.screens.OfflineScreen
@@ -137,6 +138,7 @@ private object Routes {
     const val HISTORY = "history"
     const val OFFLINE = "offline"
     const val TOOLS = "tools"
+    const val FOLDERS = "folders"
     const val ARTISTS = "artists"
     const val ARTIST_DETAIL = "artist"
     const val ALBUMS = "albums"
@@ -367,6 +369,14 @@ private fun AppContent(
             composable(Routes.TOOLS) {
                 LibraryToolsScreen(
                     library = library,
+                    onBack = { navController.popBackStack() },
+                    onOpenFolders = { navController.navigate(Routes.FOLDERS) },
+                )
+            }
+            composable(Routes.FOLDERS) {
+                FoldersScreen(
+                    library = library,
+                    playback = playback,
                     onBack = { navController.popBackStack() },
                 )
             }

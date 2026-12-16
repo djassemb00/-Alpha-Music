@@ -578,6 +578,31 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         }
     }
 
+    // ------------------------------------------------------- tag editor (R25)
+
+    suspend fun readTags(song: Song): com.djassemb00.alphamusic.data.tags.TagValues =
+        container.tagEditor.read(song)
+
+    suspend fun saveTags(
+        song: Song,
+        values: com.djassemb00.alphamusic.data.tags.TagValues,
+    ): com.djassemb00.alphamusic.data.analysis.RenameOutcome =
+        container.tagEditor.save(song, values)
+
+    // --------------------------------------------------- folder browser (R25)
+
+    /** Local songs grouped by directory for the folder browser. */
+    suspend fun folderLibrary(): Map<String, List<Song>> {
+        val songs = container.musicRepository.observeSongs().first()
+        val paths = container.musicRepository.audioPaths()
+        return songs
+            .mapNotNull { song ->
+                val path = paths[song.id] ?: return@mapNotNull null
+                path.substringBeforeLast('/') to song
+            }
+            .groupBy({ it.first }, { it.second })
+    }
+
     /** One-tap batch: applies every suggestion that hits the HIGH tier. */
     fun applyHighConfidence(songs: List<Song>) {
         viewModelScope.launch {

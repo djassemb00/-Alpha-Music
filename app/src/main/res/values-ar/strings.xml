@@ -255,4 +255,13 @@
     <string name="auto_analyze">تحليل تلقائي للأغاني الجديدة</string>
     <string name="auto_analyze_desc">إعادة الفحص عند تغيّر الملفات</string>
     <string name="songs_section">الأغاني</string>
+    <string name="edit_tags">تعديل الوسوم</string>
+    <string name="tag_field_title">العنوان</string>
+    <string name="tag_field_artist">الفنان</string>
+    <string name="tag_field_album">الألبوم</string>
+    <string name="tag_field_track">رقم المقطع</string>
+    <string name="tag_field_year">السنة</string>
+    <string name="tag_field_genre">التصنيف</string>
+    <string name="tags_saved">حُفظت الوسوم</string>
+    <string name="browse_folders">تصفّح المجلدات</string>
 </resources>

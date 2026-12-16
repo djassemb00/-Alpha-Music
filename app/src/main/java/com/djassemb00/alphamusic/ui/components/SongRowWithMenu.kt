@@ -7,6 +7,7 @@ import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -29,7 +30,7 @@ import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 
 /**
  * [SongRow] with a favorite toggle and a "more" menu (add to playlist,
- * optionally remove from the current playlist).
+ * edit tags, optionally remove from the current playlist).
  */
 @Composable
 fun SongRowWithMenu(
@@ -46,6 +47,7 @@ fun SongRowWithMenu(
 ) {
     var menuOpen by remember { mutableStateOf(false) }
     var addToPlaylistOpen by remember { mutableStateOf(false) }
+    var tagEditorOpen by remember { mutableStateOf(false) }
 
     val favoriteIds by library.favoriteIds.collectAsState()
     val playlists by library.playlists.collectAsState()
@@ -101,6 +103,16 @@ fun SongRowWithMenu(
                             addToPlaylistOpen = true
                         },
                     )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.edit_tags)) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Edit, contentDescription = null)
+                        },
+                        onClick = {
+                            menuOpen = false
+                            tagEditorOpen = true
+                        },
+                    )
                     if (onRemove != null) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.delete)) },
@@ -125,6 +137,14 @@ fun SongRowWithMenu(
             onDismiss = { addToPlaylistOpen = false },
             onCreatePlaylist = { name -> library.createPlaylist(name) },
             onAddToPlaylist = { playlistId -> library.addSongToPlaylist(playlistId, song) },
+        )
+    }
+
+    if (tagEditorOpen) {
+        TagEditorDialog(
+            song = song,
+            library = library,
+            onDismiss = { tagEditorOpen = false },
         )
     }
 }

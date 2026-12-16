@@ -157,6 +157,33 @@ class MusicRepository(private val context: Context) {
     }
 
     /**
+     * Maps each local audio id to its file path (R25 folder browser).
+     * One narrow [_ID, DATA] query — no Song model changes needed.
+     */
+    suspend fun audioPaths(): Map<Long, String> = kotlinx.coroutines.withContext(Dispatchers.IO) {
+        val result = mutableMapOf<Long, String>()
+        runCatching {
+            context.contentResolver.query(
+                MediaStore.Audio.Media.EXTERNAL_CONTENT_URI,
+                arrayOf(MediaStore.Audio.Media._ID, MediaStore.Audio.Media.DATA),
+                "${MediaStore.Audio.Media.IS_MUSIC} != 0",
+                null,
+                null,
+            )?.use { cursor ->
+                val idCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media._ID)
+                val pathCol = cursor.getColumnIndexOrThrow(MediaStore.Audio.Media.DATA)
+                while (cursor.moveToNext()) {
+                    val path = cursor.getString(pathCol)
+                    if (!path.isNullOrBlank()) {
+                        result[cursor.getLong(idCol)] = path
+                    }
+                }
+            }
+        }
+        result
+    }
+
+    /**
      * Maps audio ids to their MediaStore genre tags. Genre membership is
      * queried once per genre (there are typically only a handful).
      */

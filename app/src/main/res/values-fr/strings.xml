@@ -255,4 +255,13 @@
     <string name="auto_analyze">Analyse auto des nouveaux morceaux</string>
     <string name="auto_analyze_desc">Re-scan des fichiers modifiés</string>
     <string name="songs_section">Titres</string>
+    <string name="edit_tags">Modifier les tags</string>
+    <string name="tag_field_title">Titre</string>
+    <string name="tag_field_artist">Artiste</string>
+    <string name="tag_field_album">Album</string>
+    <string name="tag_field_track">Piste</string>
+    <string name="tag_field_year">Année</string>
+    <string name="tag_field_genre">Genre</string>
+    <string name="tags_saved">Tags enregistrés</string>
+    <string name="browse_folders">Parcourir les dossiers</string>
 </resources>

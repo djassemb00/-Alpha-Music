@@ -255,4 +255,13 @@
     <string name="auto_analyze">Aḍen awurman n tayriyin</string>
     <string name="auto_analyze_desc">Wenneḍ afaylan i yettbeddelin</string>
     <string name="songs_section">Tiwwiwin</string>
+    <string name="edit_tags">Ammugar n tignitin</string>
+    <string name="tag_field_title">Isem</string>
+    <string name="tag_field_artist">Amyagwan</string>
+    <string name="tag_field_album">Albem</string>
+    <string name="tag_field_track">Uṭṭun n tanict</string>
+    <string name="tag_field_year">Aseggwas</string>
+    <string name="tag_field_genre">Tawsit</string>
+    <string name="tags_saved">Tignitin ttwakksan</string>
+    <string name="browse_folders">Seɣles tduliwin</string>
 </resources>
