@@ -9,14 +9,12 @@
              helper (calculateContrast): undefined ones resolve to 0 and
              crash with "background can not be translucent: #0". -->
         <item name="colorPrimary">#FF6200EE</item>
-        <item name="colorBackground">#FFFFFFFF</item>
         <item name="android:colorBackground">#FFFFFFFF</item>
     </style>
 
     <!-- Opaque context for constructing MediaRouteButton (R47). -->
     <style name="Theme.AlphaMusic.MediaRouter" parent="Theme.AppCompat.Light.NoActionBar">
         <item name="colorPrimary">#FF6200EE</item>
-        <item name="colorBackground">#FFFFFFFF</item>
         <item name="android:colorBackground">#FFFFFFFF</item>
         <item name="android:windowBackground">#FFFFFFFF</item>
     </style>
