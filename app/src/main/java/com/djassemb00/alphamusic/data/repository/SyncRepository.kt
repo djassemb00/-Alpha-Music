@@ -2,6 +2,7 @@ package com.djassemb00.alphamusic.data.repository
 
 import com.djassemb00.alphamusic.data.db.AppDatabase
 import com.djassemb00.alphamusic.data.db.FavoriteEntity
+import com.djassemb00.alphamusic.data.model.toFavoriteEntity
 import com.djassemb00.alphamusic.data.remote.SupabaseClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
