@@ -316,4 +316,9 @@
     <string name="account_signin">تسجيل الدخول</string>
     <string name="account_signup">إنشاء حساب</string>
     <string name="account_signout">تسجيل الخروج</string>
+
+    <!-- R40: favorites sync -->
+    <string name="sync_now">مزامنة المفضلة الآن</string>
+    <string name="sync_done">اكتملت المزامنة</string>
+    <string name="sync_error">فشلت المزامنة — تحقق من الاتصال</string>
 </resources>

@@ -15,6 +15,10 @@ interface FavoriteDao {
     @Query("SELECT songId FROM favorites")
     suspend fun getFavoriteIds(): List<Long>
 
+    /** R40 — one-shot snapshot for the favorites sync. */
+    @Query("SELECT * FROM favorites")
+    suspend fun getAll(): List<FavoriteEntity>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insert(favorite: FavoriteEntity)
 

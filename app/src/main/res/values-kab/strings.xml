@@ -316,4 +316,9 @@
     <string name="account_signin">Kcem gedden</string>
     <string name="account_signup">Rnu akaount</string>
     <string name="account_signout">Ffeḍ gedden</string>
+
+    <!-- R40: favorites sync -->
+    <string name="sync_now">Sefḍu tafaska</string>
+    <string name="sync_done">Taṣḥiḥt taggart</string>
+    <string name="sync_error">Taygalt — senqed tigement</string>
 </resources>

@@ -45,6 +45,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.repository.SettingsRepository
+import com.djassemb00.alphamusic.data.repository.SyncRepository
 
 /**
  * App settings: theme mode (system / light / dark), the dynamic album-art
@@ -495,6 +496,11 @@ fun SettingsScreen(
                 var accountPassword by remember { mutableStateOf("") }
                 var accountBusy by remember { mutableStateOf(false) }
                 var accountError by remember { mutableStateOf<String?>(null) }
+                var syncMsg by remember { mutableStateOf<String?>(null) }
+                val syncRepo = remember(context) {
+                    (context.applicationContext as com.djassemb00.alphamusic.AlphaMusicApp)
+                        .container.syncRepository
+                }
                 if (session == null) {
                     OutlinedTextField(
                         value = accountEmail,
@@ -582,20 +588,47 @@ fun SettingsScreen(
                         )
                     }
                 } else {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth(),
-                    ) {
-                        Text(
-                            text = "✓ ${session?.email}",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.primary,
-                            modifier = Modifier.weight(1f),
-                        )
-                        TextButton(onClick = {
-                            scope.launch { account.signOut() }
-                        }) {
-                            Text(stringResource(R.string.account_signout))
+                    Column {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                text = "✓ ${session?.email}",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(onClick = {
+                                scope.launch { account.signOut() }
+                            }) {
+                                Text(stringResource(R.string.account_signout))
+                            }
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            TextButton(onClick = {
+                                syncMsg = null
+                                scope.launch {
+                                    syncMsg = when (syncRepo.syncFavorites()) {
+                                        SyncRepository.Outcome.Ok ->
+                                            context.getString(R.string.sync_done)
+                                        SyncRepository.Outcome.Error ->
+                                            context.getString(R.string.sync_error)
+                                    }
+                                }
+                            }) {
+                                Text(stringResource(R.string.sync_now))
+                            }
+                            syncMsg?.let { msg ->
+                                Text(
+                                    text = msg,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
                         }
                     }
                 }

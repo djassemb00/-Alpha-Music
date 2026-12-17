@@ -321,6 +321,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         viewModelScope.launch {
             _favoriteIds.value = favoritesRepository.favoriteIds()
             streamsRepository.seedIfEmpty()
+            // R40 — best-effort favorites sync when a session exists.
+            if (container.accountRepository.isSignedIn) {
+                runCatching { container.syncRepository.syncFavorites() }
+            }
         }
         // Load the online catalog as soon as the app starts.
         viewModelScope.launch { loadLive() }

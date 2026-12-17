@@ -16,6 +16,7 @@ import com.djassemb00.alphamusic.data.repository.PlaylistsRepository
 import com.djassemb00.alphamusic.data.repository.RadioRepository
 import com.djassemb00.alphamusic.data.repository.SettingsRepository
 import com.djassemb00.alphamusic.data.repository.StreamsRepository
+import com.djassemb00.alphamusic.data.repository.SyncRepository
 import com.djassemb00.alphamusic.playback.OfflineManager
 import com.djassemb00.alphamusic.playback.PlayerController
 import com.djassemb00.alphamusic.util.ConnectivityObserver
@@ -39,6 +40,7 @@ class AppContainer(context: Context) {
     val settingsRepository = SettingsRepository(appContext)
     val podcastRepository = PodcastRepository(appContext)
     val accountRepository = AccountRepository(appContext)
+    val syncRepository = SyncRepository(accountRepository, database, musicRepository)
     val connectivityObserver = ConnectivityObserver(appContext).also { it.start() }
     val offlineManager = OfflineManager(appContext, database.downloadDao(), connectivityObserver)
 

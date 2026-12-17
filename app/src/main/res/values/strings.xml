@@ -316,4 +316,9 @@
     <string name="account_signin">Sign in</string>
     <string name="account_signup">Create account</string>
     <string name="account_signout">Sign out</string>
+
+    <!-- R40: favorites sync -->
+    <string name="sync_now">Sync favorites now</string>
+    <string name="sync_done">Sync complete</string>
+    <string name="sync_error">Sync failed — check your connection</string>
 </resources>
