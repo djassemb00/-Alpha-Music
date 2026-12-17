@@ -1,6 +1,7 @@
 package com.djassemb00.alphamusic.data.tags
 
 import android.content.Context
+import android.util.Log
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,7 +21,10 @@ import java.util.concurrent.ConcurrentHashMap
  */
 object ReplayGainCache {
 
-    private val cache = ConcurrentHashMap<String, Float?>()
+    // R46 — non-null values on purpose: ConcurrentHashMap.put throws a
+    // NullPointerException on null, which used to kill the process for
+    // every song without a ReplayGain tag (and every live song).
+    private val cache = ConcurrentHashMap<String, Float>()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -47,10 +51,16 @@ object ReplayGainCache {
         activeGainDb = 0f
         val app = context.applicationContext
         scope.launch {
-            val gain = ReplayGainReader.readGain(app, mediaId)
-            cache[mediaId] = gain
-            if (currentId == mediaId) {
-                activeGainDb = gain ?: 0f
+            try {
+                // No tag / unreadable file = neutral0 dB, cached so the
+                // file is not re-read on every state sync.
+                val gain = ReplayGainReader.readGain(app, mediaId) ?: 0f
+                cache[mediaId] = gain
+                if (currentId == mediaId) {
+                    activeGainDb = gain
+                }
+            } catch (t: Throwable) {
+                Log.w("ReplayGainCache", "read failed: $t")
             }
         }
     }
