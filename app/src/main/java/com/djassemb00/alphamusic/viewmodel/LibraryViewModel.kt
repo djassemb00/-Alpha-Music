@@ -129,6 +129,7 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     /** Local songs from MediaStore. */
     val songs: StateFlow<List<Song>> = musicRepository.observeSongs()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Import/export operations (R50 split into [LibraryTransfer]). */
     private val transfer = LibraryTransfer(
@@ -138,7 +139,6 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         favoritesRepository,
         songs,
     )
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /** Ids of favorite songs, kept in sync with the favorites table. */
     private val _favoriteIds = MutableStateFlow<Set<Long>>(emptySet())
