@@ -30,7 +30,9 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -475,7 +477,130 @@ fun SettingsScreen(
                 }
             }
 
-            SectionLabel(stringResource(R.string.notif_actions))
+                // — Account (Supabase, R39) —
+                SectionLabel(stringResource(R.string.account_section))
+                Text(
+                    stringResource(R.string.account_desc),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(bottom = 8.dp),
+                )
+                val account = remember(context) {
+                    (context.applicationContext as com.djassemb00.alphamusic.AlphaMusicApp)
+                        .container.accountRepository
+                }
+                val session by account.session.collectAsState()
+                val scope = rememberCoroutineScope()
+                var accountEmail by remember { mutableStateOf("") }
+                var accountPassword by remember { mutableStateOf("") }
+                var accountBusy by remember { mutableStateOf(false) }
+                var accountError by remember { mutableStateOf<String?>(null) }
+                if (session == null) {
+                    OutlinedTextField(
+                        value = accountEmail,
+                        onValueChange = { accountEmail = it },
+                        placeholder = { Text(stringResource(R.string.account_email)) },
+                        singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Email),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    OutlinedTextField(
+                        value = accountPassword,
+                        onValueChange = { accountPassword = it },
+                        placeholder = { Text(stringResource(R.string.account_password)) },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                        ),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 8.dp),
+                    )
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 4.dp),
+                    ) {
+                        TextButton(
+                            enabled = !accountBusy &&
+                                accountEmail.isNotBlank() &&
+                                accountPassword.length >= 6,
+                            onClick = {
+                                accountBusy = true
+                                accountError = null
+                                scope.launch {
+                                    accountError = account.signIn(
+                                        accountEmail,
+                                        accountPassword,
+                                    )
+                                    accountBusy = false
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.account_signin))
+                        }
+                        TextButton(
+                            enabled = !accountBusy &&
+                                accountEmail.isNotBlank() &&
+                                accountPassword.length >= 6,
+                            onClick = {
+                                accountBusy = true
+                                accountError = null
+                                scope.launch {
+                                    accountError = account.signUp(
+                                        accountEmail,
+                                        accountPassword,
+                                    )
+                                    accountBusy = false
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.account_signup))
+                        }
+                        if (accountBusy) {
+                            Text(
+                                "…",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                    }
+                    accountError?.let { msg ->
+                        Text(
+                            text = msg,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.padding(top = 4.dp),
+                        )
+                    }
+                } else {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Text(
+                            text = "✓ ${session?.email}",
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.weight(1f),
+                        )
+                        TextButton(onClick = {
+                            scope.launch { account.signOut() }
+                        }) {
+                            Text(stringResource(R.string.account_signout))
+                        }
+                    }
+                }
+
+                SectionLabel(stringResource(R.string.notif_actions))
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceVariant,

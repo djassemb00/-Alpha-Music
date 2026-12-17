@@ -3,6 +3,7 @@ package com.djassemb00.alphamusic.di
 import android.content.Context
 import com.djassemb00.alphamusic.data.analysis.AnalysisManager
 import com.djassemb00.alphamusic.data.db.AppDatabase
+import com.djassemb00.alphamusic.data.repository.AccountRepository
 import com.djassemb00.alphamusic.data.repository.ArchiveRepository
 import com.djassemb00.alphamusic.data.repository.FavoritesRepository
 import com.djassemb00.alphamusic.data.repository.HistoryRepository
@@ -37,6 +38,7 @@ class AppContainer(context: Context) {
     val streamsRepository = StreamsRepository(database)
     val settingsRepository = SettingsRepository(appContext)
     val podcastRepository = PodcastRepository(appContext)
+    val accountRepository = AccountRepository(appContext)
     val connectivityObserver = ConnectivityObserver(appContext).also { it.start() }
     val offlineManager = OfflineManager(appContext, database.downloadDao(), connectivityObserver)
 

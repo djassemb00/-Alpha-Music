@@ -307,4 +307,13 @@
     <string name="podcast_empty">Ulac jerred akk</string>
     <string name="podcast_no_results">Ulac izenan</string>
     <string name="podcast_refresh">Alekkel</string>
+
+    <!-- R39: Supabase account -->
+    <string name="account_section">Akaount</string>
+    <string name="account_desc">Kcem gedden akken ad talseḍ tamawt n tafaska-ik u ad beṭṭuḍ tiberdanin ɣer yibenkan nniḍen.</string>
+    <string name="account_email">Imayl</string>
+    <string name="account_password">Awal uffir (6+ aɛzaḍ)</string>
+    <string name="account_signin">Kcem gedden</string>
+    <string name="account_signup">Rnu akaount</string>
+    <string name="account_signout">Ffeḍ gedden</string>
 </resources>

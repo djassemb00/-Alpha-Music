@@ -307,4 +307,13 @@
     <string name="podcast_empty">Pas encore d\'abonnements</string>
     <string name="podcast_no_results">Aucun résultat</string>
     <string name="podcast_refresh">Actualiser</string>
+
+    <!-- R39: Supabase account -->
+    <string name="account_section">Compte</string>
+    <string name="account_desc">Connectez-vous pour synchroniser votre bibliothèque et partager vos listes entre appareils.</string>
+    <string name="account_email">E-mail</string>
+    <string name="account_password">Mot de passe (6+ caractères)</string>
+    <string name="account_signin">Se connecter</string>
+    <string name="account_signup">Créer un compte</string>
+    <string name="account_signout">Se déconnecter</string>
 </resources>

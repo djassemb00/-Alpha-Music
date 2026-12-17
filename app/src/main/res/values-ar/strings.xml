@@ -307,4 +307,13 @@
     <string name="podcast_empty">لا اشتراكات بعد</string>
     <string name="podcast_no_results">لا نتائج</string>
     <string name="podcast_refresh">تحديث</string>
+
+    <!-- R39: Supabase account -->
+    <string name="account_section">الحساب</string>
+    <string name="account_desc">سجّل الدخول لمزامنة مكتبتك وقوائمك المشتركة بين أجهزتك.</string>
+    <string name="account_email">البريد الإلكتروني</string>
+    <string name="account_password">كلمة المرور (6 أحرف فأكثر)</string>
+    <string name="account_signin">تسجيل الدخول</string>
+    <string name="account_signup">إنشاء حساب</string>
+    <string name="account_signout">تسجيل الخروج</string>
 </resources>
