@@ -10,6 +10,7 @@ class AlphaMusicApp : Application() {
 
     override fun onCreate() {
         super.onCreate()
+        CrashRecorder.install(this)
         container = AppContainer(this)
     }
 }

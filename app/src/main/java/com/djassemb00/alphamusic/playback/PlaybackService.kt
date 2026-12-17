@@ -159,7 +159,7 @@ class PlaybackService : MediaLibraryService() {
                     gainProcessor.gainDb = gain / 10f
                     com.djassemb00.alphamusic.data.repository.Scrobbler.token = token
                     com.djassemb00.alphamusic.data.repository.LibreFm.sessionKey = libre
-                    mediaSession?.setCustomLayout(notificationButtons())
+                    runCatching { mediaSession?.setCustomLayout(notificationButtons()) }
                 }
             }
         }

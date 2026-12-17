@@ -331,7 +331,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             }
             // R42 — apply followed Jam states to the local player.
             com.djassemb00.alphamusic.data.repository.JamCenter.attach { s ->
-                applyJamState(s)
+                // R45 — the poll invokes this on IO; hop to the main
+                // thread before touching the player and never let a
+                // failed apply escape into the poll loop.
+                viewModelScope.launch { runCatching { applyJamState(s) } }
             }
         }
         // Load the online catalog as soon as the app starts.
@@ -343,13 +346,15 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 val mediaId = state.mediaId ?: return@collect
                 if (state.isPlaying && mediaId != lastRecorded && !mediaId.startsWith("stream-")) {
                     lastRecorded = mediaId
-                    if (mediaId.startsWith("live-")) {
-                        playerController.liveQueue
-                            .firstOrNull { it.mediaId == mediaId }
-                            ?.let { historyRepository.recordLivePlay(it) }
-                    } else {
-                        songs.value.firstOrNull { it.mediaId == mediaId }?.let { song ->
-                            historyRepository.recordPlay(song)
+                    runCatching {
+                        if (mediaId.startsWith("live-")) {
+                            playerController.liveQueue
+                                .firstOrNull { it.mediaId == mediaId }
+                                ?.let { historyRepository.recordLivePlay(it) }
+                        } else {
+                            songs.value.firstOrNull { it.mediaId == mediaId }?.let { song ->
+                                historyRepository.recordPlay(song)
+                            }
                         }
                     }
                 }

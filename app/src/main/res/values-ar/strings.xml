@@ -349,4 +349,7 @@
     <string name="libre_waiting">بانتظار الموافقة في المتصفح…</string>
     <string name="libre_timeout">انتهت مهلة الموافقة. اضغط «الربط» للمحاولة مجددًا.</string>
     <string name="libre_error">تعذّر الوصول إلى Libre.fm.</string>
+    <string name="crash_title">انهيار سابق تم رصده</string>
+    <string name="crash_share">مشاركة السجل</string>
+    <string name="crash_close">إغلاق وحذف</string>
 </resources>

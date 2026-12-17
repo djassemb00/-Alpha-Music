@@ -349,4 +349,7 @@
     <string name="libre_waiting">Lkayen aqellu di asebter…</string>
     <string name="libre_timeout">Aleɣlay yezri. Sit «Qqen» akken ad tɛawed.</string>
     <string name="libre_error">Ur yezmire ara ad yawin ɣer Libre.fm.</string>
+    <string name="crash_title">Asiggig yezrin yettwaqbel</string>
+    <string name="crash_share">Bḍu uḍris</string>
+    <string name="crash_close">Mdel ad tekkseḍ</string>
 </resources>

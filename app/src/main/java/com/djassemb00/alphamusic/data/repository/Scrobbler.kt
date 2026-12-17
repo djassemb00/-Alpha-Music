@@ -91,7 +91,7 @@ object Scrobbler : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatcher
             launch {
                 try {
                     LibreFm.submit(track, artist, listenedAt)
-                } catch (e: Exception) {
+                } catch (e: Throwable) {
                     Log.w(TAG, "libre.fm failed: ${e.message}")
                 }
             }
@@ -128,7 +128,7 @@ object Scrobbler : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatcher
                 } finally {
                     connection.disconnect()
                 }
-            } catch (e: Exception) {
+            } catch (e: Throwable) {
                 Log.w(TAG, "scrobble failed: ${e.message}")
             }
         }

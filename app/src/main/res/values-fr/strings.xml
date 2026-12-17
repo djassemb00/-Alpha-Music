@@ -349,4 +349,7 @@
     <string name="libre_waiting">En attente d’approbation dans le navigateur…</string>
     <string name="libre_timeout">Approbation expirée. Touchez Connecter pour réessayer.</string>
     <string name="libre_error">Impossible de joindre Libre.fm.</string>
+    <string name="crash_title">Crash précédent détecté</string>
+    <string name="crash_share">Partager le journal</string>
+    <string name="crash_close">Fermer et supprimer</string>
 </resources>

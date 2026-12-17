@@ -1,5 +1,6 @@
 package com.djassemb00.alphamusic.data.repository
 
+import android.util.Log
 import com.djassemb00.alphamusic.data.remote.SupabaseClient
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import kotlinx.coroutines.CoroutineScope
@@ -52,6 +53,7 @@ object JamCenter {
         val isPlaying: Boolean,
     )
 
+    private const val TAG = "JamCenter"
     private const val PUSH_INTERVAL_MS = 2_000L
     private const val POLL_INTERVAL_MS = 1_500L
     private const val PATH = "/rest/v1/jam_sessions"
@@ -126,17 +128,21 @@ object JamCenter {
         lastPushMs = now
         val token = account ?: return
         scope.launch {
-            val t = token.accessToken() ?: return@launch
-            val payload = JSONObject()
-                .put("media_json", mediaToJson(media))
-                .put("position_ms", state.positionMs)
-                .put("is_playing", state.isPlaying)
-            SupabaseClient.restWrite(
-                path = "$PATH?id=eq.$id",
-                json = payload.toString(),
-                accessToken = t,
-                method = "PATCH",
-            )
+            try {
+                val t = token.accessToken() ?: return@launch
+                val payload = JSONObject()
+                    .put("media_json", mediaToJson(media))
+                    .put("position_ms", state.positionMs)
+                    .put("is_playing", state.isPlaying)
+                SupabaseClient.restWrite(
+                    path = "$PATH?id=eq.$id",
+                    json = payload.toString(),
+                    accessToken = t,
+                    method = "PATCH",
+                )
+            } catch (e: Exception) {
+                Log.w(TAG, "jam push failed: $e")
+            }
         }
     }
 
@@ -147,14 +153,20 @@ object JamCenter {
         pollJob?.cancel()
         pollJob = scope.launch {
             while (isActive) {
-                delay(POLL_INTERVAL_MS)
-                val token = account?.accessToken() ?: continue
-                val body = SupabaseClient.restGet(
-                    "$PATH?select=id,title,media_json,position_ms,is_playing&id=eq.$sessionId&limit=1",
-                    token,
-                ) ?: continue
-                val session = parseSessions(body).firstOrNull() ?: continue
-                applier?.invoke(session)
+                try {
+                    delay(POLL_INTERVAL_MS)
+                    val token = account?.accessToken() ?: continue
+                    val body = SupabaseClient.restGet(
+                        "$PATH?select=id,title,media_json,position_ms,is_playing&id=eq.$sessionId&limit=1",
+                        token,
+                    ) ?: continue
+                    val session = parseSessions(body).firstOrNull() ?: continue
+                    applier?.invoke(session)
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Log.w(TAG, "jam poll failed: $e")
+                }
             }
         }
     }
@@ -167,8 +179,12 @@ object JamCenter {
         _state.value = JamState.Idle
         if (id != null) {
             scope.launch {
-                val token = account?.accessToken() ?: return@launch
-                SupabaseClient.restDelete("$PATH?id=eq.$id", token)
+                try {
+                    val token = account?.accessToken() ?: return@launch
+                    SupabaseClient.restDelete("$PATH?id=eq.$id", token)
+                } catch (e: Exception) {
+                    Log.w(TAG, "jam leave failed: $e")
+                }
             }
         }
     }

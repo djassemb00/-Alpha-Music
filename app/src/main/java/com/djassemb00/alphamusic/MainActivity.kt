@@ -15,6 +15,8 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -35,11 +37,13 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.automirrored.filled.MenuOpen
 import com.djassemb00.alphamusic.ui.icons.AlphaIcons
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -106,7 +110,57 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         setContent {
             AppRoot()
+            CrashReportDialog()
         }
+    }
+}
+
+/**
+ * R45 — shows the previous run's crash log (if any) so the stack can be
+ * shared instead of the process dying silently with no dialog.
+ */
+@Composable
+private fun CrashReportDialog() {
+    val context = LocalContext.current
+    var crashText by remember { mutableStateOf(CrashRecorder.pending(context)) }
+    val scroll = rememberScrollState()
+    if (crashText != null) {
+        AlertDialog(
+            onDismissRequest = {
+                CrashRecorder.clear(context)
+                crashText = null
+            },
+            title = { Text(stringResource(R.string.crash_title)) },
+            text = {
+                Text(
+                    text = crashText.orEmpty().take(2_000),
+                    style = MaterialTheme.typography.bodySmall,
+                    fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .verticalScroll(scroll),
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val send = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, crashText.orEmpty())
+                        }
+                        context.startActivity(Intent.createChooser(send, null))
+                    },
+                ) { Text(stringResource(R.string.crash_share)) }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = {
+                        CrashRecorder.clear(context)
+                        crashText = null
+                    },
+                ) { Text(stringResource(R.string.crash_close)) }
+            },
+        )
     }
 }
 

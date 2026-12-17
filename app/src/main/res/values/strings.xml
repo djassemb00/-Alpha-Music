@@ -349,4 +349,7 @@
     <string name="libre_waiting">Waiting for approval in the browser…</string>
     <string name="libre_timeout">Approval timed out. Tap Connect to retry.</string>
     <string name="libre_error">Could not reach Libre.fm.</string>
+    <string name="crash_title">Previous crash captured</string>
+    <string name="crash_share">Share log</string>
+    <string name="crash_close">Close &amp; delete</string>
 </resources>

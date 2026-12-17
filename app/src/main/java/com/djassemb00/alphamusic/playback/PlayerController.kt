@@ -7,6 +7,7 @@ import android.widget.Toast
 import androidx.core.content.ContextCompat
 import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
+import android.util.Log
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.session.MediaController
@@ -277,11 +278,20 @@ class PlayerController(
     }
 
     private fun prepareAndPlay(player: Player) {
-        if (player.playbackState == Player.STATE_IDLE) {
-            player.prepare()
+        runCatching {
+            if (player.playbackState == Player.STATE_IDLE) {
+                player.prepare()
+            }
+            player.playWhenReady = true
+            player.play()
+        }.onFailure {
+            Log.w("PlayerController", "prepare/play failed: $it")
+            Toast.makeText(
+                appContext,
+                appContext.getString(R.string.playback_error),
+                Toast.LENGTH_SHORT,
+            ).show()
         }
-        player.playWhenReady = true
-        player.play()
         syncState()
     }
 
@@ -401,7 +411,8 @@ class PlayerController(
         val player = controller
         if (player == null) {
             _state.value = PlaybackUiState()
-            Scrobbler.observe(_state.value)
+            runCatching { Scrobbler.observe(_state.value) }
+                .onFailure { Log.w("PlayerController", "observe: $it") }
             positionJob?.cancel()
             return
         }
@@ -422,17 +433,25 @@ class PlayerController(
             playbackSpeed = player.playbackParameters.speed,
         )
         _state.value = next
-        Scrobbler.observe(next)
-        JamCenter.onPlayerState(next)
-        com.djassemb00.alphamusic.data.tags.ReplayGainCache.onSongChanged(appContext, next.mediaId)
+        // R45 — every side effect is isolated: one failing observer must
+        // never take the whole process down on a song tap.
+        runCatching { Scrobbler.observe(next) }
+            .onFailure { Log.w("PlayerController", "observe: $it") }
+        runCatching { JamCenter.onPlayerState(next) }
+            .onFailure { Log.w("PlayerController", "jam: $it") }
+        runCatching {
+            com.djassemb00.alphamusic.data.tags.ReplayGainCache.onSongChanged(appContext, next.mediaId)
+        }.onFailure { Log.w("PlayerController", "replaygain: $it") }
         // Keep the home screen widget in step with what is playing (#27).
         if (previous.isPlaying != next.isPlaying ||
             previous.mediaId != next.mediaId ||
             previous.title != next.title
         ) {
-            AlphaMusicWidgetProvider.updateSelf(appContext)
+            runCatching { AlphaMusicWidgetProvider.updateSelf(appContext) }
+                .onFailure { Log.w("PlayerController", "widget: $it") }
         }
-        updatePositionTicker(player.isPlaying)
+        runCatching { updatePositionTicker(player.isPlaying) }
+            .onFailure { Log.w("PlayerController", "ticker: $it") }
     }
 
     private fun updatePositionTicker(playing: Boolean) {
