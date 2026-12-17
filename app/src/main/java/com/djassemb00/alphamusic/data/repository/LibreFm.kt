@@ -7,6 +7,7 @@ import org.json.JSONObject
 import java.net.HttpURLConnection
 import java.net.URL
 import java.security.MessageDigest
+import java.util.SortedMap
 
 /**
  * R44 — Libre.fm scrobbling (GNU FM / Audioscrobbler 2.0 protocol).
