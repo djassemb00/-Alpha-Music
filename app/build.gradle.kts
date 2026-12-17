@@ -101,11 +101,11 @@ dependencies {
     // Chromecast (R28).
     implementation("com.google.android.gms:play-services-cast-framework:21.4.0")
     implementation("androidx.mediarouter:mediarouter:1.6.0")
-    // Wear OS data layer (R32): watch remote + state push.
-    // 18.1.0 = proven minSdk26 combo (matches sherpa-ncnn's Wear OS app).
+    // Wear OS data layer (R32): watch remote + state push — 18.1.0 is the
+    // release line verified against this app's minSdk26.
     implementation("com.google.android.gms:play-services-wearable:18.1.0")
-    // Installs the bundled baseline profile for faster startup (#35).
-    implementation("androidx.profileinstaller:profileinstaller:1.4.1")
+    // (#35) profileinstaller removed in R48: no baseline profile is bundled,
+    // so the dependency was a no-op. Re-add together with real profile generation.
 
     // Unit tests: JSON parsing regression guards for the Audius catalog.
     // org.json is stubbed in android.jar, so tests use the real artifact.

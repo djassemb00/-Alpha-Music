@@ -213,7 +213,10 @@ class StreamsRepository(private val db: AppDatabase) {
     companion object {
         fun isValidUrl(url: String): Boolean {
             val trimmed = url.trim()
-            return (trimmed.startsWith("http://") || trimmed.startsWith("https://")) &&
+            // R48 — https only: Android 9+ blocks cleartext (http) at the
+            // platform level, so an http station would only ever fail at
+            // playback — reject it up front instead.
+            return trimmed.startsWith("https://") &&
                 runCatching { Uri.parse(trimmed).host }.getOrNull().isNullOrBlank().not()
         }
     }

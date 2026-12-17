@@ -38,6 +38,22 @@ jobs:
             exit 1
           fi
 
+      - name: Restore signing keystore
+        env:
+          KS_B64: ${{ secrets.ALPHAMUSIC_KEYSTORE_B64 }}
+          KS_PASS: ${{ secrets.ALPHAMUSIC_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ALPHAMUSIC_KEY_ALIAS }}
+          KEY_PASS: ${{ secrets.ALPHAMUSIC_KEY_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            mkdir -p keystore
+            echo "$KS_B64" | base64 -d > keystore/release.p12
+            printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' "$KS_PASS" "$KEY_PASS" "$KEY_ALIAS" > keystore/keystore.properties
+            echo "Signing keystore restored from repository secrets."
+          else
+            echo "Secrets not configured yet — using the checked-in keystore (legacy fallback)."
+          fi
+
       - name: Build debug + release APKs
         run: |
           set +e

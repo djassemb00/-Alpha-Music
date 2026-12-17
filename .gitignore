@@ -28,6 +28,11 @@ local.properties
 .idea/
 .DS_Store
 captures/
+
+# Session artifacts — contain credentials, never commit
+arena-session-memory.md
+# Signing material lives in GitHub Secrets (CI restores it); local copies only
+keystore/
 .externalNativeBuild/
 .cxx/
 *.hprof

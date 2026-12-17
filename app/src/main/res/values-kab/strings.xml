@@ -13,7 +13,6 @@
     <!-- Songs screen -->
     <string name="search_hint">Nadi tiwwiwin…</string>
     <string name="unknown_artist">Amduḥ ur yettwaf</string>
-    <string name="unknown_album">Aderwa ur yettwaf</string>
     <string name="songs_empty_title">Ulac tiwwiwin yettwafen</string>
     <string name="songs_empty_text">Ifuyla n tamusniwt n ufeck-k ad d-urfaceḍ hano.</string>
     <string name="filter_all">Akk</string>
@@ -27,7 +26,6 @@
     <string name="permission_text">Alpha Music tḥetmen tisirem akken t-feṣlef ifuyla n tameslayt n ufeck-k i wakken ad t-tenbiḍi ad t-rɣiɣ-sent.</string>
     <string name="grant_permission">Seneḍ tisirem</string>
     <string name="open_settings">Ldi imeẓluyen n uspur</string>
-    <string name="notification_permission_text">Seneḍ tisirem n ilγa-k akken tigawin n uran ad qlint deg uḍellel.</string>
 
     <!-- Player -->
     <string name="play">Rɣi</string>
@@ -36,9 +34,6 @@
     <string name="previous">Yezrin</string>
     <string name="shuffle">Adru</string>
     <string name="repeat">Smuni</string>
-    <string name="repeat_off">Ur ittwasmun</string>
-    <string name="repeat_all">Smuni akk</string>
-    <string name="repeat_one">Smuni yiwen</string>
     <string name="now_playing">Tura ad tettwar</string>
     <string name="nothing_playing">Ulac wayen yettwarin</string>
     <string name="nothing_playing_text">Fren tawwalt neɣ uselway n uḍellel akken tgejd tamesliwt.</string>
@@ -52,14 +47,12 @@
     <string name="minutes_30">30 n tdeqqiyin</string>
     <string name="minutes_45">45 n tdeqqiyin</string>
     <string name="minutes_60">60 n tdeqqiyin</string>
-    <string name="seek_position">Mekdi n uran</string>
 
     <!-- Song actions -->
     <string name="more_actions">Tigawin nniḍen</string>
     <string name="add_to_favorites">Rnu ɣer tayrin</string>
     <string name="remove_from_favorites">Khwer si tayrin</string>
     <string name="add_to_playlist">Rnu ɣer tibrat</string>
-    <string name="favorite">Tayri</string>
 
     <!-- Favorites -->
     <string name="favorites_empty_title">Ulac tayrin</string>
@@ -81,7 +74,6 @@
     <string name="shuffle_play">Rɣi adru</string>
     <string name="playlist_empty_title">Tibrat tayeẓran</string>
     <string name="playlist_empty_text">Rnu tiwwiwin ɣer tibrat-agi si tebdart n tiwwiwin.</string>
-    <string name="added_to_playlist">Yettwanadda ɣer %1$s</string>
 
     <!-- Radio / streams -->
     <string name="streams_empty_title">Ulac iselwayen</string>
@@ -127,7 +119,6 @@
     <string name="shortcut_random">Rɣi adru</string>
     <string name="shortcut_favorites">Tayrin</string>
     <string name="accent_color">Ahwen n tagsut</string>
-    <string name="accent_none">Awurman</string>
     <string name="night_schedule">Akud n yiḍ</string>
     <string name="night_schedule_desc">Tagsut tayḍliyat awurman deg isawalen i d-yettfren</string>
     <string name="night_from">Seg</string>
@@ -292,7 +283,6 @@
     <string name="eq_width">Teffa</string>
 
     <!-- R37: local Daylist -->
-    <string name="daylist_section">Daylist</string>
     <string name="daylist_morning">Mix n tayṛt</string>
     <string name="daylist_afternoon">Mix n tisrut</string>
     <string name="daylist_evening">Mix n ɛdam</string>

@@ -925,8 +925,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                 var added = 0
                 var skipped = 0
                 entries.forEach { entry ->
-                    val isUrl = entry.path.startsWith("http://") ||
-                        entry.path.startsWith("https://")
+                    // R48 — https only: cleartext http entries can never
+                    // play (Android 9+ blocks them), so treat them as
+                    // unresolvable and skip them.
+                    val isUrl = entry.path.startsWith("https://")
                     val resolved = if (isUrl) {
                         playlistsRepository.addLiveSong(
                             playlistId,

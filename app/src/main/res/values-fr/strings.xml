@@ -13,7 +13,6 @@
     <!-- Songs screen -->
     <string name="search_hint">Rechercher des titres…</string>
     <string name="unknown_artist">Artiste inconnu</string>
-    <string name="unknown_album">Album inconnu</string>
     <string name="songs_empty_title">Aucun titre trouvé</string>
     <string name="songs_empty_text">Les fichiers musicaux de votre appareil apparaîtront ici.</string>
     <string name="filter_all">Tous</string>
@@ -27,7 +26,6 @@
     <string name="permission_text">Alpha Music a besoin de l\'autorisation de lire les fichiers audio de votre appareil pour les lister et les lire.</string>
     <string name="grant_permission">Accorder l\'autorisation</string>
     <string name="open_settings">Ouvrir les paramètres de l\'application</string>
-    <string name="notification_permission_text">Accordez l\'autorisation de notifications pour garder les contrôles de lecture visibles.</string>
 
     <!-- Player -->
     <string name="play">Lire</string>
@@ -36,9 +34,6 @@
     <string name="previous">Précédent</string>
     <string name="shuffle">Aléatoire</string>
     <string name="repeat">Répéter</string>
-    <string name="repeat_off">Répétition désactivée</string>
-    <string name="repeat_all">Tout répéter</string>
-    <string name="repeat_one">Répéter la piste</string>
     <string name="now_playing">En cours de lecture</string>
     <string name="nothing_playing">Rien n\'est en lecture</string>
     <string name="nothing_playing_text">Choisissez un titre ou une station radio pour commencer l\'écoute.</string>
@@ -52,14 +47,12 @@
     <string name="minutes_30">30 minutes</string>
     <string name="minutes_45">45 minutes</string>
     <string name="minutes_60">60 minutes</string>
-    <string name="seek_position">Position de lecture</string>
 
     <!-- Song actions -->
     <string name="more_actions">Plus d\'actions</string>
     <string name="add_to_favorites">Ajouter aux favoris</string>
     <string name="remove_from_favorites">Retirer des favoris</string>
     <string name="add_to_playlist">Ajouter à une playlist</string>
-    <string name="favorite">Favori</string>
 
     <!-- Favorites -->
     <string name="favorites_empty_title">Aucun favori pour l\'instant</string>
@@ -81,7 +74,6 @@
     <string name="shuffle_play">Lecture aléatoire</string>
     <string name="playlist_empty_title">Playlist vide</string>
     <string name="playlist_empty_text">Ajoutez des titres à cette playlist depuis la liste des titres.</string>
-    <string name="added_to_playlist">Ajouté à %1$s</string>
 
     <!-- Radio / streams -->
     <string name="streams_empty_title">Aucun flux</string>
@@ -127,7 +119,6 @@
     <string name="shortcut_random">Lecture aléatoire</string>
     <string name="shortcut_favorites">Favoris</string>
     <string name="accent_color">Couleur d\'accent</string>
-    <string name="accent_none">Auto</string>
     <string name="night_schedule">Mode nuit planifié</string>
     <string name="night_schedule_desc">Thème sombre automatiquement aux heures choisies</string>
     <string name="night_from">De</string>
@@ -292,7 +283,6 @@
     <string name="eq_width">Largeur</string>
 
     <!-- R37: local Daylist -->
-    <string name="daylist_section">Daylist</string>
     <string name="daylist_morning">Mix du matin</string>
     <string name="daylist_afternoon">Mix de l\'après-midi</string>
     <string name="daylist_evening">Mix du soir</string>

@@ -13,7 +13,6 @@
     <!-- Songs screen -->
     <string name="search_hint">ابحث عن أغنية…</string>
     <string name="unknown_artist">فنان غير معروف</string>
-    <string name="unknown_album">ألبوم غير معروف</string>
     <string name="songs_empty_title">لا توجد أغانٍ</string>
     <string name="songs_empty_text">ستظهر ملفات الموسيقى الموجودة على جهازك هنا.</string>
     <string name="filter_all">الكل</string>
@@ -27,7 +26,6 @@
     <string name="permission_text">يحتاج التطبيق إلى إذن لقراءة ملفات الصوت على جهازك لعرضها وتشغيلها.</string>
     <string name="grant_permission">منح الإذن</string>
     <string name="open_settings">فتح إعدادات التطبيق</string>
-    <string name="notification_permission_text">امنح إذن الإشعارات ليبقى شريط التحكم بالموسيقى ظاهراً.</string>
 
     <!-- Player -->
     <string name="play">تشغيل</string>
@@ -36,9 +34,6 @@
     <string name="previous">السابق</string>
     <string name="shuffle">عشوائي</string>
     <string name="repeat">تكرار</string>
-    <string name="repeat_off">إيقاف التكرار</string>
-    <string name="repeat_all">تكرار الكل</string>
-    <string name="repeat_one">تكرار واحدة</string>
     <string name="now_playing">قيد التشغيل الآن</string>
     <string name="nothing_playing">لا يوجد شيء قيد التشغيل</string>
     <string name="nothing_playing_text">اختر أغنية أو محطة راديو لبدء الاستماع.</string>
@@ -52,14 +47,12 @@
     <string name="minutes_30">30 دقيقة</string>
     <string name="minutes_45">45 دقيقة</string>
     <string name="minutes_60">60 دقيقة</string>
-    <string name="seek_position">موضع التشغيل</string>
 
     <!-- Song actions -->
     <string name="more_actions">المزيد من الخيارات</string>
     <string name="add_to_favorites">أضف إلى المفضلة</string>
     <string name="remove_from_favorites">إزالة من المفضلة</string>
     <string name="add_to_playlist">أضف إلى قائمة تشغيل</string>
-    <string name="favorite">مفضلة</string>
 
     <!-- Favorites -->
     <string name="favorites_empty_title">لا توجد مفضلات بعد</string>
@@ -81,7 +74,6 @@
     <string name="shuffle_play">تشغيل عشوائي</string>
     <string name="playlist_empty_title">قائمة تشغيل فارغة</string>
     <string name="playlist_empty_text">أضف أغانٍ إلى هذه القائمة من قائمة الأغاني.</string>
-    <string name="added_to_playlist">تمت الإضافة إلى %1$s</string>
 
     <!-- Radio / streams -->
     <string name="streams_empty_title">لا توجد محطات</string>
@@ -127,7 +119,6 @@
     <string name="shortcut_random">تشغيل عشوائي</string>
     <string name="shortcut_favorites">المفضلة</string>
     <string name="accent_color">لون التمييز</string>
-    <string name="accent_none">تلقائي</string>
     <string name="night_schedule">جدول الوضع الليلي</string>
     <string name="night_schedule_desc">الوضع الداكن تلقائياً في الساعات المختارة</string>
     <string name="night_from">من</string>
@@ -292,7 +283,6 @@
     <string name="eq_width">عرض الصوت</string>
 
     <!-- R37: local Daylist -->
-    <string name="daylist_section">خلطات اليوم</string>
     <string name="daylist_morning">خلطة الصباح</string>
     <string name="daylist_afternoon">خلطة بعد الظهر</string>
     <string name="daylist_evening">خلطة المساء</string>
