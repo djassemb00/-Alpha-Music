@@ -103,7 +103,7 @@ import androidx.core.util.Consumer
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
 
-class MainActivity : ComponentActivity() {
+class MainActivity : androidx.fragment.app.FragmentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)

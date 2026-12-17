@@ -224,6 +224,7 @@
 | R44 | **Libre.fm scrobbling** — البديل المجاني المفتوح لـLast.fm (GNU FM): مفتاح ثابت32 حرفًا بلا حساب API، تدفق ربط كلاسيقي (auth.getToken ← موافقة المتصفح ← auth.getSession كل2ث)، إرسال updateNowPlaying + scrobble بنفس قاعدة ≥50%/4د — بالتوازي مع ListenBrainz، قسم في الإعدادات مع ربط/إلغاء | ✅ |
 | R45 | **تحصين مسار التشغيل + مُسجّل انهيار** — بلاغ «انهيار فوري عند تشغيل أي أغنية»: عزل كل آثار syncState بـrunCatching (سكروبلر/Jam/ReplayGain/ودجت/Ticker)، تغليف prepare/play، نقل تطبيق حالة Jam إلى الخيط الرئيسي، تغليف دفع/استطلاع/مغادرة Jam وسجل التاريخ وإشعار الخدمة، التقاط الانهيار غير المُلتقط في ملف يُعرض في نافذة قابلة للمشاركة عند التشغيل التالي | ✅ |
 | R46 | **إصلاح انهيار ReplayGain (السبب الجذري)** — سجل R45 وصل: `NullPointerException` في `ConcurrentHashMap.put` على خيط IO عند كل أغنية بلا وسم RG (وكل أغنية مباشرة): الخريطة ترفض `null` والكود كان يخزّن `null` = لا وسم. الإصلاح: القيمة المحايدة `0f` بدل `null` + نوع غير قابل للفراغ + try/catch داخل launch | ✅ |
+| R47 | **إصلاح انهيار زر Cast** — سجل ثانٍ: `background can not be translucent: #0` من `MediaRouterThemeHelper.calculateContrast` وهو يقرأ appcompat `colorPrimary` غير المعرَّف في ثيمنا →0. الإصلاح: تعريف `colorPrimary`/`colorBackground` المعتمOpaque في الثيم الرئيسي + ثيم منفصل `Theme.AlphaMusic.MediaRouter` يُبنى داخله الزر + توصيل `CastButtonFactory` + ترقية MainActivity إلى FragmentActivity لعرض نافذة الأجهزة | ✅ |
 
 ---
 
