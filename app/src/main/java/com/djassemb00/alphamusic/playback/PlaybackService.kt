@@ -93,7 +93,7 @@ class PlaybackService : MediaLibraryService() {
                 ): AudioSink =
                     DefaultAudioSink.Builder(context)
                         .setEnableFloatOutput(enableFloatOutput)
-                        .setEnableAudioOutputPlaybackParameters(
+                        .setEnableAudioTrackPlaybackParams(
                             enableAudioOutputPlaybackParameters,
                         )
                         .setAudioProcessors(arrayOf(gainProcessor))

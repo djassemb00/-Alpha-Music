@@ -1,9 +1,9 @@
 package com.djassemb00.alphamusic.playback
 
 import androidx.media3.common.C
-import androidx.media3.common.audio.AudioFormat
+import androidx.media3.common.audio.AudioProcessor.AudioFormat
+import androidx.media3.common.audio.AudioProcessor.UnhandledAudioFormatException
 import androidx.media3.common.audio.BaseAudioProcessor
-import androidx.media3.common.audio.UnhandledAudioFormatException
 import java.nio.ByteBuffer
 import kotlin.math.pow
 
