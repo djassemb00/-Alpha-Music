@@ -341,4 +341,12 @@
     <string name="jam_signin_first">Connectez-vous pour utiliser Jam</string>
     <string name="jam_empty">Aucune session active</string>
     <string name="jam_nothing_playing">Lancez d\'abord un titre</string>
+    <string name="libre_section">Libre.fm</string>
+    <string name="libre_desc">Scrobbleur ouvert — vos écoutes vont vers votre profil Libre.fm. Gratuit, sans clé API.</string>
+    <string name="libre_connect">Connecter Libre.fm</string>
+    <string name="libre_connected">Connecté en tant que %1$s</string>
+    <string name="libre_disconnect">Déconnecter</string>
+    <string name="libre_waiting">En attente d’approbation dans le navigateur…</string>
+    <string name="libre_timeout">Approbation expirée. Touchez Connecter pour réessayer.</string>
+    <string name="libre_error">Impossible de joindre Libre.fm.</string>
 </resources>

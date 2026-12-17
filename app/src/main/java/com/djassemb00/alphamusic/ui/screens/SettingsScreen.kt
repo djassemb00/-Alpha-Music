@@ -478,6 +478,86 @@ fun SettingsScreen(
                 }
             }
 
+                // — Libre.fm (R44) —
+                SectionLabel(stringResource(R.string.libre_section))
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        val libreKey by settings.libreSessionKey.collectAsState()
+                        val libreUser by settings.libreUsername.collectAsState()
+                        var libreBusy by remember { mutableStateOf(false) }
+                        var libreMsg by remember { mutableStateOf<String?>(null) }
+                        val libreScope = rememberCoroutineScope()
+                        Text(
+                            text = stringResource(R.string.libre_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.padding(bottom = 8.dp),
+                        )
+                        if (libreKey.isNotBlank()) {
+                            Text(
+                                text = stringResource(R.string.libre_connected, libreUser),
+                                style = MaterialTheme.typography.bodyMedium,
+                            )
+                            TextButton(
+                                onClick = { settings.setLibreSession("", "") },
+                                enabled = !libreBusy,
+                            ) { Text(stringResource(R.string.libre_disconnect)) }
+                        } else {
+                            TextButton(
+                                onClick = {
+                                    libreScope.launch {
+                                        libreBusy = true
+                                        libreMsg = null
+                                        val token = com.djassemb00.alphamusic.data.repository.LibreFm.requestToken()
+                                        if (token == null) {
+                                            libreMsg = context.getString(R.string.libre_error)
+                                            libreBusy = false
+                                            return@launch
+                                        }
+                                        val uri = android.net.Uri.parse(
+                                            com.djassemb00.alphamusic.data.repository.LibreFm.AUTH_PAGE +
+                                                "?api_key=" +
+                                                com.djassemb00.alphamusic.data.repository.LibreFm.API_KEY +
+                                                "&token=$token",
+                                        )
+                                        context.startActivity(
+                                            android.content.Intent(android.content.Intent.ACTION_VIEW, uri),
+                                        )
+                                        libreMsg = context.getString(R.string.libre_waiting)
+                                        var approved: Pair<String, String>? = null
+                                        var attempt = 0
+                                        while (approved == null && attempt < 90) {
+                                            kotlinx.coroutines.delay(2_000)
+                                            approved = com.djassemb00.alphamusic.data.repository.LibreFm.requestSession(token)
+                                            attempt++
+                                        }
+                                        libreBusy = false
+                                        val done = approved
+                                        if (done != null) {
+                                            settings.setLibreSession(done.first, done.second)
+                                            libreMsg = null
+                                        } else {
+                                            libreMsg = context.getString(R.string.libre_timeout)
+                                        }
+                                    }
+                                },
+                                enabled = !libreBusy,
+                            ) { Text(stringResource(R.string.libre_connect)) }
+                        }
+                        libreMsg?.let { msg ->
+                            Text(
+                                text = msg,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.primary,
+                            )
+                        }
+                    }
+                }
+
                 // — Account (Supabase, R39) —
                 SectionLabel(stringResource(R.string.account_section))
                 Text(

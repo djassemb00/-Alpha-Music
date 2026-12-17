@@ -341,4 +341,12 @@
     <string name="jam_signin_first">Sign in to use Jam</string>
     <string name="jam_empty">No active sessions</string>
     <string name="jam_nothing_playing">Play something first</string>
+    <string name="libre_section">Libre.fm</string>
+    <string name="libre_desc">Open scrobbler — plays go to your Libre.fm profile. Free, no API key needed.</string>
+    <string name="libre_connect">Connect Libre.fm</string>
+    <string name="libre_connected">Connected as %1$s</string>
+    <string name="libre_disconnect">Disconnect</string>
+    <string name="libre_waiting">Waiting for approval in the browser…</string>
+    <string name="libre_timeout">Approval timed out. Tap Connect to retry.</string>
+    <string name="libre_error">Could not reach Libre.fm.</string>
 </resources>

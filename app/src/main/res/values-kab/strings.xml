@@ -341,4 +341,12 @@
     <string name="jam_signin_first">Kcem gedden akken tseqdaceḍ Jam</string>
     <string name="jam_empty">Ulac tawwinin yeddan</string>
     <string name="jam_nothing_playing">Senqed aṛḍu ulawin</string>
+    <string name="libre_section">Libre.fm</string>
+    <string name="libre_desc">Amaẓrag n tira yeldi — tigni-d ɣer udfus n Libre.fm. Bepatta, ur tẓrič API key.</string>
+    <string name="libre_connect">Qqen ɣer Libre.fm</string>
+    <string name="libre_connected">Qqen s yisem %1$s</string>
+    <string name="libre_disconnect">Sefrek aqqen</string>
+    <string name="libre_waiting">Lkayen aqellu di asebter…</string>
+    <string name="libre_timeout">Aleɣlay yezri. Sit «Qqen» akken ad tɛawed.</string>
+    <string name="libre_error">Ur yezmire ara ad yawin ɣer Libre.fm.</string>
 </resources>

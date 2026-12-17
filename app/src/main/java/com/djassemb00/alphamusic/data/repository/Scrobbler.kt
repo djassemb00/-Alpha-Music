@@ -57,7 +57,7 @@ object Scrobbler : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatcher
             lastKey = key
             maxPosMs = state.positionMs.coerceAtLeast(0L)
             lastDurationMs = state.durationMs
-            if (token.isNotBlank()) {
+            if (token.isNotBlank() || LibreFm.sessionKey.isNotBlank()) {
                 submit(track = title, artist = artist, listenedAt = null)
             }
         } else if (state.positionMs > maxPosMs) {
@@ -70,7 +70,7 @@ object Scrobbler : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatcher
         val key = lastKey ?: return
         val qualifies = maxPosMs >= MIN_MS ||
             (lastDurationMs > 0 && maxPosMs * 2 >= lastDurationMs)
-        if (qualifies && token.isNotBlank()) {
+        if (qualifies && (token.isNotBlank() || LibreFm.sessionKey.isNotBlank())) {
             val artist = key.substringBefore(SEP)
             val title = key.substringAfter(SEP, "")
             if (title.isNotBlank()) {
@@ -87,6 +87,15 @@ object Scrobbler : CoroutineScope by CoroutineScope(SupervisorJob() + Dispatcher
 
     /** Fire-and-forget POST; [listenedAt] null → playing_now, else a scrobble. */
     private fun submit(track: String, artist: String, listenedAt: Long?) {
+        if (LibreFm.sessionKey.isNotBlank()) {
+            launch {
+                try {
+                    LibreFm.submit(track, artist, listenedAt)
+                } catch (e: Exception) {
+                    Log.w(TAG, "libre.fm failed: ${e.message}")
+                }
+            }
+        }
         val tk = token
         if (tk.isBlank()) return
         launch {

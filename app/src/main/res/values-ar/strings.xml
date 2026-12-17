@@ -341,4 +341,12 @@
     <string name="jam_signin_first">سجّل الدخول لاستخدام Jam</string>
     <string name="jam_empty">لا جلسات نشطة</string>
     <string name="jam_nothing_playing">شغّل شيئًا أولًا</string>
+    <string name="libre_section">Libre.fm</string>
+    <string name="libre_desc">مسجّل استماع مفتوح — يذهب استماعك إلى ملفك في Libre.fm. مجاني وبلا مفتاح API.</string>
+    <string name="libre_connect">الربط بـ Libre.fm</string>
+    <string name="libre_connected">متصل باسم %1$s</string>
+    <string name="libre_disconnect">إلغاء الربط</string>
+    <string name="libre_waiting">بانتظار الموافقة في المتصفح…</string>
+    <string name="libre_timeout">انتهت مهلة الموافقة. اضغط «الربط» للمحاولة مجددًا.</string>
+    <string name="libre_error">تعذّر الوصول إلى Libre.fm.</string>
 </resources>

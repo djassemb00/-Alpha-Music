@@ -97,7 +97,7 @@
 
 ## 5. لمسات صغيرة
 
-- [x] 🟠 **Scrobbling** (Last.fm / ListenBrainz) *(R34: ListenBrainz — يُسجَّل عند ≥50% أو4 دقائق؛ Last.fm بانتظار API key خارجي)*
+- [x] 🟠 **Scrobbling** (Last.fm / ListenBrainz / Libre.fm) *(R34: ListenBrainz — يُسجَّل عند ≥50% أو4 دقائق؛ R44: Libre.fm — بروتوكول GNU FM المجاني بلا مفتاح (تدفق موافقة عبر المتصفح)، يعمل بالتوازي مع ListenBrainz؛ Last.fm بانتظار API key خارجي)*
       عند المستخدمين المتمرّسين. *(التنفيذ: خدمة معاملات + API خارجي —
       بلا خادم خاص)*
 - [x] 🟡 **نسخ احتياطي كامل** *(R29)*: M3U يغطي القوائم فقط؛ المفضلات

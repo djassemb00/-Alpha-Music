@@ -146,14 +146,19 @@ class PlaybackService : MediaLibraryService() {
                 gainProcessor.gainDb = settings.gainTenths.value / 10f
                 com.djassemb00.alphamusic.data.repository.Scrobbler.token =
                     settings.lbToken.value
+                com.djassemb00.alphamusic.data.repository.LibreFm.sessionKey =
+                    settings.libreSessionKey.value
                 kotlinx.coroutines.flow.combine(
                     settings.notifShuffle,
                     settings.notifRepeat,
                     settings.gainTenths,
                     settings.lbToken,
-                ) { _, _, gain, token -> gain to token }.collect { (gain, token) ->
+                    settings.libreSessionKey,
+                ) { _, _, gain, token, libre -> Triple(gain, token, libre) }
+                    .collect { (gain, token, libre) ->
                     gainProcessor.gainDb = gain / 10f
                     com.djassemb00.alphamusic.data.repository.Scrobbler.token = token
+                    com.djassemb00.alphamusic.data.repository.LibreFm.sessionKey = libre
                     mediaSession?.setCustomLayout(notificationButtons())
                 }
             }

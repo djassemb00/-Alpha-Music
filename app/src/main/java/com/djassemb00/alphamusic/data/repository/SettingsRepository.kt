@@ -74,6 +74,12 @@ class SettingsRepository(context: Context) {
     private val _lbToken = MutableStateFlow(prefs.getString(KEY_LB_TOKEN, "") ?: "")
     val lbToken: StateFlow<String> = _lbToken.asStateFlow()
 
+    private val _libreSessionKey = MutableStateFlow(prefs.getString(KEY_LIBRE_KEY, "") ?: "")
+    val libreSessionKey: StateFlow<String> = _libreSessionKey.asStateFlow()
+
+    private val _libreUsername = MutableStateFlow(prefs.getString(KEY_LIBRE_USER, "") ?: "")
+    val libreUsername: StateFlow<String> = _libreUsername.asStateFlow()
+
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
         _themeMode.value = mode
@@ -150,6 +156,16 @@ class SettingsRepository(context: Context) {
         _lbToken.value = token
     }
 
+    /** R44 — Libre.fm session (key + username); blank key disconnects. */
+    fun setLibreSession(key: String, username: String) {
+        prefs.edit()
+            .putString(KEY_LIBRE_KEY, key)
+            .putString(KEY_LIBRE_USER, username)
+            .apply()
+        _libreSessionKey.value = key
+        _libreUsername.value = username
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -170,5 +186,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_NOTIF_REPEAT = "notif_repeat"
         private const val KEY_GAIN = "gain_tenths"
         private const val KEY_LB_TOKEN = "listenbrainz_token"
+        private const val KEY_LIBRE_KEY = "libre_session_key"
+        private const val KEY_LIBRE_USER = "libre_username"
     }
 }
