@@ -101,6 +101,8 @@ dependencies {
     // Chromecast (R28).
     implementation("com.google.android.gms:play-services-cast-framework:21.4.0")
     implementation("androidx.mediarouter:mediarouter:1.6.0")
+    // Wear OS data layer (R32): watch remote + state push.
+    implementation("com.google.android.gms:play-services-wearable:21.0.0")
     // Installs the bundled baseline profile for faster startup (#35).
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
 

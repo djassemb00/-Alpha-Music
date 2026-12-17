@@ -21,4 +21,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "Alpha Music"
-include(":app")
+include(":app", ":wear")

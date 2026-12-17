@@ -140,6 +140,30 @@ class PlayerViewModel(application: Application) : AndroidViewModel(application) 
         }
     }
 
+    init {
+        // Mirror now-playing state to the watch (R32).
+        viewModelScope.launch {
+            val dataClient = com.google.android.gms.wearable.Wearable.getDataClient(
+                getApplication<Application>(),
+            )
+            playback.collect { state ->
+                runCatching {
+                    val request = com.google.android.gms.wearable.PutDataMapRequest
+                        .create("/alpha/state")
+                        .apply {
+                            dataMap.putString("t", state.title ?: "")
+                            dataMap.putString("a", state.artist ?: "")
+                            dataMap.putBoolean("p", state.isPlaying)
+                            dataMap.putLong("ts", System.currentTimeMillis())
+                        }
+                        .asPutDataRequest()
+                        .setUrgent()
+                    dataClient.putDataItem(request)
+                }
+            }
+        }
+    }
+
     private var wasOnline = true
 
     init {
