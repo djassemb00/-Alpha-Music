@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
@@ -52,6 +53,7 @@ fun SongRowWithMenu(
     var menuOpen by remember { mutableStateOf(false) }
     var addToPlaylistOpen by remember { mutableStateOf(false) }
     var tagEditorOpen by remember { mutableStateOf(false) }
+    var shareToSharedOpen by remember { mutableStateOf(false) }
     val context = LocalContext.current
 
     val favoriteIds by library.favoriteIds.collectAsState()
@@ -155,6 +157,16 @@ fun SongRowWithMenu(
                             )
                         },
                     )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.shared_add_to)) },
+                        leadingIcon = {
+                            Icon(Icons.Default.Group, contentDescription = null)
+                        },
+                        onClick = {
+                            menuOpen = false
+                            shareToSharedOpen = true
+                        },
+                    )
                     if (onRemove != null) {
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.delete)) },
@@ -187,6 +199,14 @@ fun SongRowWithMenu(
             song = song,
             library = library,
             onDismiss = { tagEditorOpen = false },
+        )
+    }
+
+    if (shareToSharedOpen) {
+        AddToSharedDialog(
+            song = song,
+            library = library,
+            onDismiss = { shareToSharedOpen = false },
         )
     }
 }

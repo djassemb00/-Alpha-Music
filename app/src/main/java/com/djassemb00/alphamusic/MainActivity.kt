@@ -89,6 +89,7 @@ import com.djassemb00.alphamusic.ui.screens.PlaylistDetailScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistsScreen
 import com.djassemb00.alphamusic.ui.screens.PodcastsScreen
 import com.djassemb00.alphamusic.ui.screens.SettingsScreen
+import com.djassemb00.alphamusic.ui.screens.SharedPlaylistsScreen
 import com.djassemb00.alphamusic.ui.screens.StreamsScreen
 import com.djassemb00.alphamusic.ui.theme.AlphaMusicTheme
 import com.djassemb00.alphamusic.util.audioPermission
@@ -147,6 +148,7 @@ private object Routes {
     const val NOW_PLAYING = "now_playing"
     const val LIVE_ARTIST = "live-artist"
     const val PODCASTS = "podcasts"
+    const val SHARED_PLAYLISTS = "shared_playlists"
     fun playlist(id: Long) = "playlist/$id"
 }
 
@@ -350,6 +352,13 @@ private fun AppContent(
             }
             composable(Routes.PODCASTS) {
                 PodcastsScreen(
+                    library = library,
+                    playback = playback,
+                    onBack = { navController.popBackStack() },
+                )
+            }
+            composable(Routes.SHARED_PLAYLISTS) {
+                SharedPlaylistsScreen(
                     library = library,
                     playback = playback,
                     onBack = { navController.popBackStack() },

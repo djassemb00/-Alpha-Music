@@ -321,4 +321,14 @@
     <string name="sync_now">Sync favorites now</string>
     <string name="sync_done">Sync complete</string>
     <string name="sync_error">Sync failed — check your connection</string>
+
+    <!-- R41: shared playlists -->
+    <string name="shared_section">Shared playlists</string>
+    <string name="shared_create">Create</string>
+    <string name="shared_name_hint">Playlist name</string>
+    <string name="shared_add_to">Add to shared playlist</string>
+    <string name="shared_empty">No shared playlists yet</string>
+    <string name="shared_no_songs">No songs yet</string>
+    <string name="shared_signin_first">Sign in to use shared playlists</string>
+    <string name="shared_add_hint">Add songs from any song menu → “Add to shared playlist”</string>
 </resources>

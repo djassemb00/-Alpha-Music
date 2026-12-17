@@ -321,4 +321,14 @@
     <string name="sync_now">Synchronizer les favoris</string>
     <string name="sync_done">Synchronisation terminée</string>
     <string name="sync_error">Échec de la synchronisation — vérifiez la connexion</string>
+
+    <!-- R41: shared playlists -->
+    <string name="shared_section">Listes partagées</string>
+    <string name="shared_create">Créer</string>
+    <string name="shared_name_hint">Nom de la liste</string>
+    <string name="shared_add_to">Ajouter à une liste partagée</string>
+    <string name="shared_empty">Pas encore de listes partagées</string>
+    <string name="shared_no_songs">Pas encore de titres</string>
+    <string name="shared_signin_first">Connectez-vous pour utiliser les listes partagées</string>
+    <string name="shared_add_hint">Ajoutez depuis le menu d\'un titre → « Ajouter à une liste partagée »</string>
 </resources>

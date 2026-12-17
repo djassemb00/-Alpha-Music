@@ -321,4 +321,14 @@
     <string name="sync_now">مزامنة المفضلة الآن</string>
     <string name="sync_done">اكتملت المزامنة</string>
     <string name="sync_error">فشلت المزامنة — تحقق من الاتصال</string>
+
+    <!-- R41: shared playlists -->
+    <string name="shared_section">قوائم تشغيل مشتركة</string>
+    <string name="shared_create">إنشاء</string>
+    <string name="shared_name_hint">اسم القائمة</string>
+    <string name="shared_add_to">أضف إلى قائمة مشتركة</string>
+    <string name="shared_empty">لا قوائم مشتركة بعد</string>
+    <string name="shared_no_songs">لا أغانٍ بعد</string>
+    <string name="shared_signin_first">سجّل الدخول لاستخدام القوائم المشتركة</string>
+    <string name="shared_add_hint">أضف الأغاني من قائمة أي أغنية ← «أضف إلى قائمة مشتركة»</string>
 </resources>

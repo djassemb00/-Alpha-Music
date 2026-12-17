@@ -321,4 +321,14 @@
     <string name="sync_now">Sefḍu tafaska</string>
     <string name="sync_done">Taṣḥiḥt taggart</string>
     <string name="sync_error">Taygalt — senqed tigement</string>
+
+    <!-- R41: shared playlists -->
+    <string name="shared_section">Tiberdanin beṭṭun</string>
+    <string name="shared_create">Rnu</string>
+    <string name="shared_name_hint">Isem n tebdart</string>
+    <string name="shared_add_to">Rnu tebdart beṭṭunt</string>
+    <string name="shared_empty">Ulac tebdart beṭṭunt akk</string>
+    <string name="shared_no_songs">Ulac tizwin akk</string>
+    <string name="shared_signin_first">Kcem gedden akken tseqdaceḍ tiberdanin beṭṭun</string>
+    <string name="shared_add_hint">Rnu tizwin seg umuɣ n yal azenz — « Rnu tebdart beṭṭunt »</string>
 </resources>

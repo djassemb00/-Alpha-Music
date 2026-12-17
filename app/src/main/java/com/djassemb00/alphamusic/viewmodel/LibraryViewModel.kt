@@ -47,6 +47,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
 
     /** R38 — podcast feeds (iTunes discovery + RSS playback). */
     val podcastRepository get() = container.podcastRepository
+
+    /** R41 — shared playlists and the account session (for dialogs). */
+    val sharedPlaylistsRepository get() = container.sharedPlaylistsRepository
+    val accountRepository get() = container.accountRepository
     private val playlistsRepository = container.playlistsRepository
     private val streamsRepository = container.streamsRepository
     private val historyRepository = container.historyRepository

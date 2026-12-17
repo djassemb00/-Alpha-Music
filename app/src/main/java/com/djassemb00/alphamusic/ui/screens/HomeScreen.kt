@@ -37,6 +37,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.Podcasts
 import androidx.compose.material.icons.filled.Public
 import androidx.compose.material.icons.filled.QueueMusic
@@ -806,6 +807,7 @@ private fun ShortcutsGrid(
         Tile(R.string.nav_streams, Icons.Default.Public, "streams"),
         Tile(R.string.radio_section, Icons.Default.Radio, "streams"),
         Tile(R.string.podcast_section, Icons.Default.Podcasts, "podcasts"),
+        Tile(R.string.shared_section, Icons.Default.Group, "shared_playlists"),
     )
 
     Column(
