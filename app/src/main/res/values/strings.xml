@@ -298,4 +298,13 @@
     <string name="daylist_evening">Evening mix</string>
     <string name="daylist_night">Night mix</string>
     <string name="daylist_refresh">Refreshes through the day</string>
+
+    <!-- R38: podcasts -->
+    <string name="podcast_section">Podcasts</string>
+    <string name="podcast_search_hint">Search shows by name…</string>
+    <string name="podcast_subscribe">Subscribe</string>
+    <string name="podcast_unsubscribe">Unsubscribe</string>
+    <string name="podcast_empty">No subscriptions yet</string>
+    <string name="podcast_no_results">No results</string>
+    <string name="podcast_refresh">Refresh</string>
 </resources>

@@ -298,4 +298,13 @@
     <string name="daylist_evening">خلطة المساء</string>
     <string name="daylist_night">خلطة الليل</string>
     <string name="daylist_refresh">يتجدد خلال اليوم</string>
+
+    <!-- R38: podcasts -->
+    <string name="podcast_section">بودكاست</string>
+    <string name="podcast_search_hint">ابحث عن برامج بالاسم…</string>
+    <string name="podcast_subscribe">اشترك</string>
+    <string name="podcast_unsubscribe">إلغاء الاشتراك</string>
+    <string name="podcast_empty">لا اشتراكات بعد</string>
+    <string name="podcast_no_results">لا نتائج</string>
+    <string name="podcast_refresh">تحديث</string>
 </resources>

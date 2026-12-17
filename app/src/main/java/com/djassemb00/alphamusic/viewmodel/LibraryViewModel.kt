@@ -44,6 +44,9 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
     private val container = (application as AlphaMusicApp).container
     private val musicRepository = container.musicRepository
     private val favoritesRepository = container.favoritesRepository
+
+    /** R38 — podcast feeds (iTunes discovery + RSS playback). */
+    val podcastRepository get() = container.podcastRepository
     private val playlistsRepository = container.playlistsRepository
     private val streamsRepository = container.streamsRepository
     private val historyRepository = container.historyRepository

@@ -10,6 +10,7 @@ import com.djassemb00.alphamusic.data.repository.LiveFavoritesRepository
 import com.djassemb00.alphamusic.data.repository.LiveMusicRepository
 import com.djassemb00.alphamusic.data.repository.LyricsRepository
 import com.djassemb00.alphamusic.data.repository.MusicRepository
+import com.djassemb00.alphamusic.data.repository.PodcastRepository
 import com.djassemb00.alphamusic.data.repository.PlaylistsRepository
 import com.djassemb00.alphamusic.data.repository.RadioRepository
 import com.djassemb00.alphamusic.data.repository.SettingsRepository
@@ -35,6 +36,7 @@ class AppContainer(context: Context) {
     val playlistsRepository = PlaylistsRepository(database)
     val streamsRepository = StreamsRepository(database)
     val settingsRepository = SettingsRepository(appContext)
+    val podcastRepository = PodcastRepository(appContext)
     val connectivityObserver = ConnectivityObserver(appContext).also { it.start() }
     val offlineManager = OfflineManager(appContext, database.downloadDao(), connectivityObserver)
 

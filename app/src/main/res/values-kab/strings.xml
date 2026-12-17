@@ -298,4 +298,13 @@
     <string name="daylist_evening">Mix n ɛdam</string>
     <string name="daylist_night">Mix n teghzut</string>
     <string name="daylist_refresh">Adellem s wass</string>
+
+    <!-- R38: podcasts -->
+    <string name="podcast_section">Podcasts</string>
+    <string name="podcast_search_hint">Rnu awal n yizwal…</string>
+    <string name="podcast_subscribe">Jerred</string>
+    <string name="podcast_unsubscribe">Sefreḍ jerred</string>
+    <string name="podcast_empty">Ulac jerred akk</string>
+    <string name="podcast_no_results">Ulac izenan</string>
+    <string name="podcast_refresh">Alekkel</string>
 </resources>
