@@ -207,7 +207,7 @@ object SupabaseClient {
     }
 
     /** Turns a GoTrue error body into a readable message. */
-    private fun serverError(raw: String?, code: Int): String? {
+    internal fun serverError(raw: String?, code: Int): String? {
         if (raw.isNullOrBlank()) return "HTTP $code"
         return try {
             val json = JSONObject(raw)
@@ -220,7 +220,7 @@ object SupabaseClient {
         }
     }
 
-    private fun parseSession(json: String): AuthResult {
+    internal fun parseSession(json: String): AuthResult {
         return try {
             val obj = JSONObject(json)
             val tokens = tokensFrom(obj)
@@ -240,7 +240,7 @@ object SupabaseClient {
         }
     }
 
-    private fun tokensFrom(json: JSONObject): Tokens? {
+    internal fun tokensFrom(json: JSONObject): Tokens? {
         // Signup responses nest the session under "session".
         val src = if (json.has("access_token")) json else json.optJSONObject("session")
             ?: return null

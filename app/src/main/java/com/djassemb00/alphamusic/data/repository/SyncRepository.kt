@@ -90,12 +90,12 @@ class SyncRepository(
 
     // ----------------------------------------------------------- helpers
 
-    private fun rowKey(entity: FavoriteEntity): String =
+    internal fun rowKey(entity: FavoriteEntity): String =
         songKey(entity.title, entity.artist)
 
-    private fun rowKey(row: JSONObject): String =
+    internal fun rowKey(row: JSONObject): String =
         songKey(row.optString("title"), row.optString("artist"))
 
-    private fun songKey(title: String, artist: String): String =
+    internal fun songKey(title: String, artist: String): String =
         "${title.trim().lowercase()}|${artist.trim().lowercase()}"
 }

@@ -28,6 +28,7 @@
 | إعادة ترتيب الطابور بالسحب (long-press) | `NowPlayingScreen` (`detectDragGesturesAfterLongPress`) |
 | توصيات بأوزان الفنانين من سجل الاستماع | `LibraryViewModel.recommended` (#15) |
 | عربي RTL أصلي + ألوان ديناميكية + جدول ليلي + اختصارات | `values-ar` / إعدادات / `shortcuts.xml` |
+| اختبارات عقود السحاب (auth/jam/sync) | `SupabaseAuthParseTest` + `JamSessionParseTest` + `SyncKeysTest` (R43، تعمل في CI) |
 
 ---
 

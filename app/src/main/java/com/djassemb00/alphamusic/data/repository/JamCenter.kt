@@ -188,7 +188,7 @@ object JamCenter {
 
     // ----------------------------------------------------------- private
 
-    private fun mediaFrom(state: PlaybackUiState): JamMedia? {
+    internal fun mediaFrom(state: PlaybackUiState): JamMedia? {
         val title = state.title ?: return null
         return JamMedia(
             title = title,
@@ -199,7 +199,7 @@ object JamCenter {
         )
     }
 
-    private fun mediaToJson(media: JamMedia): String = JSONObject()
+    internal fun mediaToJson(media: JamMedia): String = JSONObject()
         .put("title", media.title)
         .put("artist", media.artist)
         .put("media_id", media.mediaId ?: JSONObject.NULL)
@@ -207,7 +207,7 @@ object JamCenter {
         .put("artwork_url", media.artworkUrl ?: JSONObject.NULL)
         .toString()
 
-    private fun parseSessions(body: String): List<JamSession> = try {
+    internal fun parseSessions(body: String): List<JamSession> = try {
         val array = JSONArray(body)
         (0 until array.length()).mapNotNull { i ->
             val o = array.getJSONObject(i)
