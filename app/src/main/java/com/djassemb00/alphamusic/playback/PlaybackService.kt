@@ -1,14 +1,18 @@
 package com.djassemb00.alphamusic.playback
 
 import android.app.PendingIntent
+import android.content.Context
 import android.content.Intent
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.session.CommandButton
 import androidx.media3.session.LibraryResult
 import androidx.media3.session.MediaLibraryService
@@ -46,6 +50,9 @@ private const val ACTION_REPEAT = "com.djassemb00.alphamusic.action.REPEAT"
  *
  * Since R31 the notification can carry opt-in shuffle/repeat actions
  * (custom layout commands, see Settings → Notification actions).
+ *
+ * Since R33 the audio sink runs through [GainAudioProcessor] — the
+ * global pre-amp slider in Settings → Volume normalization.
  */
 @OptIn(UnstableApi::class)
 class PlaybackService : MediaLibraryService() {
@@ -57,6 +64,9 @@ class PlaybackService : MediaLibraryService() {
 
     private val shuffleCommand = SessionCommand(ACTION_SHUFFLE, android.os.Bundle())
     private val repeatCommand = SessionCommand(ACTION_REPEAT, android.os.Bundle())
+
+    /** Shared with the audio sink so the settings slider applies live (R33). */
+    private val gainProcessor = GainAudioProcessor()
 
     override fun onCreate() {
         super.onCreate()
@@ -75,6 +85,20 @@ class PlaybackService : MediaLibraryService() {
             .setAudioAttributes(audioAttributes, /* handleAudioFocus = */ true)
             .setHandleAudioBecomingNoisy(true)
             .setWakeMode(C.WAKE_MODE_LOCAL)
+            .setRenderersFactory(object : DefaultRenderersFactory(this) {
+                override fun buildAudioSink(
+                    context: Context,
+                    enableFloatOutput: Boolean,
+                    enableAudioOutputPlaybackParameters: Boolean,
+                ): AudioSink =
+                    DefaultAudioSink.Builder(context)
+                        .setEnableFloatOutput(enableFloatOutput)
+                        .setEnableAudioOutputPlaybackParameters(
+                            enableAudioOutputPlaybackParameters,
+                        )
+                        .setAudioProcessors(arrayOf(gainProcessor))
+                        .build()
+            })
             .build()
 
         player.addAnalyticsListener(object : AnalyticsListener {
@@ -115,15 +139,19 @@ class PlaybackService : MediaLibraryService() {
             .setCustomLayout(notificationButtons())
             .build()
 
-        // Re-emit the layout when the two settings toggles change (R31).
+        // Re-emit the layout when the settings toggles change, and keep
+        // the pre-amp slider applied live (R31/R33).
         serviceScope.launch {
             kotlinx.coroutines.withContext(Dispatchers.Main) {
                 val settings = (application as com.djassemb00.alphamusic.AlphaMusicApp)
                     .container.settingsRepository
+                gainProcessor.gainDb = settings.gainTenths.value / 10f
                 kotlinx.coroutines.flow.combine(
                     settings.notifShuffle,
                     settings.notifRepeat,
-                ) { _, _ -> }.collect {
+                    settings.gainTenths,
+                ) { _, _, gain -> gain }.collect { gain ->
+                    gainProcessor.gainDb = gain / 10f
                     mediaSession?.setCustomLayout(notificationButtons())
                 }
             }

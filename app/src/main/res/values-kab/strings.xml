@@ -282,4 +282,6 @@
     <string name="notif_actions">Timekliwin n tilɣa</string>
     <string name="notif_shuffle">Asdewi deg tilɣa</string>
     <string name="notif_repeat">Alemmus deg tilɣa</string>
+    <string name="gain_section">Irati n tagmmt</string>
+    <string name="gain_desc">Aseɣzu aḍlan seg Tiwwiwin akk (−6 ar +6 dB)</string>
 </resources>

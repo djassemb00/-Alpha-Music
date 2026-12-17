@@ -66,6 +66,10 @@ class SettingsRepository(context: Context) {
     private val _notifRepeat = MutableStateFlow(prefs.getBoolean(KEY_NOTIF_REPEAT, false))
     val notifRepeat: StateFlow<Boolean> = _notifRepeat.asStateFlow()
 
+    /** Global pre-amp in tenths of a dB: -60 … +60 (R33). */
+    private val _gainTenths = MutableStateFlow(prefs.getInt(KEY_GAIN, 0))
+    val gainTenths: StateFlow<Int> = _gainTenths.asStateFlow()
+
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
         _themeMode.value = mode
@@ -131,6 +135,12 @@ class SettingsRepository(context: Context) {
         _notifRepeat.value = enabled
     }
 
+    fun setGainTenths(tenths: Int) {
+        val clamped = tenths.coerceIn(-60, 60)
+        prefs.edit().putInt(KEY_GAIN, clamped).apply()
+        _gainTenths.value = clamped
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -149,5 +159,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_NIGHT_END = "night_end_min"
         private const val KEY_NOTIF_SHUFFLE = "notif_shuffle"
         private const val KEY_NOTIF_REPEAT = "notif_repeat"
+        private const val KEY_GAIN = "gain_tenths"
     }
 }

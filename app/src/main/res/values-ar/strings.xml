@@ -282,4 +282,6 @@
     <string name="notif_actions">إجراءات الإشعار</string>
     <string name="notif_shuffle">عشوائي في الإشعار</string>
     <string name="notif_repeat">تكرار في الإشعار</string>
+    <string name="gain_section">تطبيع مستوى الصوت</string>
+    <string name="gain_desc">مضاعِف ثابت يُطبَّق على كل أغنية (−6 إلى +6 ديسيبل)</string>
 </resources>

@@ -409,6 +409,36 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.padding(6.dp))
+            SectionLabel(stringResource(R.string.gain_section))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    val gainTenths by settings.gainTenths.collectAsState()
+                    Text(
+                        text = stringResource(R.string.gain_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = String.format(
+                            java.util.Locale.US,
+                            "%+.1f dB",
+                            gainTenths / 10f,
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    androidx.compose.material3.Slider(
+                        value = gainTenths.toFloat(),
+                        onValueChange = { settings.setGainTenths(it.toInt()) },
+                        valueRange = -60f..60f,
+                    )
+                }
+            }
+
             SectionLabel(stringResource(R.string.notif_actions))
             Surface(
                 shape = MaterialTheme.shapes.medium,
