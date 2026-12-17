@@ -105,43 +105,47 @@ class PodcastRepository(context: Context) {
 
     // ------------------------------------------------------------ internals
 
-    private fun httpGet(url: String): String? = try {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        connection.connectTimeout = 10_000
-        connection.readTimeout = 10_000
-        connection.setRequestProperty("User-Agent", "AlphaMusic/1.0 (podcasts)")
-        try {
-            val code = connection.responseCode
-            if (code !in 200..299) return null
-            connection.inputStream.bufferedReader().readText()
-        } finally {
-            connection.disconnect()
+    private fun httpGet(url: String): String? {
+        return try {
+            val connection = URL(url).openConnection() as HttpURLConnection
+            connection.connectTimeout = 10_000
+            connection.readTimeout = 10_000
+            connection.setRequestProperty("User-Agent", "AlphaMusic/1.0 (podcasts)")
+            try {
+                val code = connection.responseCode
+                if (code !in 200..299) return null
+                connection.inputStream.bufferedReader().readText()
+            } finally {
+                connection.disconnect()
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "podcast fetch failed: ${e.message}")
+            null
         }
-    } catch (e: Exception) {
-        Log.w(TAG, "podcast fetch failed: ${e.message}")
-        null
     }
 
     /** iTunes search payload → podcasts (entries without feed skipped). */
-    internal fun parseSearch(body: String): List<Podcast> = try {
-        val json = JSONObject(body)
-        val results = json.optJSONArray("results") ?: return emptyList()
-        (0 until results.length()).mapNotNull { i ->
-            val o = results.getJSONObject(i)
-            val feed = o.optString("feedUrl").trim()
-            if (feed.isEmpty()) return@mapNotNull null
-            Podcast(
-                feedUrl = feed,
-                title = o.optString("collectionName").ifBlank { o.optString("trackName") },
-                artist = o.optString("artistName").ifBlank { "Podcast" },
-                artworkUrl = o.optString("artworkUrl600")
-                    .ifBlank { o.optString("artworkUrl160") }
-                    .ifBlank { null },
-            )
+    internal fun parseSearch(body: String): List<Podcast> {
+        return try {
+            val json = JSONObject(body)
+            val results = json.optJSONArray("results") ?: return emptyList()
+            (0 until results.length()).mapNotNull { i ->
+                val o = results.getJSONObject(i)
+                val feed = o.optString("feedUrl").trim()
+                if (feed.isEmpty()) return@mapNotNull null
+                Podcast(
+                    feedUrl = feed,
+                    title = o.optString("collectionName").ifBlank { o.optString("trackName") },
+                    artist = o.optString("artistName").ifBlank { "Podcast" },
+                    artworkUrl = o.optString("artworkUrl600")
+                        .ifBlank { o.optString("artworkUrl160") }
+                        .ifBlank { null },
+                )
+            }
+        } catch (e: Exception) {
+            Log.w(TAG, "itunes parse failed: ${e.message}")
+            emptyList()
         }
-    } catch (e: Exception) {
-        Log.w(TAG, "itunes parse failed: ${e.message}")
-        emptyList()
     }
 
     /**
