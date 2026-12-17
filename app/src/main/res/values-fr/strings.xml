@@ -283,7 +283,7 @@
     <string name="notif_shuffle">Aléatoire dans la notification</string>
     <string name="notif_repeat">Répétition dans la notification</string>
     <string name="gain_section">Normalisation du volume</string>
-    <string name="gain_desc">Pré-amplification fixe sur chaque morceau (−6 à +6 dB)</string>
+    <string name="gain_desc">Pré-amplification fixe sur chaque morceau (−6 à +6 dB). Les balises ReplayGain du fichier s\'appliquent automatiquement par-dessus.</string>
 
     <!-- R34: ListenBrainz scrobbling -->
     <string name="scrobble_section">Scrobbling</string>

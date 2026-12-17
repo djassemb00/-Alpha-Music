@@ -283,7 +283,7 @@
     <string name="notif_shuffle">عشوائي في الإشعار</string>
     <string name="notif_repeat">تكرار في الإشعار</string>
     <string name="gain_section">تطبيع مستوى الصوت</string>
-    <string name="gain_desc">مضاعِف ثابت يُطبَّق على كل أغنية (−6 إلى +6 ديسيبل)</string>
+    <string name="gain_desc">مضاعِف ثابت يُطبَّق على كل أغنية (−6 إلى +6 ديسيبل). وسوم ReplayGain داخل الملف تُطبَّق تلقائيًا فوقه.</string>
 
     <!-- R34: ListenBrainz scrobbling -->
     <string name="scrobble_section">التنقيب (Scrobbling)</string>

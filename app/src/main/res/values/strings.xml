@@ -283,7 +283,7 @@
     <string name="notif_shuffle">Shuffle in notification</string>
     <string name="notif_repeat">Repeat in notification</string>
     <string name="gain_section">Volume normalization</string>
-    <string name="gain_desc">Fixed pre-amp applied to every song (−6 to +6 dB)</string>
+    <string name="gain_desc">Fixed pre-amp applied to every song (−6 to +6 dB). ReplayGain tags found in the file are applied automatically on top.</string>
 
     <!-- R34: ListenBrainz scrobbling -->
     <string name="scrobble_section">Scrobbling</string>

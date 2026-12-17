@@ -283,7 +283,7 @@
     <string name="notif_shuffle">Asdewi deg tilɣa</string>
     <string name="notif_repeat">Alemmus deg tilɣa</string>
     <string name="gain_section">Irati n tagmmt</string>
-    <string name="gain_desc">Aseɣzu aḍlan seg Tiwwiwin akk (−6 ar +6 dB)</string>
+    <string name="gain_desc">Aseɣzu aḍlan seg Tiwwiwin akk (−6 ar +6 dB). Tiker ReplayGain n ufaylu ttwasnen s wudem awurman ɣer ufella.</string>
 
     <!-- R34: ListenBrainz scrobbling -->
     <string name="scrobble_section">Tuzzla n tizmilin</string>

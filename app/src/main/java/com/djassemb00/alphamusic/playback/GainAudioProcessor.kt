@@ -10,10 +10,11 @@ import kotlin.math.pow
 import kotlin.math.tanh
 
 /**
- * Manual pre-amp (R33): multiplies every PCM buffer by a fixed gain.
- * This is the local stand-in for ReplayGain — true per-track tags would
- * need a tag-reading library, so the user sets one global level instead.
- * [gainDb] may be changed at any time; it is read per buffer.
+ * Pre-amp + auto ReplayGain (R33/R36): multiplies every PCM buffer by the
+ * user level ([gainDb]) plus the per-track tag gain from
+ * [com.djassemb00.alphamusic.data.tags.ReplayGainCache.activeGainDb].
+ * Both are read per buffer, so settings and track changes apply live.
+ * The R35 soft-knee limiter engages only while the total boosts.
  */
 class GainAudioProcessor : BaseAudioProcessor() {
 
@@ -33,7 +34,9 @@ class GainAudioProcessor : BaseAudioProcessor() {
     override fun queueInput(inputBuffer: ByteBuffer) {
         val remaining = inputBuffer.remaining()
         if (remaining == 0) return
-        val linear = 10f.pow(gainDb / 20f)
+        val totalDb = (gainDb + com.djassemb00.alphamusic.data.tags.ReplayGainCache
+            .activeGainDb).coerceIn(-15f, 15f)
+        val linear = 10f.pow(totalDb / 20f)
         val output = replaceOutputBuffer(remaining)
         if (inputAudioFormat.encoding == C.ENCODING_PCM_16BIT) {
             val sampleCount = remaining / 2

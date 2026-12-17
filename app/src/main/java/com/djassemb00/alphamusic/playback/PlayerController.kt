@@ -422,6 +422,7 @@ class PlayerController(
         )
         _state.value = next
         Scrobbler.observe(next)
+        com.djassemb00.alphamusic.data.tags.ReplayGainCache.onSongChanged(appContext, next.mediaId)
         // Keep the home screen widget in step with what is playing (#27).
         if (previous.isPlaying != next.isPlaying ||
             previous.mediaId != next.mediaId ||
