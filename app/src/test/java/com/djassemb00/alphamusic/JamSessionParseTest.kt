@@ -22,7 +22,9 @@ class JamSessionParseTest {
         positionMs: Long = 12_345L,
         isPlaying: Boolean = true,
     ): String = buildString {
-        append("""{"id":"$id","title":"""")
+        append("{\"id\":")
+        append(JSONObject.quote(id))
+        append(",\"title\":")
         append(JSONObject.quote(title))
         append(""","media_json":""")
         append(if (mediaJson == null) "null" else JSONObject.quote(mediaJson))
