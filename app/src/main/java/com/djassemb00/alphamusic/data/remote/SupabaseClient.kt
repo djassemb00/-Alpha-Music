@@ -66,7 +66,12 @@ object SupabaseClient {
         val body = JSONObject().put("refresh_token", tokens.refreshToken)
         val json = postJson("/auth/v1/token?grant_type=refresh_token", body, authHeaders())
             ?: return@withContext null
-        tokensFrom(json)
+        val obj = try {
+            JSONObject(json)
+        } catch (_: Exception) {
+            return@withContext null
+        }
+        tokensFrom(obj)
     }
 
     suspend fun signOut(accessToken: String): Boolean = withContext(Dispatchers.IO) {
