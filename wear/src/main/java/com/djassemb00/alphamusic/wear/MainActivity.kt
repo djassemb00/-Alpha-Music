@@ -102,13 +102,17 @@ class MainActivity : Activity(), DataClient.OnDataChangedListener {
 
     override fun onDataChanged(events: DataEventBuffer) {
         events.forEach { event ->
-            val path = event.dataItem?.uri?.path
+            val item = event.dataItem ?: return@forEach
+            val path = item.uri?.path
             if (event.type == DataEvent.TYPE_CHANGED && path == STATE_PATH) {
-                val map = event.dataItem.dataMap
+                val map = com.google.android.gms.wearable.DataMapItem
+                    .fromDataItem(item).dataMap
                 val playing = map.getBoolean("p", false)
+                val title = map.getString("t")?.toString().orEmpty()
+                val artist = map.getString("a")?.toString().orEmpty()
                 runOnUiThread {
-                    titleView.text = map.getString("t")?.takeIf { it.isNotBlank() } ?: "—"
-                    artistView.text = map.getString("a").orEmpty()
+                    titleView.text = title.ifBlank { "—" }
+                    artistView.text = artist
                     playPause.text = if (playing) "⏸" else "▶"
                 }
             }
