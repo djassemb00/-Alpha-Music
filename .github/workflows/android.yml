@@ -49,10 +49,14 @@ jobs:
             mkdir -p keystore
             echo "$KS_B64" | base64 -d > keystore/release.p12
             printf 'storePassword=%s\nkeyPassword=%s\nkeyAlias=%s\n' "$KS_PASS" "$KEY_PASS" "$KEY_ALIAS" > keystore/keystore.properties
+            # Fail loudly if the decoded PKCS#12 is unreadable (wrong B64 or password).
+            openssl pkcs12 -in keystore/release.p12 -passin "pass:$KS_PASS" -nokeys -noout
             echo "Signing keystore restored from repository secrets."
           else
-            echo "Secrets not configured yet — using the checked-in keystore (legacy fallback)."
+            echo "::error::ALPHAMUSIC_KEYSTORE_B64 is missing/empty — refusing to publish an unsigned-release build."
+            exit 1
           fi
+          test -f keystore/keystore.properties || { echo "::error::keystore.properties was not written"; exit 1; }
 
       - name: Build debug + release APKs
         run: |
