@@ -123,8 +123,9 @@ object EqualizerManager {
             updated[band.toInt()] = clamped
         }
         dspGainsMb = updated
-        val encoded = updated.mapIndexedNotNull { i, v -> if (v != 0) "$i:$v" else null }
-            .joinToString(",")
+        val encoded = updated.withIndex()
+            .filter { it.value != 0 }
+            .joinToString(",") { "${it.index}:${it.value}" }
         prefs()?.edit()
             ?.putInt("preset", -1)
             ?.putString("bands", encoded)
