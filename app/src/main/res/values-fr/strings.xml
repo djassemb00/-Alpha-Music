@@ -284,4 +284,8 @@
     <string name="notif_repeat">Répétition dans la notification</string>
     <string name="gain_section">Normalisation du volume</string>
     <string name="gain_desc">Pré-amplification fixe sur chaque morceau (−6 à +6 dB)</string>
+
+    <!-- R34: ListenBrainz scrobbling -->
+    <string name="scrobble_section">Scrobbling</string>
+    <string name="scrobble_desc">Envoyez votre historique d\'écoute à ListenBrainz — créez un compte gratuit, ouvrez Settings → Applications, créez un token et collez-le ici. La lecture n\'est jamais perturbée : les requêtes tournent en arrière-plan et les échecs sont ignorés.</string>
 </resources>

@@ -284,4 +284,8 @@
     <string name="notif_repeat">Alemmus deg tilɣa</string>
     <string name="gain_section">Irati n tagmmt</string>
     <string name="gain_desc">Aseɣzu aḍlan seg Tiwwiwin akk (−6 ar +6 dB)</string>
+
+    <!-- R34: ListenBrainz scrobbling -->
+    <string name="scrobble_section">Tuzzla n tizmilin</string>
+    <string name="scrobble_desc">Awwil amazaran n tizmilin-ik ar ListenBrainz — rnu akka awa azazlan, dreg «Settings → Applications», rnu token syin sɛed-iyi. Ur ibeddel ara tukkna: tisutin ḥayyant di deffir, ur tettwaqad ara tangalt ur tettwaččir ara.</string>
 </resources>

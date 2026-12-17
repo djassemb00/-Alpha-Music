@@ -284,4 +284,8 @@
     <string name="notif_repeat">Repeat in notification</string>
     <string name="gain_section">Volume normalization</string>
     <string name="gain_desc">Fixed pre-amp applied to every song (−6 to +6 dB)</string>
+
+    <!-- R34: ListenBrainz scrobbling -->
+    <string name="scrobble_section">Scrobbling</string>
+    <string name="scrobble_desc">Send your listening history to ListenBrainz — create a free account, open Settings → Applications, create a token and paste it here. Playback is never disturbed: requests run in the background and failures are ignored.</string>
 </resources>

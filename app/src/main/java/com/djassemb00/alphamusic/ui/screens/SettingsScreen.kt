@@ -36,6 +36,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.repository.SettingsRepository
 
@@ -435,6 +440,37 @@ fun SettingsScreen(
                         value = gainTenths.toFloat(),
                         onValueChange = { settings.setGainTenths(it.toInt()) },
                         valueRange = -60f..60f,
+                    )
+                }
+            }
+
+            // — Scrobbling (ListenBrainz, R34) —
+            SectionLabel(stringResource(R.string.scrobble_section))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    val lbToken by settings.lbToken.collectAsState()
+                    Text(
+                        text = stringResource(R.string.scrobble_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp),
+                    )
+                    OutlinedTextField(
+                        value = lbToken,
+                        onValueChange = { settings.setLbToken(it.trim()) },
+                        placeholder = { Text("Token") },
+                        singleLine = true,
+                        visualTransformation = PasswordVisualTransformation(),
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f),
+                        ),
+                        modifier = Modifier.fillMaxWidth(),
                     )
                 }
             }

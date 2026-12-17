@@ -16,6 +16,7 @@ import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
+import com.djassemb00.alphamusic.data.repository.Scrobbler
 import com.djassemb00.alphamusic.widget.AlphaMusicWidgetProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -399,6 +400,7 @@ class PlayerController(
         val player = controller
         if (player == null) {
             _state.value = PlaybackUiState()
+            Scrobbler.observe(_state.value)
             positionJob?.cancel()
             return
         }
@@ -419,6 +421,7 @@ class PlayerController(
             playbackSpeed = player.playbackParameters.speed,
         )
         _state.value = next
+        Scrobbler.observe(next)
         // Keep the home screen widget in step with what is playing (#27).
         if (previous.isPlaying != next.isPlaying ||
             previous.mediaId != next.mediaId ||
@@ -440,6 +443,7 @@ class PlayerController(
                         positionMs = player.currentPosition.coerceAtLeast(0L),
                         durationMs = player.duration.takeIf { it > 0 } ?: current.durationMs,
                     )
+                    Scrobbler.observe(_state.value)
                 }
             }
         } else if (!playing) {

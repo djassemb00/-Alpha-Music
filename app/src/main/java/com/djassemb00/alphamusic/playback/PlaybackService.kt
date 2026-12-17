@@ -146,12 +146,16 @@ class PlaybackService : MediaLibraryService() {
                 val settings = (application as com.djassemb00.alphamusic.AlphaMusicApp)
                     .container.settingsRepository
                 gainProcessor.gainDb = settings.gainTenths.value / 10f
+                com.djassemb00.alphamusic.data.repository.Scrobbler.token =
+                    settings.lbToken.value
                 kotlinx.coroutines.flow.combine(
                     settings.notifShuffle,
                     settings.notifRepeat,
                     settings.gainTenths,
-                ) { _, _, gain -> gain }.collect { gain ->
+                    settings.lbToken,
+                ) { _, _, gain, token -> gain to token }.collect { (gain, token) ->
                     gainProcessor.gainDb = gain / 10f
+                    com.djassemb00.alphamusic.data.repository.Scrobbler.token = token
                     mediaSession?.setCustomLayout(notificationButtons())
                 }
             }

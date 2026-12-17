@@ -70,6 +70,10 @@ class SettingsRepository(context: Context) {
     private val _gainTenths = MutableStateFlow(prefs.getInt(KEY_GAIN, 0))
     val gainTenths: StateFlow<Int> = _gainTenths.asStateFlow()
 
+    /** ListenBrainz token (R34); blank = scrobbling off. */
+    private val _lbToken = MutableStateFlow(prefs.getString(KEY_LB_TOKEN, "") ?: "")
+    val lbToken: StateFlow<String> = _lbToken.asStateFlow()
+
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
         _themeMode.value = mode
@@ -141,6 +145,11 @@ class SettingsRepository(context: Context) {
         _gainTenths.value = clamped
     }
 
+    fun setLbToken(token: String) {
+        prefs.edit().putString(KEY_LB_TOKEN, token).apply()
+        _lbToken.value = token
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -160,5 +169,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_NOTIF_SHUFFLE = "notif_shuffle"
         private const val KEY_NOTIF_REPEAT = "notif_repeat"
         private const val KEY_GAIN = "gain_tenths"
+        private const val KEY_LB_TOKEN = "listenbrainz_token"
     }
 }
