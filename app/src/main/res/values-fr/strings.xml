@@ -288,4 +288,6 @@
     <!-- R34: ListenBrainz scrobbling -->
     <string name="scrobble_section">Scrobbling</string>
     <string name="scrobble_desc">Envoyez votre historique d\'écoute à ListenBrainz — créez un compte gratuit, ouvrez Settings → Applications, créez un token et collez-le ici. La lecture n\'est jamais perturbée : les requêtes tournent en arrière-plan et les échecs sont ignorés.</string>
+    <!-- R35: DSP equalizer -->
+    <string name="eq_width">Largeur</string>
 </resources>

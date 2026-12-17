@@ -1,7 +1,6 @@
 package com.djassemb00.alphamusic.playback
 
 import android.content.Context
-import android.media.audiofx.Equalizer
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,78 +22,114 @@ data class EqualizerState(
     /** Index into [presetNames], or -1 for a custom curve. */
     val activePreset: Int = -1,
     val bands: List<EqBand> = emptyList(),
+    /** Stereo width in permille:1000 = normal,0 = mono,2000 = extra wide. */
+    val width: Int = 1000,
 )
 
 /**
- * Process-wide bridge between the playback service (which owns the audio
- * session) and the UI. Attaches a platform [Equalizer] effect to the
- * player's audio session and persists the user's settings.
+ * R35 — process-wide bridge between the UI and the in-house DSP
+ * ([EqualizerAudioProcessor]).
+ *
+ * Replaces the platform `android.media.audiofx.Equalizer`: the levels are
+ * persisted under the same preferences as before (enabled / preset /
+ * bands) and mirrored into [dspEnabled] + [dspGainsMb], which the audio
+ * processor re-reads on every buffer — changes are audible live. The DSP
+ * is always available (unlike the platform effect), so [EqualizerState.available]
+ * is now unconditionally true.
  */
 object EqualizerManager {
 
     private const val PREFS = "alpha_equalizer"
-    private val lock = Any()
+    private const val MIN_MB = -1500
+    private const val MAX_MB = 1500
+
+    /** MilliBel levels of the10 bands; read per buffer by the processor. */
+    @Volatile
+    var dspGainsMb: IntArray = IntArray(EqualizerAudioProcessor.BANDS)
+
+    /** Read per buffer by the processor. */
+    @Volatile
+    var dspEnabled: Boolean = false
+
+    /** Stereo width in permille; read per buffer by the processor. */
+    @Volatile
+    var dspWidthPermille: Int = 1000
+
     private var appContext: Context? = null
-    private var equalizer: Equalizer? = null
 
     private val _state = MutableStateFlow(EqualizerState())
     val state: StateFlow<EqualizerState> = _state.asStateFlow()
 
+    /** Fixed graphic-EQ centre frequencies, Hz. */
+    private val frequencies = intArrayOf(31, 62, 125, 250, 500, 1000, 2000, 4000, 8000, 16000)
+    private val freqLabels = arrayOf(
+        "31 Hz", "62 Hz", "125 Hz", "250 Hz", "500 Hz",
+        "1 kHz", "2 kHz", "4 kHz", "8 kHz", "16 kHz",
+    )
+
+    /** Built-in presets in milliBels (±100 = ±1 dB). */
+    private val presetNames = listOf(
+        "Flat", "Pop", "Rock", "Jazz", "Classical",
+        "Dance", "Bass Boost", "Treble Boost", "Vocal", "Electronic",
+    )
+    private val presets: List<IntArray> = listOf(
+        intArrayOf(0, 0, 0, 0, 0, 0, 0, 0, 0, 0),
+        intArrayOf(-100, 200, 400, 400, 200, 0, -100, -100, -100, -100),
+        intArrayOf(400, 300, 100, 0, -100, -100, 0, 200, 300, 400),
+        intArrayOf(300, 200, 0, 100, -100, -100, 0, 100, 200, 300),
+        intArrayOf(400, 300, 0, 0, -100, -100, 0, 0, 200, 300),
+        intArrayOf(500, 400, 100, 0, 0, 0, -100, -100, 300, 400),
+        intArrayOf(600, 500, 300, 100, 0, 0, 0, 0, 0, 0),
+        intArrayOf(0, 0, 0, 0, 0, 100, 300, 500, 600, 600),
+        intArrayOf(-100, -100, 0, 200, 400, 400, 300, 100, 0, -100),
+        intArrayOf(500, 400, 100, 0, -100, -100, 100, 0, 300, 500),
+    )
+
     fun init(context: Context) {
         appContext = context.applicationContext
+        loadFromPrefs()
         publish()
     }
 
-    fun attach(audioSessionId: Int) {
-        synchronized(lock) {
-            releaseLocked()
-            if (audioSessionId != 0) { // C.AUDIO_SESSION_ID_UNSET
-                runCatching {
-                    val eq = Equalizer(0, audioSessionId)
-                    equalizer = eq
-                    applyPreferencesLocked(eq)
-                }.onFailure { equalizer = null }
-            }
-            publish()
-        }
-    }
-
+    /** Kept for call-site compatibility — the DSP lives in the sink chain. */
     fun detach() {
-        synchronized(lock) {
-            releaseLocked()
-            publish()
-        }
+        // Nothing to release: EqualizerAudioProcessor is always attached.
     }
 
     fun setEnabled(enabled: Boolean) {
-        synchronized(lock) {
-            prefs()?.edit()?.putBoolean("enabled", enabled)?.apply()
-            runCatching { equalizer?.enabled = enabled }
-            publish()
-        }
+        prefs()?.edit()?.putBoolean("enabled", enabled)?.apply()
+        dspEnabled = enabled
+        publish()
+    }
+
+    fun setWidth(permille: Int) {
+        val clamped = permille.coerceIn(0, 2000)
+        prefs()?.edit()?.putInt("width", clamped)?.apply()
+        dspWidthPermille = clamped
+        publish()
     }
 
     fun setPreset(index: Int) {
-        synchronized(lock) {
-            prefs()?.edit()?.putInt("preset", index)?.remove("bands")?.apply()
-            runCatching { equalizer?.usePreset(index.toShort()) }
-            publish()
-        }
+        val preset = presets.getOrNull(index) ?: return
+        prefs()?.edit()?.putInt("preset", index)?.remove("bands")?.apply()
+        dspGainsMb = preset.copyOf()
+        publish()
     }
 
     fun setBandLevel(band: Short, level: Int) {
-        synchronized(lock) {
-            runCatching { equalizer?.setBandLevel(band, level.toShort()) }
-            val updated = _state.value.bands.map {
-                if (it.index == band) it.copy(level = level) else it
-            }
-            val encoded = updated.joinToString(",") { "${it.index}:${it.level}" }
-            prefs()?.edit()
-                ?.putInt("preset", -1)
-                ?.putString("bands", encoded)
-                ?.apply()
-            publish()
+        val clamped = level.coerceIn(MIN_MB, MAX_MB)
+        val updated = dspGainsMb.copyOf()
+        if (band in 0 until updated.size) {
+            updated[band.toInt()] = clamped
         }
+        dspGainsMb = updated
+        val encoded = updated.mapIndexedNotNull { i, v -> if (v != 0) "$i:$v" else null }
+            .joinToString(",")
+        prefs()?.edit()
+            ?.putInt("preset", -1)
+            ?.putString("bands", encoded)
+            ?.apply()
+        publish()
     }
 
     // ------------------------------------------------------------- private
@@ -102,74 +137,51 @@ object EqualizerManager {
     private fun prefs() =
         appContext?.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
 
-    private fun releaseLocked() {
-        equalizer?.let { runCatching { it.release() } }
-        equalizer = null
-    }
-
-    private fun applyPreferencesLocked(eq: Equalizer) {
+    private fun loadFromPrefs() {
         val p = prefs() ?: return
-        runCatching { eq.enabled = p.getBoolean("enabled", false) }
+        dspEnabled = p.getBoolean("enabled", false)
+        dspWidthPermille = p.getInt("width", 1000).coerceIn(0, 2000)
         val bands = p.getString("bands", null)
+        val gains = IntArray(EqualizerAudioProcessor.BANDS)
         if (!bands.isNullOrBlank()) {
             bands.split(',').forEach { pair ->
                 val parts = pair.split(':')
                 if (parts.size == 2) {
-                    runCatching {
-                        eq.setBandLevel(parts[0].toShort(), parts[1].toShort())
+                    val idx = parts[0].toIntOrNull()
+                    val v = parts[1].toIntOrNull()
+                    if (idx != null && idx in gains.indices && v != null) {
+                        gains[idx] = v.coerceIn(MIN_MB, MAX_MB)
                     }
                 }
             }
         } else {
             val preset = p.getInt("preset", -1)
-            if (preset in 0 until eq.numberOfPresets) {
-                runCatching { eq.usePreset(preset.toShort()) }
+            if (preset in presets.indices) {
+                presets[preset].copyInto(gains)
             }
         }
+        dspGainsMb = gains
     }
 
     private fun publish() {
-        val eq = equalizer
-        val p = prefs()
-        val enabled = p?.getBoolean("enabled", false) ?: false
-        val activePreset = p?.getInt("preset", -1) ?: -1
-        if (eq == null) {
-            _state.value = EqualizerState(
-                available = false,
-                enabled = enabled,
-                activePreset = activePreset,
+        val gains = dspGainsMb
+        val preset = prefs()?.getInt("preset", -1) ?: -1
+        val bands = frequencies.indices.map { i ->
+            EqBand(
+                index = i.toShort(),
+                freqLabel = freqLabels[i],
+                level = gains.getOrElse(i) { 0 },
+                minLevel = MIN_MB,
+                maxLevel = MAX_MB,
             )
-            return
         }
-        val range = runCatching { eq.bandLevelRange }.getOrDefault(shortArrayOf(0, 0))
-        val min = range.getOrElse(0) { 0 }.toInt()
-        val max = range.getOrElse(1) { 0 }.toInt()
-        val bands = runCatching {
-            (0 until eq.numberOfBands).map { i ->
-                val s = i.toShort()
-                EqBand(
-                    index = s,
-                    freqLabel = freqLabel(runCatching { eq.getCenterFreq(s) }.getOrDefault(0)),
-                    level = runCatching { eq.getBandLevel(s) }.getOrDefault(0).toInt(),
-                    minLevel = min,
-                    maxLevel = max,
-                )
-            }
-        }.getOrDefault(emptyList())
-        val presetNames = runCatching {
-            (0 until eq.numberOfPresets).map { i -> eq.getPresetName(i.toShort()) }
-        }.getOrDefault(emptyList())
         _state.value = EqualizerState(
             available = true,
-            enabled = enabled,
+            enabled = dspEnabled,
             presetNames = presetNames,
-            activePreset = activePreset,
+            activePreset = if (preset in presetNames.indices) preset else -1,
             bands = bands,
+            width = dspWidthPermille,
         )
-    }
-
-    private fun freqLabel(milliHz: Int): String {
-        val hz = milliHz / 1000
-        return if (hz >= 1000) "${hz / 1000} kHz" else "$hz Hz"
     }
 }

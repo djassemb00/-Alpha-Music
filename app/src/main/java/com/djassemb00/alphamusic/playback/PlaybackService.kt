@@ -67,6 +67,7 @@ class PlaybackService : MediaLibraryService() {
 
     /** Shared with the audio sink so the settings slider applies live (R33). */
     private val gainProcessor = GainAudioProcessor()
+    private val eqProcessor = EqualizerAudioProcessor()
 
     override fun onCreate() {
         super.onCreate()
@@ -96,7 +97,7 @@ class PlaybackService : MediaLibraryService() {
                         .setEnableAudioTrackPlaybackParams(
                             enableAudioOutputPlaybackParameters,
                         )
-                        .setAudioProcessors(arrayOf(gainProcessor))
+                        .setAudioProcessors(arrayOf(eqProcessor, gainProcessor))
                         .build()
             })
             .build()
@@ -106,11 +107,8 @@ class PlaybackService : MediaLibraryService() {
                 eventTime: AnalyticsListener.EventTime,
                 audioSessionId: Int,
             ) {
-                if (audioSessionId != C.AUDIO_SESSION_ID_UNSET) {
-                    EqualizerManager.attach(audioSessionId)
-                } else {
-                    EqualizerManager.detach()
-                }
+                // R35: the equalizer runs in the sink chain
+                // (EqualizerAudioProcessor); no session effect to attach.
             }
         })
 

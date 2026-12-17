@@ -288,4 +288,6 @@
     <!-- R34: ListenBrainz scrobbling -->
     <string name="scrobble_section">التنقيب (Scrobbling)</string>
     <string name="scrobble_desc">أرسل سجل استماعك إلى ListenBrainz — أنشئ حسابًا مجانيًا، افتح «Settings ← Applications»، أنشئ رمزًا (Token) والصقه هنا. لا يُؤثر ذلك على التشغيل: الطلبات تعمل في الخلفية ويُتجاهل أي فشل.</string>
+    <!-- R35: DSP equalizer -->
+    <string name="eq_width">عرض الصوت</string>
 </resources>

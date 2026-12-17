@@ -101,6 +101,26 @@ fun EqualizerDialog(onDismiss: () -> Unit) {
                                 )
                             }
                         }
+                        Spacer(Modifier.height(8.dp))
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                text = stringResource(R.string.eq_width),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.width(56.dp),
+                            )
+                            Slider(
+                                value = state.width.toFloat(),
+                                onValueChange = { EqualizerManager.setWidth(it.toInt()) },
+                                valueRange = 0f..2000f,
+                                modifier = Modifier.weight(1f),
+                            )
+                            Text(
+                                text = "${state.width / 10}%",
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
                     }
                 }
             }

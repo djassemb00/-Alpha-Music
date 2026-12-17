@@ -5,7 +5,9 @@ import androidx.media3.common.audio.AudioProcessor.AudioFormat
 import androidx.media3.common.audio.AudioProcessor.UnhandledAudioFormatException
 import androidx.media3.common.audio.BaseAudioProcessor
 import java.nio.ByteBuffer
+import kotlin.math.abs
 import kotlin.math.pow
+import kotlin.math.tanh
 
 /**
  * Manual pre-amp (R33): multiplies every PCM buffer by a fixed gain.
@@ -37,17 +39,43 @@ class GainAudioProcessor : BaseAudioProcessor() {
             val sampleCount = remaining / 2
             repeat(sampleCount) {
                 val sample = inputBuffer.getShort()
-                val scaled = (sample * linear).toInt()
-                    .coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
-                output.putShort(scaled.toShort())
+                val scaled = sample * linear
+                val out = if (linear > 1f && (scaled > SOFT_T || scaled < -SOFT_T)) {
+                    softClip(scaled, SOFT_T, SOFT_MAX)
+                } else {
+                    scaled
+                }.toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
+                output.putShort(out.toShort())
             }
         } else {
             val sampleCount = remaining / 4
             repeat(sampleCount) {
-                output.putFloat(inputBuffer.getFloat() * linear)
+                val s = inputBuffer.getFloat() * linear
+                output.putFloat(
+                    if (linear > 1f && abs(s) > FLOAT_T) softClip(s, FLOAT_T, 1f) else s,
+                )
             }
         }
         inputBuffer.position(inputBuffer.limit())
         output.flip()
+    }
+
+    /**
+     * R35 soft-knee limiter: only engaged while boosting (linear >1), so
+     * neutral or attenuating playback stays bit-transparent. C1-continuous
+     * tanh shaping above the knee — no hard-clipping edges.
+     */
+    private fun softClip(x: Float, threshold: Float, ceiling: Float): Float {
+        val a = abs(x)
+        val shaped = threshold + (ceiling - threshold) *
+            tanh((a - threshold) / (ceiling - threshold))
+        return if (x < 0) -shaped else shaped
+    }
+
+    companion object {
+        /**16-bit knee at ~−1.6 dBFS, float knee at −1.9 dBFS. */
+        private const val SOFT_T = 26214f
+        private const val SOFT_MAX = 32767f
+        private const val FLOAT_T = 0.8f
     }
 }
