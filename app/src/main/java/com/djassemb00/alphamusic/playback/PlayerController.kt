@@ -16,6 +16,7 @@ import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.model.Stream
+import com.djassemb00.alphamusic.data.repository.JamCenter
 import com.djassemb00.alphamusic.data.repository.Scrobbler
 import com.djassemb00.alphamusic.widget.AlphaMusicWidgetProvider
 import kotlinx.coroutines.CoroutineScope
@@ -422,6 +423,7 @@ class PlayerController(
         )
         _state.value = next
         Scrobbler.observe(next)
+        JamCenter.onPlayerState(next)
         com.djassemb00.alphamusic.data.tags.ReplayGainCache.onSongChanged(appContext, next.mediaId)
         // Keep the home screen widget in step with what is playing (#27).
         if (previous.isPlaying != next.isPlaying ||
@@ -445,6 +447,7 @@ class PlayerController(
                         durationMs = player.duration.takeIf { it > 0 } ?: current.durationMs,
                     )
                     Scrobbler.observe(_state.value)
+                    JamCenter.onPlayerState(_state.value)
                 }
             }
         } else if (!playing) {

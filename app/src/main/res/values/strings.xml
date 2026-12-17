@@ -331,4 +331,14 @@
     <string name="shared_no_songs">No songs yet</string>
     <string name="shared_signin_first">Sign in to use shared playlists</string>
     <string name="shared_add_hint">Add songs from any song menu → “Add to shared playlist”</string>
+
+    <!-- R42: Jam (listen together) -->
+    <string name="jam_section">Jam</string>
+    <string name="jam_create">Start a Jam</string>
+    <string name="jam_hosting">You\'re hosting</string>
+    <string name="jam_following">Following</string>
+    <string name="jam_leave">Leave</string>
+    <string name="jam_signin_first">Sign in to use Jam</string>
+    <string name="jam_empty">No active sessions</string>
+    <string name="jam_nothing_playing">Play something first</string>
 </resources>

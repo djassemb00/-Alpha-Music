@@ -331,4 +331,14 @@
     <string name="shared_no_songs">Ulac tizwin akk</string>
     <string name="shared_signin_first">Kcem gedden akken tseqdaceḍ tiberdanin beṭṭun</string>
     <string name="shared_add_hint">Rnu tizwin seg umuɣ n yal azenz — « Rnu tebdart beṭṭunt »</string>
+
+    <!-- R42: Jam (listen together) -->
+    <string name="jam_section">Jam</string>
+    <string name="jam_create">Rnu Jam</string>
+    <string name="jam_hosting">Kkeseḍ tawurt</string>
+    <string name="jam_following">Tettraɣ</string>
+    <string name="jam_leave">Ffeḍ</string>
+    <string name="jam_signin_first">Kcem gedden akken tseqdaceḍ Jam</string>
+    <string name="jam_empty">Ulac tawwinin yeddan</string>
+    <string name="jam_nothing_playing">Senqed aṛḍu ulawin</string>
 </resources>

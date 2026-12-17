@@ -331,4 +331,14 @@
     <string name="shared_no_songs">Pas encore de titres</string>
     <string name="shared_signin_first">Connectez-vous pour utiliser les listes partagées</string>
     <string name="shared_add_hint">Ajoutez depuis le menu d\'un titre → « Ajouter à une liste partagée »</string>
+
+    <!-- R42: Jam (listen together) -->
+    <string name="jam_section">Jam</string>
+    <string name="jam_create">Démarrer un Jam</string>
+    <string name="jam_hosting">Vous hébergez</string>
+    <string name="jam_following">Vous suivez</string>
+    <string name="jam_leave">Quitter</string>
+    <string name="jam_signin_first">Connectez-vous pour utiliser Jam</string>
+    <string name="jam_empty">Aucune session active</string>
+    <string name="jam_nothing_playing">Lancez d\'abord un titre</string>
 </resources>

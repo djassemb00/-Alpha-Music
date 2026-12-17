@@ -7,6 +7,7 @@ import com.djassemb00.alphamusic.data.repository.AccountRepository
 import com.djassemb00.alphamusic.data.repository.ArchiveRepository
 import com.djassemb00.alphamusic.data.repository.FavoritesRepository
 import com.djassemb00.alphamusic.data.repository.HistoryRepository
+import com.djassemb00.alphamusic.data.repository.JamCenter
 import com.djassemb00.alphamusic.data.repository.LiveFavoritesRepository
 import com.djassemb00.alphamusic.data.repository.LiveMusicRepository
 import com.djassemb00.alphamusic.data.repository.LyricsRepository
@@ -43,6 +44,10 @@ class AppContainer(context: Context) {
     val accountRepository = AccountRepository(appContext)
     val syncRepository = SyncRepository(accountRepository, database, musicRepository)
     val sharedPlaylistsRepository = SharedPlaylistsRepository(accountRepository)
+
+    init {
+        JamCenter.bindAccount(accountRepository)
+    }
     val connectivityObserver = ConnectivityObserver(appContext).also { it.start() }
     val offlineManager = OfflineManager(appContext, database.downloadDao(), connectivityObserver)
 

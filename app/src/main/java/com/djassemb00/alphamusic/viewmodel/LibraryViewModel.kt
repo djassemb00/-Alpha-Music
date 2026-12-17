@@ -329,6 +329,10 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
             if (container.accountRepository.isSignedIn) {
                 runCatching { container.syncRepository.syncFavorites() }
             }
+            // R42 — apply followed Jam states to the local player.
+            com.djassemb00.alphamusic.data.repository.JamCenter.attach { s ->
+                applyJamState(s)
+            }
         }
         // Load the online catalog as soon as the app starts.
         viewModelScope.launch { loadLive() }
@@ -350,6 +354,45 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
                     }
                 }
             }
+        }
+    }
+
+    /**
+     * R42 — applies a followed Jam state: starts the media when it
+     * changed (local match first, direct stream as fallback), toggles
+     * play/pause, and re-seeks when the drift exceeds2.5 s.
+     */
+    private fun applyJamState(
+        s: com.djassemb00.alphamusic.data.repository.JamCenter.JamSession,
+    ) {
+        val media = s.media ?: return
+        val current = playerController.state.value
+        val sameSong = current.title == media.title && current.artist == media.artist
+        if (sameSong) {
+            if (s.isPlaying != current.isPlaying) playerController.playPause()
+            val drift = kotlin.math.abs(current.positionMs - s.positionMs)
+            if (drift > 2_500L) playerController.seekTo(s.positionMs)
+            return
+        }
+        val local = songs.value.firstOrNull {
+            it.title.trim().equals(media.title.trim(), ignoreCase = true) &&
+                it.artist.trim().equals(media.artist.trim(), ignoreCase = true)
+        }
+        when {
+            local != null -> playerController.playSongs(listOf(local), 0)
+            !media.streamUrl.isNullOrBlank() -> playerController.playLiveSongs(
+                listOf(
+                    LiveSong(
+                        id = "jam-${media.title.hashCode()}",
+                        title = media.title,
+                        artist = media.artist,
+                        durationMs = 0L,
+                        artworkUrl = media.artworkUrl,
+                        streamUrl = media.streamUrl,
+                    ),
+                ),
+                0,
+            )
         }
     }
 

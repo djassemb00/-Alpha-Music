@@ -331,4 +331,14 @@
     <string name="shared_no_songs">لا أغانٍ بعد</string>
     <string name="shared_signin_first">سجّل الدخول لاستخدام القوائم المشتركة</string>
     <string name="shared_add_hint">أضف الأغاني من قائمة أي أغنية ← «أضف إلى قائمة مشتركة»</string>
+
+    <!-- R42: Jam (listen together) -->
+    <string name="jam_section">جلسة Jam</string>
+    <string name="jam_create">ابدأ جلسة Jam</string>
+    <string name="jam_hosting">أنت تستضيف الآن</string>
+    <string name="jam_following">تتابع الآن</string>
+    <string name="jam_leave">مغادرة</string>
+    <string name="jam_signin_first">سجّل الدخول لاستخدام Jam</string>
+    <string name="jam_empty">لا جلسات نشطة</string>
+    <string name="jam_nothing_playing">شغّل شيئًا أولًا</string>
 </resources>
