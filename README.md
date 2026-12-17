@@ -54,11 +54,11 @@ Audius online catalog, and internet radio in one Arabic-first, RTL-native UI.
 ```
 
 - **التوقيع (Release):** يقرأ `keystore/keystore.properties` + `keystore/release.p12`.
-  في CI تُستعاد هذه الملفات من Secrets (`ALPHAMUSIC_KEYSTORE_B64`,
+  الملفات موجودة محليًا للبناء فقط — **أُزيلت من المستودع ومن كل التاريخ** ولا تُرفع أبدًا.
+  في CI تُستعاد من Secrets (`ALPHAMUSIC_KEYSTORE_B64`,
   `ALPHAMUSIC_KEYSTORE_PASSWORD`, `ALPHAMUSIC_KEY_ALIAS`, `ALPHAMUSIC_KEY_PASSWORD`)
-  مع fallback للملف المتتبَّع ما دامت Secrets غير مضبوطة.
-  ⚠️ تحويل التوقيع الكامل إلى Secrets: أضف الـ4 Secrets يدويًا ثم أخبر المطوّر لإزالة
-  `keystore/` من المستودع ومسحه من التاريخ.
+  مع فحص صارم: يفشل البناء فورًا إذا غابت Secrets أو فُسِّد الملف
+  (لا توقيع debug صامت أبدًا).
 - لا مكتبات طرف ثالث للوسوم/الصوت: كل شيء خام (`HttpURLConnection` / `org.json` / Media3).
 
 ## 🔐 الخصوصية / Privacy
