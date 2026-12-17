@@ -290,4 +290,12 @@
     <string name="scrobble_desc">أرسل سجل استماعك إلى ListenBrainz — أنشئ حسابًا مجانيًا، افتح «Settings ← Applications»، أنشئ رمزًا (Token) والصقه هنا. لا يُؤثر ذلك على التشغيل: الطلبات تعمل في الخلفية ويُتجاهل أي فشل.</string>
     <!-- R35: DSP equalizer -->
     <string name="eq_width">عرض الصوت</string>
+
+    <!-- R37: local Daylist -->
+    <string name="daylist_section">خلطات اليوم</string>
+    <string name="daylist_morning">خلطة الصباح</string>
+    <string name="daylist_afternoon">خلطة بعد الظهر</string>
+    <string name="daylist_evening">خلطة المساء</string>
+    <string name="daylist_night">خلطة الليل</string>
+    <string name="daylist_refresh">يتجدد خلال اليوم</string>
 </resources>

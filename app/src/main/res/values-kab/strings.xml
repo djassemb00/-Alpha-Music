@@ -290,4 +290,12 @@
     <string name="scrobble_desc">Awwil amazaran n tizmilin-ik ar ListenBrainz — rnu akka awa azazlan, dreg «Settings → Applications», rnu token syin sɛed-iyi. Ur ibeddel ara tukkna: tisutin ḥayyant di deffir, ur tettwaqad ara tangalt ur tettwaččir ara.</string>
     <!-- R35: DSP equalizer -->
     <string name="eq_width">Teffa</string>
+
+    <!-- R37: local Daylist -->
+    <string name="daylist_section">Daylist</string>
+    <string name="daylist_morning">Mix n tayṛt</string>
+    <string name="daylist_afternoon">Mix n tisrut</string>
+    <string name="daylist_evening">Mix n ɛdam</string>
+    <string name="daylist_night">Mix n teghzut</string>
+    <string name="daylist_refresh">Adellem s wass</string>
 </resources>

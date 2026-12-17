@@ -43,6 +43,8 @@ import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WifiOff
+import com.djassemb00.alphamusic.data.analysis.DaylistGenerator
+import com.djassemb00.alphamusic.ui.components.DaylistCard
 import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -516,6 +518,34 @@ fun HomeScreen(
                                 onSelect = { mood = it },
                             )
                         }
+                        // R37 — local Daylist card (deterministic per slot).
+                        item(key = "daylist") {
+                            val allSongs by library.songs.collectAsState()
+                            val favIds by library.favoriteIds.collectAsState()
+                            val recentList by library.recentSongs.collectAsState()
+                            val slot = remember {
+                                DaylistGenerator.slotFor(System.currentTimeMillis())
+                            }
+                            val mix = remember(allSongs, favIds, recentList, slot) {
+                                DaylistGenerator.build(allSongs, favIds, recentList, slot)
+                            }
+                            val labelRes = when (slot) {
+                                0 -> R.string.daylist_morning
+                                1 -> R.string.daylist_afternoon
+                                2 -> R.string.daylist_evening
+                                else -> R.string.daylist_night
+                            }
+                            DaylistCard(
+                                slotLabel = stringResource(labelRes),
+                                trackCount = mix.size,
+                                onPlay = {
+                                    if (mix.isNotEmpty()) {
+                                        library.playerController.playSongs(mix)
+                                    }
+                                },
+                            )
+                        }
+
                         item(key = "list-header") {
                             SectionTitle(stringResource(R.string.section_recommended))
                         }

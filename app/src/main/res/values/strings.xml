@@ -290,4 +290,12 @@
     <string name="scrobble_desc">Send your listening history to ListenBrainz — create a free account, open Settings → Applications, create a token and paste it here. Playback is never disturbed: requests run in the background and failures are ignored.</string>
     <!-- R35: DSP equalizer -->
     <string name="eq_width">Width</string>
+
+    <!-- R37: local Daylist -->
+    <string name="daylist_section">Daylist</string>
+    <string name="daylist_morning">Morning mix</string>
+    <string name="daylist_afternoon">Afternoon mix</string>
+    <string name="daylist_evening">Evening mix</string>
+    <string name="daylist_night">Night mix</string>
+    <string name="daylist_refresh">Refreshes through the day</string>
 </resources>
