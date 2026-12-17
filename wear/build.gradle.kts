@@ -28,5 +28,5 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     // Watch ↔ phone data layer (R32).
-    implementation("com.google.android.gms:play-services-wearable:21.0.0")
+    implementation("com.google.android.gms:play-services-wearable:18.1.0")
 }
