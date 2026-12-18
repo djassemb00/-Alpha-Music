@@ -187,7 +187,6 @@ private data class NavTab(
 private val navTabs = listOf(
     NavTab(Routes.HOME, AlphaIcons.home, R.string.nav_home),
     NavTab(Routes.FAVORITES, AlphaIcons.favorites, R.string.nav_favorites),
-    NavTab(Routes.PLAYLISTS, AlphaIcons.playlists, R.string.nav_playlists),
     NavTab(Routes.HISTORY, AlphaIcons.history, R.string.nav_history),
     NavTab(Routes.OFFLINE, AlphaIcons.downloads, R.string.nav_downloads),
     NavTab(Routes.ACCOUNTS, AlphaIcons.account, R.string.nav_accounts),
@@ -736,9 +735,7 @@ private fun SideNavRail(
                         // Push the settings entry to the bottom of the rail.
                         Spacer(Modifier.weight(1f))
                     }
-                    val selected = currentRoute == tab.route ||
-                        (tab.route == Routes.PLAYLISTS &&
-                            currentRoute?.startsWith("playlist/") == true)
+                    val selected = currentRoute == tab.route
                     if (index == 0) {
                         CoachMark(
                             id = "coach_rail",
