@@ -112,7 +112,7 @@ fun ShortcutsGrid(
         Tile(R.string.nav_artists, Icons.Default.Person, "artists"),
         Tile(R.string.nav_albums, Icons.Default.Album, "albums"),
         Tile(R.string.nav_streams, Icons.Default.Public, "streams"),
-        Tile(R.string.radio_section, Icons.Default.Radio, "streams"),
+        Tile(R.string.nav_radio, Icons.Default.Radio, "radio"),
         Tile(R.string.podcast_section, Icons.Default.Podcasts, "podcasts"),
         Tile(R.string.shared_section, Icons.Default.Group, "shared_playlists"),
         Tile(R.string.jam_section, Icons.Default.People, "jam"),

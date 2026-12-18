@@ -186,7 +186,6 @@ private data class NavTab(
 /** Destinations of the vertical side rail (pinned to the right edge). */
 private val navTabs = listOf(
     NavTab(Routes.HOME, AlphaIcons.home, R.string.nav_home),
-    NavTab(Routes.RADIO, AlphaIcons.streams, R.string.nav_radio),
     NavTab(Routes.FAVORITES, AlphaIcons.favorites, R.string.nav_favorites),
     NavTab(Routes.PLAYLISTS, AlphaIcons.playlists, R.string.nav_playlists),
     NavTab(Routes.HISTORY, AlphaIcons.history, R.string.nav_history),
