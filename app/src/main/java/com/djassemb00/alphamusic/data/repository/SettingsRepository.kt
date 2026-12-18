@@ -197,17 +197,9 @@ class SettingsRepository(context: Context) {
         _autoBackupLast.value = ms
     }
 
-    // --- Updates folder, e.g. Google Drive (R57) --------------------------
-    private val _updateTree = MutableStateFlow(prefs.getString(KEY_UPDATE_TREE, "") ?: "")
-    val updateTree: StateFlow<String> = _updateTree.asStateFlow()
-
+    // --- Update checks from GitHub releases (R58/R59) ---------------------
     private val _updateLastCheck = MutableStateFlow(prefs.getLong(KEY_UPDATE_LAST, 0L))
     val updateLastCheck: StateFlow<Long> = _updateLastCheck.asStateFlow()
-
-    fun setUpdateTree(uri: String) {
-        prefs.edit().putString(KEY_UPDATE_TREE, uri).apply()
-        _updateTree.value = uri
-    }
 
     fun setUpdateLastCheck(ms: Long) {
         prefs.edit().putLong(KEY_UPDATE_LAST, ms).apply()
@@ -239,7 +231,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_SEEN_HINTS = "seen_coach_marks"
         private const val KEY_AUTO_BACKUP_TREE = "auto_backup_tree_uri"
         private const val KEY_AUTO_BACKUP_LAST = "auto_backup_last_ms"
-        private const val KEY_UPDATE_TREE = "update_tree_uri"
         private const val KEY_UPDATE_LAST = "update_last_check_ms"
     }
 }

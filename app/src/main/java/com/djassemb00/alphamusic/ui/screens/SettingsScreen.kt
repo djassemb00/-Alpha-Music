@@ -1,8 +1,6 @@
 package com.djassemb00.alphamusic.ui.screens
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
-import com.djassemb00.alphamusic.data.update.DriveUpdater
+import com.djassemb00.alphamusic.data.update.UpdateChecker
 import com.djassemb00.alphamusic.ui.components.CoachMark
 import com.djassemb00.alphamusic.ui.components.CoachSide
 import androidx.compose.foundation.border
@@ -777,27 +775,8 @@ CoachMark(
             }
 
             Spacer(Modifier.padding(6.dp))
-            // --- App updates from a picked Drive folder (R57) ----------
+            // --- App updates (R58: GitHub self-update; R59: no Drive) ---
             val updateScope = rememberCoroutineScope()
-            val updateTreeLauncher = rememberLauncherForActivityResult(
-                contract = ActivityResultContracts.OpenDocumentTree(),
-            ) { uri ->
-                if (uri != null) {
-                    val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                    runCatching {
-                        context.contentResolver.takePersistableUriPermission(uri, flags)
-                    }
-                    settings.setUpdateTree(uri.toString())
-                    updateScope.launch {
-                        if (!DriveUpdater.checkNow(context, settings)) {
-                            android.widget.Toast.makeText(
-                                context, R.string.update_none, android.widget.Toast.LENGTH_SHORT,
-                            ).show()
-                        }
-                    }
-                }
-            }
             SectionLabel(stringResource(R.string.updates_section))
 
             Surface(
@@ -806,27 +785,16 @@ CoachMark(
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    val updateTree by settings.updateTree.collectAsState()
                     Text(
                         text = stringResource(R.string.update_auto_on),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
-                    if (updateTree.isNotEmpty()) {
-                        Text(
-                            text = stringResource(R.string.update_ready),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        TextButton(onClick = { updateTreeLauncher.launch(null) }) {
-                            Text(stringResource(R.string.update_pick))
-                        }
                         TextButton(
                             onClick = {
                                 updateScope.launch {
-                                    if (!DriveUpdater.checkNow(context, settings)) {
+                                    if (!UpdateChecker.checkNow(context, settings)) {
                                         android.widget.Toast.makeText(
                                             context, R.string.update_none,
                                             android.widget.Toast.LENGTH_SHORT,

@@ -102,7 +102,7 @@ import com.djassemb00.alphamusic.ui.theme.AlphaMusicTheme
 import com.djassemb00.alphamusic.util.audioPermission
 import com.djassemb00.alphamusic.util.notificationPermissionOrNull
 import androidx.core.util.Consumer
-import com.djassemb00.alphamusic.data.update.DriveUpdater
+import com.djassemb00.alphamusic.data.update.UpdateChecker
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
 
@@ -226,7 +226,7 @@ private fun AppRoot() {
                 library.autoBackupIfDue()
             }
             if (event == androidx.lifecycle.Lifecycle.Event.ON_START) {
-                DriveUpdater.checkIfDue(
+                UpdateChecker.checkIfDue(
                     lifecycleContext.applicationContext,
                     (lifecycleContext.applicationContext as AlphaMusicApp)
                         .container.settingsRepository,
@@ -250,22 +250,22 @@ private fun AppRoot() {
     val nightEndMin by settings.nightEndMin.collectAsState()
 
     // New Drive update available (R57): offer install once discovered.
-    val pendingUpdate by DriveUpdater.pending.collectAsState()
+    val pendingUpdate by UpdateChecker.pending.collectAsState()
     pendingUpdate?.let { found ->
         AlertDialog(
-            onDismissRequest = { DriveUpdater.pending.value = null },
+            onDismissRequest = { UpdateChecker.pending.value = null },
             title = { Text(stringResource(R.string.update_found_title)) },
             text = { Text(stringResource(R.string.update_found_msg, found.name)) },
             confirmButton = {
                 TextButton(onClick = {
-                    DriveUpdater.pending.value = null
-                    DriveUpdater.installAsync(lifecycleContext, found)
+                    UpdateChecker.pending.value = null
+                    UpdateChecker.installAsync(lifecycleContext, found)
                 }) {
                     Text(stringResource(R.string.update_install))
                 }
             },
             dismissButton = {
-                TextButton(onClick = { DriveUpdater.pending.value = null }) {
+                TextButton(onClick = { UpdateChecker.pending.value = null }) {
                     Text(stringResource(R.string.cancel))
                 }
             },

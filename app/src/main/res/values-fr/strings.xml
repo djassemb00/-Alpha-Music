@@ -381,11 +381,9 @@
     <string name="auto_backup_hint">Choisissez un dossier (Drive ou local) une fois — AlphaMusic-backup.json est écrit automatiquement à chaque sortie de l\'app.</string>
     <string name="shared_create_failed">Impossible de créer la playlist partagée</string>
     <string name="updates_section">Mises à jour de l\'app</string>
-    <string name="update_ready">Dossier des mises à jour activé ✓</string>
-    <string name="update_pick">Choisir le dossier des mises à jour</string>
     <string name="update_check">Vérifier les mises à jour</string>
     <string name="update_none">Pas de mise à jour plus récente — à jour</string>
-    <string name="update_hint">Vérification auto à chaque lancement ; si trouvé, l\'app télécharge et installe. Le dossier Drive reste une source optionnelle.</string>
+    <string name="update_hint">Vérification auto à chaque lancement ; si trouvé, l\'app télécharge et installe en une touche.</string>
     <string name="update_found_title">Nouvelle mise à jour disponible</string>
     <string name="update_found_msg">« %1$s » trouvé dans le dossier des mises à jour — télécharger et installer ?</string>
     <string name="update_install">Télécharger et installer</string>
