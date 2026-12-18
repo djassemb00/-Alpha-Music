@@ -223,7 +223,6 @@ private fun AppRoot() {
     // Auto backup (R55): refresh the picked Drive/local folder copy when
     // leaving the app, at most once every six hours.
     val lifecycleContext = LocalContext.current
-    val updatesScope = rememberCoroutineScope()
     DisposableEffect(Unit) {
         val owner = lifecycleContext as? androidx.lifecycle.LifecycleOwner
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -611,6 +610,8 @@ CoachMark(
             )
 }
 
+            val railContext = LocalContext.current
+            val railScope = rememberCoroutineScope()
             SideNavRail(
                 expanded = railExpanded,
                 currentRoute = currentRoute,
@@ -620,10 +621,10 @@ CoachMark(
                     if (UpdateChecker.pending.value != null) {
                         UpdateChecker.dialogOpen.value = true
                     } else {
-                        updatesScope.launch {
-                            if (!UpdateChecker.checkNow(lifecycleContext, settings)) {
+                        railScope.launch {
+                            if (!UpdateChecker.checkNow(railContext, settings)) {
                                 android.widget.Toast.makeText(
-                                    lifecycleContext,
+                                    railContext,
                                     R.string.update_none,
                                     android.widget.Toast.LENGTH_SHORT,
                                 ).show()
