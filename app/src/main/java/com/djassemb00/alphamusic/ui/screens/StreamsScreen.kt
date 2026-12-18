@@ -77,15 +77,11 @@ fun StreamsScreen(
     onOpenLiveArtist: (LiveSong) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val streams by library.streams.collectAsState()
     val live by library.live.collectAsState()
     val liveFavorites by library.liveFavorites.collectAsState()
     val recentLive by library.recentLive.collectAsState()
     val liveSource by library.liveSource.collectAsState()
-    val stations by library.stations.collectAsState()
-    val stationsLoading by library.stationsLoading.collectAsState()
     val isOnline by library.isOnline.collectAsState()
-    var stationQuery by remember { mutableStateOf("") }
 
     // Top played worldwide, derived from the trending payload (#13).
     val globalTop = remember(live.songs, live.query) {
@@ -99,23 +95,10 @@ fun StreamsScreen(
         }
     }
     val browsing = live.query.isBlank()
-    var addDialogOpen by remember { mutableStateOf(false) }
-    var streamToDelete by remember { mutableStateOf<Stream?>(null) }
 
     Scaffold(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_streams)) }) },
-        floatingActionButton = {
-CoachMark(
-    id = "coach_add_stream",
-    text = stringResource(R.string.coach_add_stream),
-    side = CoachSide.Bottom,
-) {
-            FloatingActionButton(onClick = { addDialogOpen = true }) {
-                Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_stream))
-            }
-}
-        },
     ) { padding ->
         LazyColumn(
             modifier = Modifier
@@ -329,114 +312,11 @@ CoachMark(
                 }
             }
 
-            // --------------------------------------------------- radio
-            item(key = "radio-header") {
-                SectionHeader(stringResource(R.string.radio_section))
-            }
-            if (streams.isEmpty()) {
-                item(key = "radio-empty") {
-                    EmptyState(
-                        title = stringResource(R.string.streams_empty_title),
-                        text = stringResource(R.string.streams_empty_text),
-                        modifier = Modifier.height(260.dp),
-                    )
-                }
-            } else {
-                items(streams, key = { "stream-${it.id}" }) { stream ->
-                    StreamRow(
-                        stream = stream,
-                        isPlaying = playback.mediaId == "stream-${stream.id}" && playback.isPlaying,
-                        onPlay = { library.playerController.playStream(stream) },
-                        onDelete = { streamToDelete = stream },
-                    )
-                }
-            }
-
-            // -------------------------------------- world stations (R12)
-            item(key = "stations-header") {
-                SectionHeader(stringResource(R.string.world_stations))
-            }
-            if (isOnline) {
-                item(key = "stations-search") {
-                    OutlinedTextField(
-                        value = stationQuery,
-                        onValueChange = {
-                            stationQuery = it
-                            library.onStationQueryChange(it)
-                        },
-                        placeholder = { Text(stringResource(R.string.station_search_hint)) },
-                        leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
-                        singleLine = true,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                }
-            }
-            if (stationsLoading) {
-                item(key = "stations-loading") {
-                    LinearProgressIndicator(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-            }
-            if (stationQuery.isNotBlank() && !stationsLoading && stations.isEmpty()) {
-                item(key = "stations-empty") {
-                    Text(
-                        text = stringResource(R.string.stations_empty),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                }
-            }
-            items(stations, key = { "st-${it.url}" }) { station ->
-                StationRow(
-                    station = station,
-                    onPlay = {
-                        library.playerController.playStream(
-                            Stream(
-                                id = station.url.hashCode().toLong(),
-                                name = station.name,
-                                url = station.url,
-                                isPreset = false,
-                            ),
-                        )
-                    },
-                    onAdd = { library.addStream(station.name, station.url) },
-                )
-            }
         }
     }
-
-    if (addDialogOpen) {
-        AddStreamDialog(
-            onDismiss = { addDialogOpen = false },
-            onSave = { name, url ->
-                library.addStream(name, url)
-                addDialogOpen = false
-            },
-        )
-    }
-
-    streamToDelete?.let { stream ->
-        ConfirmDialog(
-            title = stringResource(R.string.delete_stream),
-            text = stream.url,
-            confirmLabel = stringResource(R.string.delete),
-            onConfirm = {
-                library.deleteStream(stream)
-                streamToDelete = null
-            },
-            onDismiss = { streamToDelete = null },
-        )
-    }
 }
-
 @Composable
-private fun SectionHeader(text: String, modifier: Modifier = Modifier) {
+fun SectionHeader(text: String, modifier: Modifier = Modifier) {
     Text(
         text = text,
         style = MaterialTheme.typography.titleLarge,
@@ -485,7 +365,7 @@ private fun LiveSectionHeader(
 }
 
 @Composable
-private fun StreamRow(
+fun StreamRow(
     stream: Stream,
     isPlaying: Boolean,
     onPlay: () -> Unit,
@@ -591,7 +471,7 @@ private fun StreamRow(
 }
 
 @Composable
-private fun AddStreamDialog(
+fun AddStreamDialog(
     onDismiss: () -> Unit,
     onSave: (name: String, url: String) -> Unit,
 ) {
@@ -653,7 +533,7 @@ private fun AddStreamDialog(
 
 /** One world-station result: name, meta info, save + play actions (R12). */
 @Composable
-private fun StationRow(
+fun StationRow(
     station: RadioStation,
     onPlay: () -> Unit,
     onAdd: () -> Unit,
@@ -722,4 +602,4 @@ private fun StationRow(
     }
 }
 
-private fun hostOf(url: String): String = runCatching { URI(url.trim()).host ?: url }.getOrDefault(url)
+fun hostOf(url: String): String = runCatching { URI(url.trim()).host ?: url }.getOrDefault(url)

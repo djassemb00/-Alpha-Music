@@ -5,6 +5,7 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Taghzit</string>
     <string name="nav_streams">Direct</string>
+    <string name="nav_radio">Aradju</string>
     <string name="nav_favorites">Tayrin</string>
     <string name="nav_playlists">Tibratin</string>
     <string name="nav_artists">Imduḥen</string>

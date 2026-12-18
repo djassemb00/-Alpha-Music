@@ -5,6 +5,7 @@
     <!-- Bottom navigation -->
     <string name="nav_home">الرئيسية</string>
     <string name="nav_streams">مباشر</string>
+    <string name="nav_radio">الراديو</string>
     <string name="nav_favorites">المفضلة</string>
     <string name="nav_playlists">قوائم التشغيل</string>
     <string name="nav_artists">الفنانون</string>

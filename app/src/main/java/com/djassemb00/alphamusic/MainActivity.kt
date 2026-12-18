@@ -99,6 +99,7 @@ import com.djassemb00.alphamusic.ui.screens.OfflineScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistDetailScreen
 import com.djassemb00.alphamusic.ui.screens.PlaylistsScreen
 import com.djassemb00.alphamusic.ui.screens.PodcastsScreen
+import com.djassemb00.alphamusic.ui.screens.RadioScreen
 import com.djassemb00.alphamusic.ui.screens.SettingsScreen
 import com.djassemb00.alphamusic.ui.screens.SharedPlaylistsScreen
 import com.djassemb00.alphamusic.ui.screens.StreamsScreen
@@ -185,7 +186,7 @@ private data class NavTab(
 /** Destinations of the vertical side rail (pinned to the right edge). */
 private val navTabs = listOf(
     NavTab(Routes.HOME, AlphaIcons.home, R.string.nav_home),
-    NavTab(Routes.STREAMS, AlphaIcons.streams, R.string.nav_streams),
+    NavTab(Routes.RADIO, AlphaIcons.streams, R.string.nav_radio),
     NavTab(Routes.FAVORITES, AlphaIcons.favorites, R.string.nav_favorites),
     NavTab(Routes.PLAYLISTS, AlphaIcons.playlists, R.string.nav_playlists),
     NavTab(Routes.HISTORY, AlphaIcons.history, R.string.nav_history),
@@ -197,6 +198,7 @@ private val navTabs = listOf(
 private object Routes {
     const val HOME = "home"
     const val STREAMS = "streams"
+    const val RADIO = "radio"
     const val FAVORITES = "favorites"
     const val PLAYLISTS = "playlists"
     const val SETTINGS = "settings"
@@ -462,6 +464,13 @@ private fun AppContent(
                         library.openLiveArtist(song)
                         navController.navigate(Routes.LIVE_ARTIST)
                     },
+                )
+            }
+            composable(Routes.RADIO) {
+                RadioScreen(
+                    library = library,
+                    playback = playback,
+                    onOpenLive = { navController.navigate(Routes.STREAMS) },
                 )
             }
             composable(Routes.PODCASTS) {

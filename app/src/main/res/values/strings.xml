@@ -5,6 +5,7 @@
     <!-- Bottom navigation -->
     <string name="nav_home">Home</string>
     <string name="nav_streams">Live</string>
+    <string name="nav_radio">Radio</string>
     <string name="nav_favorites">Favorites</string>
     <string name="nav_playlists">Playlists</string>
     <string name="nav_artists">Artists</string>
