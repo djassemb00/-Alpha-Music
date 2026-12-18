@@ -82,6 +82,7 @@ import androidx.navigation.navArgument
 import com.djassemb00.alphamusic.data.repository.SettingsRepository
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.MiniPlayer
+import com.djassemb00.alphamusic.ui.screens.AccountsScreen
 import com.djassemb00.alphamusic.ui.screens.AlbumDetailScreen
 import com.djassemb00.alphamusic.ui.screens.AlbumsScreen
 import com.djassemb00.alphamusic.ui.screens.ArtistDetailScreen
