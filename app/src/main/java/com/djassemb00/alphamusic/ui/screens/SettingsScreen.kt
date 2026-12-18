@@ -808,33 +808,29 @@ CoachMark(
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     val updateTree by settings.updateTree.collectAsState()
                     Text(
-                        text = if (updateTree.isEmpty()) {
-                            stringResource(R.string.update_not_set)
-                        } else {
-                            stringResource(R.string.update_ready)
-                        },
+                        text = stringResource(R.string.update_auto_on),
                         style = MaterialTheme.typography.bodyMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    if (updateTree.isNotEmpty()) {
+                        Text(
+                            text = stringResource(R.string.update_ready),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = { updateTreeLauncher.launch(null) }) {
                             Text(stringResource(R.string.update_pick))
                         }
                         TextButton(
                             onClick = {
-                                if (updateTree.isEmpty()) {
-                                    android.widget.Toast.makeText(
-                                        context, R.string.update_not_set,
-                                        android.widget.Toast.LENGTH_SHORT,
-                                    ).show()
-                                } else {
-                                    updateScope.launch {
-                                        if (!DriveUpdater.checkNow(context, settings)) {
-                                            android.widget.Toast.makeText(
-                                                context, R.string.update_none,
-                                                android.widget.Toast.LENGTH_SHORT,
-                                            ).show()
-                                        }
+                                updateScope.launch {
+                                    if (!DriveUpdater.checkNow(context, settings)) {
+                                        android.widget.Toast.makeText(
+                                            context, R.string.update_none,
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
                                     }
                                 }
                             },

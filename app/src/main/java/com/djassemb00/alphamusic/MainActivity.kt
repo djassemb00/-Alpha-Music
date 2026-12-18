@@ -259,7 +259,7 @@ private fun AppRoot() {
             confirmButton = {
                 TextButton(onClick = {
                     DriveUpdater.pending.value = null
-                    DriveUpdater.install(lifecycleContext, found)
+                    DriveUpdater.installAsync(lifecycleContext, found)
                 }) {
                     Text(stringResource(R.string.update_install))
                 }

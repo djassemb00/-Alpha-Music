@@ -381,13 +381,13 @@
     <string name="auto_backup_hint">Fren akaram (Drive neɣ adabu) i tikelt — AlphaMusic-backup.json ittwara s wudem awurman ayet wayyet n ussneflu.</string>
     <string name="shared_create_failed">Ur yezmir ara ubnayen n tibrin beṭṭun</string>
     <string name="updates_section">Isnnufen n ussnfu</string>
-    <string name="update_not_set">Ur ittwakkes ara — fren akaram Drive yegber afaylu APK</string>
     <string name="update_ready">Akaram n ussnufen ittwakkes ✓</string>
     <string name="update_pick">Fren akaram n ussnufen</string>
     <string name="update_check">Seɣbeṛɣer ussnufen</string>
     <string name="update_none">Ula d ussnfu amaynut — teqqared akken ulacu</string>
-    <string name="update_hint">Rnu afaylu APK amaynut deg akaram (seg rikkilen n ussufu) ad-app iseknef useɣbel.</string>
+    <string name="update_hint">Aseɣbeṛ awurman di kull tnekla; ma yella, ad-app weɣli sakin ad-yenseg. Akaram Drive d afellay i yemusnaf nniḍen.</string>
     <string name="update_found_title">Am ussnfu amaynut yella</string>
     <string name="update_found_msg">Waqeɣ-d « %1$s » deg akaram n ussnufen — ad-tweɣliḍ neɣ ad-tnɣelḍ tura?</string>
     <string name="update_install">Weɣli sakin seɣbel</string>
+    <string name="update_auto_on">Aseɣbeṛ awurman ittwakkes — d-yettekn ussnfu n ussufu di kull tnekla</string>
 </resources>

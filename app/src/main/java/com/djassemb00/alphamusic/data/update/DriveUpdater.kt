@@ -7,12 +7,15 @@ import android.provider.DocumentsContract
 import androidx.core.content.FileProvider
 import com.djassemb00.alphamusic.data.repository.SettingsRepository
 import java.io.File
+import java.net.HttpURLConnection
+import java.net.URL
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 /**
  * R57 — in-app updater fed from a user-picked Google Drive folder (SAF).
@@ -31,6 +34,50 @@ object DriveUpdater {
     val pending = MutableStateFlow<Found?>(null)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    private const val RELEASES_LATEST =
+        "https://api.github.com/repos/djassemb00/-Alpha-Music/releases/latest"
+    private const val APK_NAME = "AlphaMusic.apk"
+
+    /**
+     * Newest release APK straight from GitHub (Vivi-style self-update):
+     * compares the asset's updated_at with the install time, so no
+     * version parsing is needed and re-installs never re-prompt.
+     */
+    fun findRemoteLatest(context: Context): Found? = runCatching {
+        val conn = URL(RELEASES_LATEST).openConnection() as HttpURLConnection
+        conn.connectTimeout = 8_000
+        conn.readTimeout = 8_000
+        conn.setRequestProperty("Accept", "application/vnd.github+json")
+        val body = conn.inputStream.use { it.bufferedReader().readText() }
+        conn.disconnect()
+        val assets = JSONObject(body).getJSONArray("assets")
+        var url: String? = null
+        var name = APK_NAME
+        var updated = 0L
+        for (i in 0 until assets.length()) {
+            val asset = assets.getJSONObject(i)
+            val assetName = asset.optString("name")
+            if (assetName.endsWith(".apk", ignoreCase = true)) {
+                val at = parseIso(asset.optString("updated_at"))
+                if (at > updated) {
+                    updated = at
+                    url = asset.optString("browser_download_url")
+                    name = assetName
+                }
+            }
+        }
+        val target = url ?: return null
+        val installedAt = context.packageManager
+            .getPackageInfo(context.packageName, 0).lastUpdateTime
+        if (updated > installedAt) Found(Uri.parse(target), name, updated) else null
+    }.getOrNull()
+
+    private fun parseIso(text: String): Long = runCatching {
+        java.text.SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", java.util.Locale.US)
+            .apply { timeZone = java.util.TimeZone.getTimeZone("UTC") }
+            .parse(text)?.time ?: 0L
+    }.getOrDefault(0L)
 
     /** Newest *.apk in the picked tree that is newer than the install. */
     fun findNewer(context: Context, tree: String): Found? = runCatching {
@@ -70,27 +117,40 @@ object DriveUpdater {
     suspend fun checkNow(context: Context, settings: SettingsRepository): Boolean {
         settings.setUpdateLastCheck(System.currentTimeMillis())
         val tree = settings.updateTree.value
-        if (tree.isEmpty()) return false
-        val found = withContext(Dispatchers.IO) { findNewer(context, tree) }
+        val found = withContext(Dispatchers.IO) {
+            findRemoteLatest(context)
+                ?: tree.takeIf { it.isNotEmpty() }?.let { findNewer(context, it) }
+        }
         pending.value = found
         return found != null
     }
 
-    /** Auto check on app start, at most once every24 hours. */
+    /** Auto check on app start (GitHub always, Drive folder if set). */
     fun checkIfDue(context: Context, settings: SettingsRepository) {
-        val tree = settings.updateTree.value
-        if (tree.isEmpty()) return
         val age = System.currentTimeMillis() - settings.updateLastCheck.value
         if (age < 24L * 60 * 60 * 1000) return
         settings.setUpdateLastCheck(System.currentTimeMillis())
-        scope.launch { pending.value = findNewer(context, tree) }
+        val tree = settings.updateTree.value
+        scope.launch {
+            pending.value = findRemoteLatest(context)
+                ?: tree.takeIf { it.isNotEmpty() }?.let { findNewer(context, it) }
+        }
+    }
+
+    /** Download + install off the main thread. */
+    fun installAsync(context: Context, found: Found) {
+        scope.launch { install(context, found) }
     }
 
     /** Copies the APK into cache and opens the system installer. */
     fun install(context: Context, found: Found): Boolean = runCatching {
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         val out = File(dir, found.name)
-        context.contentResolver.openInputStream(found.uri)?.use { input ->
+        val source = when (found.uri.scheme) {
+            "content", "file" -> context.contentResolver.openInputStream(found.uri)
+            else -> URL(found.uri.toString()).openStream()
+        }
+        source?.use { input ->
             out.outputStream().use { output -> input.copyTo(output) }
         } ?: return false
         val apkUri = FileProvider.getUriForFile(

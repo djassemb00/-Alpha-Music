@@ -381,13 +381,13 @@
     <string name="auto_backup_hint">اختر مجلد Google Drive مرة واحدة (أو مجلدًا محليًا) — سيُكتب AlphaMusic-backup.json تلقائيًا عند كل خروج من التطبيق.</string>
     <string name="shared_create_failed">تعذّر إنشاء القائمة المشتركة</string>
     <string name="updates_section">تحديثات التطبيق</string>
-    <string name="update_not_set">غير مفعّل — اختر مجلد Drive يحوي ملف APK</string>
     <string name="update_ready">مجلد التحديثات مفعّل ✓</string>
     <string name="update_pick">اختيار مجلد التحديثات</string>
     <string name="update_check">فحص التحديثات</string>
     <string name="update_none">لا يوجد تحديث أحدث — أنت على أحدث إصدار</string>
-    <string name="update_hint">ضع ملف APK الجديد في المجلد (من روابط الإصدارات) وسيعرض التطبيق التثبيت عند الفحص.</string>
+    <string name="update_hint">يُفحص تحديث جديد تلقائيًا عند كل تشغيل؛ وإن وجد، تنزّله ويثبّته التطبيق مباشرة. مجلد Drive اختياري كمصدر إضافي.</string>
     <string name="update_found_title">تحديث جديد متاح</string>
     <string name="update_found_msg">وجدت «%1$s» في مجلد التحديثات — تنزيله وتثبيته الآن؟</string>
     <string name="update_install">تنزيل وتثبيت</string>
+    <string name="update_auto_on">الفحص التلقائي مفعّل — يعرض التحديث عند كل تشغيل من إصدارات التطبيق</string>
 </resources>
