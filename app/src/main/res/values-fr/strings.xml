@@ -227,6 +227,8 @@
     <string name="offline_corrupt_hint">Certains fichiers sont endommagés — supprimez-les de la liste</string>
     <string name="tools_title">Outils de bibliothèque</string>
     <string name="analyze_all">Tout analyser</string>
+    <string name="tools_tab_analyze">Analyser</string>
+    <string name="tools_tab_organize">Organiser</string>
     <string name="analysis_progress">Analysés %1$d · reconnus %2$d · ignorés %3$d</string>
     <string name="analysis_idle">Pas encore analysé</string>
     <string name="rename_suggestions">Suggestions de renommage</string>

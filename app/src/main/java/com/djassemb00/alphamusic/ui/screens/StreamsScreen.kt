@@ -83,17 +83,6 @@ fun StreamsScreen(
     val liveSource by library.liveSource.collectAsState()
     val isOnline by library.isOnline.collectAsState()
 
-    // Top played worldwide, derived from the trending payload (#13).
-    val globalTop = remember(live.songs, live.query) {
-        if (live.query.isNotBlank()) {
-            emptyList()
-        } else {
-            live.songs
-                .filter { it.playCount > 0 }
-                .sortedByDescending { it.playCount }
-                .take(10)
-        }
-    }
     val browsing = live.query.isBlank()
 
     Scaffold(
@@ -238,25 +227,6 @@ CoachMark(
                             val index = liveFavorites.indexOfFirst { it.id == song.id }
                             library.playerController.playLiveSongs(
                                 liveFavorites,
-                                index.coerceAtLeast(0),
-                            )
-                        },
-                    )
-                }
-            }
-
-            // -------------------------------------- worldwide top carousel
-            if (globalTop.isNotEmpty()) {
-                item(key = "global-top-header") {
-                    SectionHeader(stringResource(R.string.global_top_played))
-                }
-                item(key = "global-top-row") {
-                    LiveCarousel(
-                        songs = globalTop,
-                        onClick = { song ->
-                            val index = globalTop.indexOfFirst { it.id == song.id }
-                            library.playerController.playLiveSongs(
-                                globalTop,
                                 index.coerceAtLeast(0),
                             )
                         },

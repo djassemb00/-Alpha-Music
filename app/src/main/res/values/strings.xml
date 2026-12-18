@@ -227,6 +227,8 @@
     <string name="offline_corrupt_hint">Some files look damaged — delete them from the list</string>
     <string name="tools_title">Library tools</string>
     <string name="analyze_all">Analyze all</string>
+    <string name="tools_tab_analyze">Analyze</string>
+    <string name="tools_tab_organize">Organize</string>
     <string name="analysis_progress">Analyzed %1$d · recognized %2$d · skipped %3$d</string>
     <string name="analysis_idle">Not analyzed yet</string>
     <string name="rename_suggestions">Rename suggestions</string>

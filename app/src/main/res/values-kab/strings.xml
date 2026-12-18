@@ -227,6 +227,8 @@
     <string name="offline_corrupt_hint">Kra n ifaylu ur ttwakksen ara — sfeḍ-ittan seg tawlist</string>
     <string name="tools_title">Imawalen n tebdit</string>
     <string name="analyze_all">Aḍen akk</string>
+    <string name="tools_tab_analyze">Aḍen</string>
+    <string name="tools_tab_organize">Smen</string>
     <string name="analysis_progress">%1$d itṭlekn · %2$d ttwasnen · %3$d dduɣal</string>
     <string name="analysis_idle">Ur yettḍerr ara</string>
     <string name="rename_suggestions">Ihnan n uḥellel n isem</string>

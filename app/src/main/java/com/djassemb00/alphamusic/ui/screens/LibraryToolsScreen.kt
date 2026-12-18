@@ -25,6 +25,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -70,6 +73,13 @@ fun LibraryToolsScreen(
         it.confidence >= RecognitionService.HIGH_THRESHOLD
     }
     var dupScanned by remember { mutableStateOf(false) }
+    var toolsTab by remember { mutableStateOf(0) }
+    val toolsTabs = listOf(
+        stringResource(R.string.tools_tab_analyze),
+        stringResource(R.string.tools_tab_organize),
+        stringResource(R.string.backup_section),
+        stringResource(R.string.more),
+    )
     var dupGroups by remember { mutableStateOf(emptyList<List<Song>>()) }
     var genres by remember { mutableStateOf(emptyList<String>()) }
     var selectedGenre by remember { mutableStateOf<String?>(null) }
@@ -103,13 +113,35 @@ fun LibraryToolsScreen(
             )
         },
     ) { padding ->
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
                 .padding(padding),
-            contentPadding = PaddingValues(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 4.dp),
+            ) {
+                toolsTabs.forEachIndexed { index, label ->
+                    SegmentedButton(
+                        selected = toolsTab == index,
+                        onClick = { toolsTab = index },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = toolsTabs.size,
+                        ),
+                    ) {
+                        Text(label)
+                    }
+                }
+            }
+            LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+            if (toolsTab == 0) {
             // --- Analysis pass ------------------------------------------------
             item {
                 Surface(
@@ -154,348 +186,8 @@ fun LibraryToolsScreen(
                 }
             }
 
-            // --- Folder browser (R25) ------------------------------------------
-            item {
-                Surface(
-                    onClick = onOpenFolders,
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(12.dp),
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.Folder,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.primary,
-                        )
-                        Text(
-                            text = stringResource(R.string.browse_folders),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.weight(1f),
-                        )
-                        Icon(
-                            imageVector = Icons.Default.KeyboardArrowRight,
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                }
             }
-
-            // --- Full backup (R29) ---------------------------------------------
-            item {
-                val context = androidx.compose.ui.platform.LocalContext.current
-                val exportLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.CreateDocument("application/json"),
-                ) { uri ->
-                    if (uri != null) {
-                        library.exportBackup(uri) { lists, favs ->
-                            val msg = if (lists < 0) {
-                                context.getString(R.string.backup_failed)
-                            } else {
-                                context.getString(R.string.backup_export_done, lists, favs)
-                            }
-                            android.widget.Toast
-                                .makeText(context, msg, android.widget.Toast.LENGTH_SHORT)
-                                .show()
-                        }
-                    }
-                }
-                val importLauncher = rememberLauncherForActivityResult(
-                    contract = ActivityResultContracts.OpenDocument(),
-                ) { uri ->
-                    if (uri != null) {
-                        library.importBackup(uri) { added, skipped ->
-                            val msg = if (added < 0) {
-                                context.getString(R.string.backup_failed)
-                            } else {
-                                context.getString(R.string.backup_import_result, added, skipped)
-                            }
-                            android.widget.Toast
-                                .makeText(context, msg, android.widget.Toast.LENGTH_SHORT)
-                                .show()
-                        }
-                    }
-                }
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Text(
-                            text = stringResource(R.string.backup_section),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(
-                                onClick = { exportLauncher.launch("AlphaMusic-backup.json") },
-                            ) {
-                                Text(stringResource(R.string.backup_export))
-                            }
-                            TextButton(
-                                onClick = {
-                                    importLauncher.launch(
-                                        arrayOf("application/json", "text/plain"),
-                                    )
-                                },
-                            ) {
-                                Text(stringResource(R.string.backup_import))
-                            }
-                        }
-                        Spacer(Modifier.height(12.dp))
-                        val autoTree by library.autoBackupTree.collectAsState()
-                        val autoLast by library.autoBackupLast.collectAsState()
-                        val treeLauncher = rememberLauncherForActivityResult(
-                            contract = ActivityResultContracts.OpenDocumentTree(),
-                        ) { uri ->
-                            if (uri != null) {
-                                val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
-                                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
-                                runCatching {
-                                    context.contentResolver.takePersistableUriPermission(uri, flags)
-                                }
-                                library.setAutoBackupTree(uri.toString())
-                                library.runAutoBackup(uri.toString()) { lists, favs ->
-                                    val msg = if (lists < 0) {
-                                        context.getString(R.string.backup_failed)
-                                    } else {
-                                        context.getString(R.string.backup_export_done, lists, favs)
-                                    }
-                                    android.widget.Toast.makeText(
-                                        context, msg, android.widget.Toast.LENGTH_SHORT,
-                                    ).show()
-                                }
-                            }
-                        }
-                        Text(
-                            text = stringResource(R.string.auto_backup_title),
-                            style = MaterialTheme.typography.titleSmall,
-                        )
-                        val status = stringResource(
-                            if (autoTree.isEmpty()) R.string.auto_backup_off
-                            else R.string.auto_backup_on,
-                        )
-                        val lastTxt = if (autoLast > 0) {
-                            " — " + context.getString(
-                                R.string.auto_backup_last,
-                                android.text.format.DateUtils.getRelativeTimeSpanString(autoLast),
-                            )
-                        } else {
-                            ""
-                        }
-                        Text(
-                            text = status + lastTxt,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = { treeLauncher.launch(null) }) {
-                                Text(
-                                    stringResource(
-                                        if (autoTree.isEmpty()) R.string.auto_backup_pick
-                                        else R.string.auto_backup_change,
-                                    ),
-                                )
-                            }
-                            if (autoTree.isNotEmpty()) {
-                                TextButton(
-                                    onClick = {
-                                        library.runAutoBackup { lists, favs ->
-                                            val msg = if (lists < 0) {
-                                                context.getString(R.string.backup_failed)
-                                            } else {
-                                                context.getString(
-                                                    R.string.backup_export_done, lists, favs,
-                                                )
-                                            }
-                                            android.widget.Toast.makeText(
-                                                context, msg, android.widget.Toast.LENGTH_SHORT,
-                                            ).show()
-                                        }
-                                    },
-                                ) {
-                                    Text(stringResource(R.string.auto_backup_now))
-                                }
-                                TextButton(onClick = { library.clearAutoBackupTree() }) {
-                                    Text(stringResource(R.string.auto_backup_stop))
-                                }
-                            }
-                        }
-                        Text(
-                            text = stringResource(R.string.auto_backup_hint),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.outline,
-                        )
-                    }
-                }
-            }
-
-            // --- Wake-up alarm (R30) --------------------------------------------
-            item {
-                val context = androidx.compose.ui.platform.LocalContext.current
-                var alarmOn by remember {
-                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.isEnabled(context))
-                }
-                var alarmMinute by remember {
-                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.minute(context))
-                }
-                var alarmPlaylistId by remember {
-                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.playlistId(context))
-                }
-                var showTimePicker by remember { mutableStateOf(false) }
-                var showPlaylistPicker by remember { mutableStateOf(false) }
-                val playlists by library.playlists.collectAsState()
-                val timeLabel = String.format("%02d:%02d", alarmMinute / 60, alarmMinute % 60)
-                val playlistLabel = playlists.firstOrNull { it.id == alarmPlaylistId }?.name
-                    ?: stringResource(R.string.alarm_playlist)
-
-                if (showTimePicker) {
-                    val timeState = androidx.compose.material3.rememberTimePickerState(
-                        initialHour = alarmMinute / 60,
-                        initialMinute = alarmMinute % 60,
-                        is24Hour = true,
-                    )
-                    androidx.compose.material3.AlertDialog(
-                        onDismissRequest = { showTimePicker = false },
-                        title = { Text(stringResource(R.string.alarm_time)) },
-                        text = { androidx.compose.material3.TimePicker(state = timeState) },
-                        confirmButton = {
-                            TextButton(
-                                onClick = {
-                                    alarmMinute = timeState.hour * 60 + timeState.minute
-                                    if (alarmOn) {
-                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
-                                            .set(context, alarmMinute, alarmPlaylistId)
-                                        val label = String.format(
-                                            "%02d:%02d",
-                                            alarmMinute / 60,
-                                            alarmMinute % 60,
-                                        )
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            context.getString(R.string.alarm_set, label),
-                                            android.widget.Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                    showTimePicker = false
-                                },
-                            ) { Text(stringResource(R.string.save)) }
-                        },
-                        dismissButton = {
-                            TextButton(onClick = { showTimePicker = false }) {
-                                Text(stringResource(R.string.cancel))
-                            }
-                        },
-                    )
-                }
-
-                if (showPlaylistPicker) {
-                    androidx.compose.material3.AlertDialog(
-                        onDismissRequest = { showPlaylistPicker = false },
-                        title = { Text(stringResource(R.string.alarm_playlist)) },
-                        text = {
-                            if (playlists.isEmpty()) {
-                                Text(stringResource(R.string.alarm_no_playlists))
-                            } else {
-                                androidx.compose.foundation.lazy.LazyColumn {
-                                    items(playlists, key = { it.id }) { p ->
-                                        TextButton(
-                                            onClick = {
-                                                alarmPlaylistId = p.id
-                                                if (alarmOn) {
-                                                    com.djassemb00.alphamusic.alarm.AlarmScheduler
-                                                        .set(context, alarmMinute, p.id)
-                                                }
-                                                showPlaylistPicker = false
-                                            },
-                                        ) { Text(p.name) }
-                                    }
-                                }
-                            }
-                        },
-                        confirmButton = {
-                            TextButton(onClick = { showPlaylistPicker = false }) {
-                                Text(stringResource(R.string.cancel))
-                            }
-                        },
-                    )
-                }
-
-                Surface(
-                    shape = MaterialTheme.shapes.medium,
-                    color = MaterialTheme.colorScheme.surfaceVariant,
-                    modifier = Modifier.fillMaxWidth(),
-                ) {
-                    Column(Modifier.padding(16.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) {
-                            Column(Modifier.weight(1f)) {
-                                Text(
-                                    text = stringResource(R.string.alarm_section),
-                                    style = MaterialTheme.typography.titleMedium,
-                                )
-                                Text(
-                                    text = "$timeLabel · $playlistLabel",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                            }
-                            Spacer(Modifier.height(4.dp))
-                            androidx.compose.material3.Switch(
-                                checked = alarmOn,
-                                onCheckedChange = { enable ->
-                                    if (enable &&
-                                        !com.djassemb00.alphamusic.alarm.AlarmScheduler
-                                            .canExact(context)
-                                    ) {
-                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
-                                            .requestExactPermission(context)
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            context.getString(R.string.alarm_exact_denied),
-                                            android.widget.Toast.LENGTH_SHORT,
-                                        ).show()
-                                    } else if (enable) {
-                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
-                                            .set(context, alarmMinute, alarmPlaylistId)
-                                        alarmOn = true
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            context.getString(R.string.alarm_set, timeLabel),
-                                            android.widget.Toast.LENGTH_SHORT,
-                                        ).show()
-                                    } else {
-                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
-                                            .clear(context)
-                                        alarmOn = false
-                                        android.widget.Toast.makeText(
-                                            context,
-                                            context.getString(R.string.alarm_cleared),
-                                            android.widget.Toast.LENGTH_SHORT,
-                                        ).show()
-                                    }
-                                },
-                            )
-                        }
-                        Spacer(Modifier.height(4.dp))
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            TextButton(onClick = { showTimePicker = true }) {
-                                Text(stringResource(R.string.alarm_time))
-                            }
-                            TextButton(onClick = { showPlaylistPicker = true }) {
-                                Text(stringResource(R.string.alarm_playlist))
-                            }
-                        }
-                    }
-                }
-            }
-
+            if (toolsTab == 1) {
             // --- Rename suggestions -------------------------------------------
             item {
                 Row(
@@ -721,7 +413,355 @@ fun LibraryToolsScreen(
                             .padding(vertical = 6.dp),
                     )
                 }
+            }            }
+            if (toolsTab == 2) {
+            // --- Full backup (R29) ---------------------------------------------
+            item {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                val exportLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.CreateDocument("application/json"),
+                ) { uri ->
+                    if (uri != null) {
+                        library.exportBackup(uri) { lists, favs ->
+                            val msg = if (lists < 0) {
+                                context.getString(R.string.backup_failed)
+                            } else {
+                                context.getString(R.string.backup_export_done, lists, favs)
+                            }
+                            android.widget.Toast
+                                .makeText(context, msg, android.widget.Toast.LENGTH_SHORT)
+                                .show()
+                        }
+                    }
+                }
+                val importLauncher = rememberLauncherForActivityResult(
+                    contract = ActivityResultContracts.OpenDocument(),
+                ) { uri ->
+                    if (uri != null) {
+                        library.importBackup(uri) { added, skipped ->
+                            val msg = if (added < 0) {
+                                context.getString(R.string.backup_failed)
+                            } else {
+                                context.getString(R.string.backup_import_result, added, skipped)
+                            }
+                            android.widget.Toast
+                                .makeText(context, msg, android.widget.Toast.LENGTH_SHORT)
+                                .show()
+                        }
+                    }
+                }
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Text(
+                            text = stringResource(R.string.backup_section),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(
+                                onClick = { exportLauncher.launch("AlphaMusic-backup.json") },
+                            ) {
+                                Text(stringResource(R.string.backup_export))
+                            }
+                            TextButton(
+                                onClick = {
+                                    importLauncher.launch(
+                                        arrayOf("application/json", "text/plain"),
+                                    )
+                                },
+                            ) {
+                                Text(stringResource(R.string.backup_import))
+                            }
+                        }
+                        Spacer(Modifier.height(12.dp))
+                        val autoTree by library.autoBackupTree.collectAsState()
+                        val autoLast by library.autoBackupLast.collectAsState()
+                        val treeLauncher = rememberLauncherForActivityResult(
+                            contract = ActivityResultContracts.OpenDocumentTree(),
+                        ) { uri ->
+                            if (uri != null) {
+                                val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                                runCatching {
+                                    context.contentResolver.takePersistableUriPermission(uri, flags)
+                                }
+                                library.setAutoBackupTree(uri.toString())
+                                library.runAutoBackup(uri.toString()) { lists, favs ->
+                                    val msg = if (lists < 0) {
+                                        context.getString(R.string.backup_failed)
+                                    } else {
+                                        context.getString(R.string.backup_export_done, lists, favs)
+                                    }
+                                    android.widget.Toast.makeText(
+                                        context, msg, android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.auto_backup_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        val status = stringResource(
+                            if (autoTree.isEmpty()) R.string.auto_backup_off
+                            else R.string.auto_backup_on,
+                        )
+                        val lastTxt = if (autoLast > 0) {
+                            " — " + context.getString(
+                                R.string.auto_backup_last,
+                                android.text.format.DateUtils.getRelativeTimeSpanString(autoLast),
+                            )
+                        } else {
+                            ""
+                        }
+                        Text(
+                            text = status + lastTxt,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { treeLauncher.launch(null) }) {
+                                Text(
+                                    stringResource(
+                                        if (autoTree.isEmpty()) R.string.auto_backup_pick
+                                        else R.string.auto_backup_change,
+                                    ),
+                                )
+                            }
+                            if (autoTree.isNotEmpty()) {
+                                TextButton(
+                                    onClick = {
+                                        library.runAutoBackup { lists, favs ->
+                                            val msg = if (lists < 0) {
+                                                context.getString(R.string.backup_failed)
+                                            } else {
+                                                context.getString(
+                                                    R.string.backup_export_done, lists, favs,
+                                                )
+                                            }
+                                            android.widget.Toast.makeText(
+                                                context, msg, android.widget.Toast.LENGTH_SHORT,
+                                            ).show()
+                                        }
+                                    },
+                                ) {
+                                    Text(stringResource(R.string.auto_backup_now))
+                                }
+                                TextButton(onClick = { library.clearAutoBackupTree() }) {
+                                    Text(stringResource(R.string.auto_backup_stop))
+                                }
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.auto_backup_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.outline,
+                        )
+                    }
+                }
             }
+
+            }
+            if (toolsTab == 3) {
+            // --- Folder browser (R25) ------------------------------------------
+            item {
+                Surface(
+                    onClick = onOpenFolders,
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Folder,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.primary,
+                        )
+                        Text(
+                            text = stringResource(R.string.browse_folders),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                            modifier = Modifier.weight(1f),
+                        )
+                        Icon(
+                            imageVector = Icons.Default.KeyboardArrowRight,
+                            contentDescription = null,
+                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+
+            // --- Wake-up alarm (R30) --------------------------------------------
+            item {
+                val context = androidx.compose.ui.platform.LocalContext.current
+                var alarmOn by remember {
+                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.isEnabled(context))
+                }
+                var alarmMinute by remember {
+                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.minute(context))
+                }
+                var alarmPlaylistId by remember {
+                    mutableStateOf(com.djassemb00.alphamusic.alarm.AlarmScheduler.playlistId(context))
+                }
+                var showTimePicker by remember { mutableStateOf(false) }
+                var showPlaylistPicker by remember { mutableStateOf(false) }
+                val playlists by library.playlists.collectAsState()
+                val timeLabel = String.format("%02d:%02d", alarmMinute / 60, alarmMinute % 60)
+                val playlistLabel = playlists.firstOrNull { it.id == alarmPlaylistId }?.name
+                    ?: stringResource(R.string.alarm_playlist)
+
+                if (showTimePicker) {
+                    val timeState = androidx.compose.material3.rememberTimePickerState(
+                        initialHour = alarmMinute / 60,
+                        initialMinute = alarmMinute % 60,
+                        is24Hour = true,
+                    )
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { showTimePicker = false },
+                        title = { Text(stringResource(R.string.alarm_time)) },
+                        text = { androidx.compose.material3.TimePicker(state = timeState) },
+                        confirmButton = {
+                            TextButton(
+                                onClick = {
+                                    alarmMinute = timeState.hour * 60 + timeState.minute
+                                    if (alarmOn) {
+                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .set(context, alarmMinute, alarmPlaylistId)
+                                        val label = String.format(
+                                            "%02d:%02d",
+                                            alarmMinute / 60,
+                                            alarmMinute % 60,
+                                        )
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.alarm_set, label),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                    showTimePicker = false
+                                },
+                            ) { Text(stringResource(R.string.save)) }
+                        },
+                        dismissButton = {
+                            TextButton(onClick = { showTimePicker = false }) {
+                                Text(stringResource(R.string.cancel))
+                            }
+                        },
+                    )
+                }
+
+                if (showPlaylistPicker) {
+                    androidx.compose.material3.AlertDialog(
+                        onDismissRequest = { showPlaylistPicker = false },
+                        title = { Text(stringResource(R.string.alarm_playlist)) },
+                        text = {
+                            if (playlists.isEmpty()) {
+                                Text(stringResource(R.string.alarm_no_playlists))
+                            } else {
+                                androidx.compose.foundation.lazy.LazyColumn {
+                                    items(playlists, key = { it.id }) { p ->
+                                        TextButton(
+                                            onClick = {
+                                                alarmPlaylistId = p.id
+                                                if (alarmOn) {
+                                                    com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                                        .set(context, alarmMinute, p.id)
+                                                }
+                                                showPlaylistPicker = false
+                                            },
+                                        ) { Text(p.name) }
+                                    }
+                                }
+                            }
+                        },
+                        confirmButton = {
+                            TextButton(onClick = { showPlaylistPicker = false }) {
+                                Text(stringResource(R.string.cancel))
+                            }
+                        },
+                    )
+                }
+
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceVariant,
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(Modifier.padding(16.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(
+                                    text = stringResource(R.string.alarm_section),
+                                    style = MaterialTheme.typography.titleMedium,
+                                )
+                                Text(
+                                    text = "$timeLabel · $playlistLabel",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                            }
+                            Spacer(Modifier.height(4.dp))
+                            androidx.compose.material3.Switch(
+                                checked = alarmOn,
+                                onCheckedChange = { enable ->
+                                    if (enable &&
+                                        !com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .canExact(context)
+                                    ) {
+                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .requestExactPermission(context)
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.alarm_exact_denied),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    } else if (enable) {
+                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .set(context, alarmMinute, alarmPlaylistId)
+                                        alarmOn = true
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.alarm_set, timeLabel),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    } else {
+                                        com.djassemb00.alphamusic.alarm.AlarmScheduler
+                                            .clear(context)
+                                        alarmOn = false
+                                        android.widget.Toast.makeText(
+                                            context,
+                                            context.getString(R.string.alarm_cleared),
+                                            android.widget.Toast.LENGTH_SHORT,
+                                        ).show()
+                                    }
+                                },
+                            )
+                        }
+                        Spacer(Modifier.height(4.dp))
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { showTimePicker = true }) {
+                                Text(stringResource(R.string.alarm_time))
+                            }
+                            TextButton(onClick = { showPlaylistPicker = true }) {
+                                Text(stringResource(R.string.alarm_playlist))
+                            }
+                        }
+                    }
+                }
+            }
+
+            }
+
+        }
         }
     }
 }

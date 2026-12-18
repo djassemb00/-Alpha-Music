@@ -227,6 +227,8 @@
     <string name="offline_corrupt_hint">بعض الملفات تالفة — احذفها من القائمة</string>
     <string name="tools_title">إدارة الأغاني</string>
     <string name="analyze_all">تحليل الكل</string>
+    <string name="tools_tab_analyze">التحليل</string>
+    <string name="tools_tab_organize">التنظيم</string>
     <string name="analysis_progress">تم تحليل %1$d · تعرُّف %2$d · تخطَّ %3$d</string>
     <string name="analysis_idle">لم يبدأ التحليل بعد</string>
     <string name="rename_suggestions">اقتراحات إعادة التسمية</string>
