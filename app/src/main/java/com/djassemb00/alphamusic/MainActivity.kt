@@ -501,6 +501,7 @@ private fun AppContent(
                     library = library,
                     playback = playback,
                     onOpenPlaylist = { id -> navController.navigate(Routes.playlist(id)) },
+                    onOpenShared = { navController.navigate(Routes.SHARED_PLAYLISTS) },
                 )
             }
             composable(Routes.HISTORY) {
@@ -532,6 +533,7 @@ private fun AppContent(
                     library = library,
                     playback = playback,
                     onBack = { navController.popBackStack() },
+                    onOpenAlbums = { navController.navigate(Routes.ALBUMS) },
                     onOpenArtist = { name ->
                         library.openArtist(name)
                         navController.navigate(Routes.ARTIST_DETAIL)

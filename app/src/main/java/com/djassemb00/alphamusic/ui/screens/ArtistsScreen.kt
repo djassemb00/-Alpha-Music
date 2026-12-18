@@ -88,6 +88,7 @@ fun ArtistsScreen(
     playback: PlaybackUiState,
     onBack: () -> Unit,
     onOpenArtist: (String) -> Unit,
+    onOpenAlbums: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val songs by library.songs.collectAsState()
@@ -96,18 +97,6 @@ fun ArtistsScreen(
     val groups = remember(songs, live.songs, liveFavorites) {
         artistGroups(songs, live.songs, liveFavorites)
     }
-    var albumsView by remember { mutableStateOf(false) }
-
-    if (albumsView) {
-        AlbumsScreen(
-            library = library,
-            playback = playback,
-            onBack = { albumsView = false },
-            modifier = modifier,
-        )
-        return
-    }
-
     Scaffold(
         modifier = modifier,
         topBar = {
@@ -122,7 +111,7 @@ fun ArtistsScreen(
                     }
                 },
                 actions = {
-                    IconButton(onClick = { albumsView = true }) {
+                    IconButton(onClick = onOpenAlbums) {
                         Icon(
                             imageVector = Icons.Default.Album,
                             contentDescription = stringResource(R.string.nav_albums),

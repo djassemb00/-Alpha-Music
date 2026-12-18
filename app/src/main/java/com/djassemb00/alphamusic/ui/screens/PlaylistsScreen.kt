@@ -67,6 +67,7 @@ fun PlaylistsScreen(
     library: LibraryViewModel,
     playback: PlaybackUiState,
     onOpenPlaylist: (Long) -> Unit,
+    onOpenShared: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val playlists by library.playlists.collectAsState()
@@ -75,7 +76,6 @@ fun PlaylistsScreen(
     var selectedPlaylistId by remember { mutableStateOf(-1L) }
     var createDialogOpen by remember { mutableStateOf(false) }
     var playlistToDelete by remember { mutableStateOf<PlaylistWithCount?>(null) }
-    var sharedView by remember { mutableStateOf(false) }
 
     // M3U import / export (#10).
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -121,23 +121,13 @@ fun PlaylistsScreen(
         exportingPlaylist = null
     }
 
-    if (sharedView) {
-        SharedPlaylistsScreen(
-            library = library,
-            playback = playback,
-            onBack = { sharedView = false },
-            modifier = modifier,
-        )
-        return
-    }
-
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_playlists)) },
                 actions = {
-                    IconButton(onClick = { sharedView = true }) {
+                    IconButton(onClick = onOpenShared) {
                         Icon(
                             imageVector = Icons.Default.Group,
                             contentDescription = stringResource(R.string.shared_section),
