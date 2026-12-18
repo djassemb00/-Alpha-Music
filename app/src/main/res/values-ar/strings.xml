@@ -388,4 +388,5 @@
     <string name="update_found_msg">وجدت «%1$s» في مجلد التحديثات — تنزيله وتثبيته الآن؟</string>
     <string name="update_install">تنزيل وتثبيت</string>
     <string name="update_auto_on">الفحص التلقائي مفعّل — يعرض التحديث عند كل تشغيل من إصدارات التطبيق</string>
+    <string name="nav_updates">التحديثات</string>
 </resources>

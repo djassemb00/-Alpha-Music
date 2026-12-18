@@ -388,4 +388,5 @@
     <string name="update_found_msg">Waqeɣ-d « %1$s » deg akaram n ussnufen — ad-tweɣliḍ neɣ ad-tnɣelḍ tura?</string>
     <string name="update_install">Weɣli sakin seɣbel</string>
     <string name="update_auto_on">Aseɣbeṛ awurman ittwakkes — d-yettekn ussnfu n ussufu di kull tnekla</string>
+    <string name="nav_updates">Isnnufen</string>
 </resources>

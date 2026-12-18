@@ -388,4 +388,5 @@
     <string name="update_found_msg">« %1$s » trouvé dans le dossier des mises à jour — télécharger et installer ?</string>
     <string name="update_install">Télécharger et installer</string>
     <string name="update_auto_on">Vérification auto activée — propose les mises à jour des releases à chaque lancement</string>
+    <string name="nav_updates">Mises à jour</string>
 </resources>

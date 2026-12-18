@@ -29,8 +29,11 @@ object UpdateChecker {
 
     data class Found(val uri: Uri, val name: String, val lastModified: Long)
 
-    /** Newest undismissed update; AppRoot renders the install dialog. */
+    /** Newest undismissed update; drives the rail badge. */
     val pending = MutableStateFlow<Found?>(null)
+
+    /** True while the install dialog is on screen (rail/settings open it). */
+    val dialogOpen = MutableStateFlow(false)
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -83,6 +86,9 @@ object UpdateChecker {
         settings.setUpdateLastCheck(System.currentTimeMillis())
         val found = withContext(Dispatchers.IO) { findRemoteLatest(context) }
         pending.value = found
+        // Manual checks open the dialog; the silent start-up check only
+        // badges the rail entry (R60).
+        if (found != null) dialogOpen.value = true
         return found != null
     }
 

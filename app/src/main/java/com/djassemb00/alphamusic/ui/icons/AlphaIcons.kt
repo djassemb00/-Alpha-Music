@@ -232,6 +232,35 @@ object AlphaIcons {
         }
     } }
 
+    /** Updates: refresh circle with a gap and a down arrow inside. */
+    val updates: ImageVector by lazy { build("AlphaUpdates") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            // Refresh circle (quad approximation) with a top-right gap.
+            moveTo(15.2f, 4.6f)
+            quadTo(11f, 3.2f, 7.6f, 5.6f)
+            quadTo(4f, 8f, 3.6f, 12.4f)
+            quadTo(3.4f, 16.8f, 6.4f, 19.6f)
+            quadTo(9.6f, 22.4f, 14f, 21.4f)
+            quadTo(18.2f, 20.4f, 20.2f, 16.6f)
+            quadTo(21.8f, 13.4f, 21f, 10.2f)
+            // Arrowhead at the gap.
+            moveTo(17.8f, 8.6f)
+            lineTo(21.2f, 10f)
+            lineTo(19f, 13.2f)
+            // Down arrow in the middle.
+            moveTo(12f, 8f)
+            lineTo(12f, 15.4f)
+            moveTo(8.8f, 12.4f)
+            lineTo(12f, 15.6f)
+            lineTo(15.2f, 12.4f)
+        }
+    } }
+
     private fun build(name: String, block: ImageVector.Builder.() -> Unit): ImageVector =
         ImageVector.Builder(
             name = name,

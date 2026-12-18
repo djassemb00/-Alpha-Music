@@ -44,6 +44,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -52,6 +54,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -103,6 +106,7 @@ import com.djassemb00.alphamusic.util.audioPermission
 import com.djassemb00.alphamusic.util.notificationPermissionOrNull
 import androidx.core.util.Consumer
 import com.djassemb00.alphamusic.data.update.UpdateChecker
+import kotlinx.coroutines.launch
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
 
@@ -219,6 +223,7 @@ private fun AppRoot() {
     // Auto backup (R55): refresh the picked Drive/local folder copy when
     // leaving the app, at most once every six hours.
     val lifecycleContext = LocalContext.current
+    val updatesScope = rememberCoroutineScope()
     DisposableEffect(Unit) {
         val owner = lifecycleContext as? androidx.lifecycle.LifecycleOwner
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
@@ -249,27 +254,31 @@ private fun AppRoot() {
     val nightStartMin by settings.nightStartMin.collectAsState()
     val nightEndMin by settings.nightEndMin.collectAsState()
 
-    // New Drive update available (R57): offer install once discovered.
+    // Update found (R60): the dialog opens from the rail/settings; the
+    // rail badge keeps showing while an update stays pending.
+    val showUpdateDialog by UpdateChecker.dialogOpen.collectAsState()
     val pendingUpdate by UpdateChecker.pending.collectAsState()
-    pendingUpdate?.let { found ->
-        AlertDialog(
-            onDismissRequest = { UpdateChecker.pending.value = null },
-            title = { Text(stringResource(R.string.update_found_title)) },
-            text = { Text(stringResource(R.string.update_found_msg, found.name)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    UpdateChecker.pending.value = null
-                    UpdateChecker.installAsync(lifecycleContext, found)
-                }) {
-                    Text(stringResource(R.string.update_install))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { UpdateChecker.pending.value = null }) {
-                    Text(stringResource(R.string.cancel))
-                }
-            },
-        )
+    if (showUpdateDialog) {
+        pendingUpdate?.let { found ->
+            AlertDialog(
+                onDismissRequest = { UpdateChecker.dialogOpen.value = false },
+                title = { Text(stringResource(R.string.update_found_title)) },
+                text = { Text(stringResource(R.string.update_found_msg, found.name)) },
+                confirmButton = {
+                    TextButton(onClick = {
+                        UpdateChecker.dialogOpen.value = false
+                        UpdateChecker.installAsync(lifecycleContext, found)
+                    }) {
+                        Text(stringResource(R.string.update_install))
+                    }
+                },
+                dismissButton = {
+                    TextButton(onClick = { UpdateChecker.dialogOpen.value = false }) {
+                        Text(stringResource(R.string.cancel))
+                    }
+                },
+            )
+        }
     }
 
     // Re-evaluate the night schedule every minute (#26).
@@ -607,6 +616,21 @@ CoachMark(
                 currentRoute = currentRoute,
                 onSelect = openTab,
                 onToggle = { railExpanded = false },
+                onUpdates = {
+                    if (UpdateChecker.pending.value != null) {
+                        UpdateChecker.dialogOpen.value = true
+                    } else {
+                        updatesScope.launch {
+                            if (!UpdateChecker.checkNow(lifecycleContext, settings)) {
+                                android.widget.Toast.makeText(
+                                    lifecycleContext,
+                                    R.string.update_none,
+                                    android.widget.Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        }
+                    }
+                },
                 modifier = Modifier.align(railAlignment),
             )
 
@@ -649,6 +673,7 @@ private fun SideNavRail(
     currentRoute: String?,
     onSelect: (String) -> Unit,
     onToggle: () -> Unit,
+    onUpdates: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val width by animateDpAsState(
@@ -684,6 +709,9 @@ private fun SideNavRail(
 
                 navTabs.forEachIndexed { index, tab ->
                     if (index == navTabs.lastIndex) {
+                        // Updates entry sits above the bottom-anchored settings (R60).
+                        UpdatesRailItem(onClick = onUpdates)
+                        Spacer(Modifier.height(4.dp))
                         // Push the settings entry to the bottom of the rail.
                         Spacer(Modifier.weight(1f))
                     }
@@ -713,6 +741,52 @@ private fun SideNavRail(
                 }
             }
         }
+    }
+}
+
+/**
+ * Rail entry for app updates (R60): opens the pending-install dialog or
+ * runs a check; a red dot badges it while an update is waiting.
+ */
+@Composable
+private fun UpdatesRailItem(onClick: () -> Unit) {
+    val pending by UpdateChecker.pending.collectAsState()
+
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 2.dp)
+            .clip(RoundedCornerShape(16.dp))
+            .background(Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        BadgedBox(
+            badge = {
+                if (pending != null) {
+                    Badge(
+                        containerColor = MaterialTheme.colorScheme.error,
+                        content = {},
+                    )
+                }
+            },
+        ) {
+            Icon(
+                imageVector = AlphaIcons.updates,
+                contentDescription = stringResource(R.string.nav_updates),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(24.dp),
+            )
+        }
+        Spacer(Modifier.height(4.dp))
+        Text(
+            text = stringResource(R.string.nav_updates),
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

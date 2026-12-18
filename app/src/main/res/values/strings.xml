@@ -388,4 +388,5 @@
     <string name="update_found_msg">Found “%1$s” in the updates folder — download and install it now?</string>
     <string name="update_install">Download &amp; install</string>
     <string name="update_auto_on">Automatic check on — offers updates from the app\'s releases at every start</string>
+    <string name="nav_updates">Updates</string>
 </resources>
