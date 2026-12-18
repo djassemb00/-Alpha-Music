@@ -189,6 +189,7 @@ private val navTabs = listOf(
     NavTab(Routes.PLAYLISTS, AlphaIcons.playlists, R.string.nav_playlists),
     NavTab(Routes.HISTORY, AlphaIcons.history, R.string.nav_history),
     NavTab(Routes.OFFLINE, AlphaIcons.downloads, R.string.nav_downloads),
+    NavTab(Routes.ACCOUNTS, AlphaIcons.account, R.string.nav_accounts),
     NavTab(Routes.SETTINGS, AlphaIcons.settings, R.string.nav_settings),
 )
 
@@ -201,6 +202,7 @@ private object Routes {
     const val PLAYLIST_DETAIL = "playlist/{playlistId}"
     const val HISTORY = "history"
     const val OFFLINE = "offline"
+    const val ACCOUNTS = "accounts"
     const val TOOLS = "tools"
     const val FOLDERS = "folders"
     const val ARTISTS = "artists"
@@ -556,6 +558,13 @@ private fun AppContent(
                 SettingsScreen(
                     settings = settings,
                     onOpenTools = { navController.navigate(Routes.TOOLS) },
+                )
+            }
+            composable(Routes.ACCOUNTS) {
+                AccountsScreen(
+                    settings = settings,
+                    onOpenShared = { navController.navigate(Routes.SHARED_PLAYLISTS) },
+                    onOpenJam = { navController.navigate(Routes.JAM) },
                 )
             }
             composable(

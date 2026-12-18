@@ -389,4 +389,6 @@
     <string name="update_install">تنزيل وتثبيت</string>
     <string name="update_auto_on">الفحص التلقائي مفعّل — يعرض التحديث عند كل تشغيل من إصدارات التطبيق</string>
     <string name="nav_updates">التحديثات</string>
+    <string name="nav_accounts">الحسابات</string>
+    <string name="account_features">مميزات الحساب</string>
 </resources>

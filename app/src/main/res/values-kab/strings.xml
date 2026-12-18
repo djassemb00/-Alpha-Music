@@ -389,4 +389,6 @@
     <string name="update_install">Weɣli sakin seɣbel</string>
     <string name="update_auto_on">Aseɣbeṛ awurman ittwakkes — d-yettekn ussnfu n ussufu di kull tnekla</string>
     <string name="nav_updates">Isnnufen</string>
+    <string name="nav_accounts">Ihassen</string>
+    <string name="account_features">Timahilin n tamiḍan</string>
 </resources>

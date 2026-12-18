@@ -389,4 +389,6 @@
     <string name="update_install">Download &amp; install</string>
     <string name="update_auto_on">Automatic check on — offers updates from the app\'s releases at every start</string>
     <string name="nav_updates">Updates</string>
+    <string name="nav_accounts">Accounts</string>
+    <string name="account_features">Account features</string>
 </resources>

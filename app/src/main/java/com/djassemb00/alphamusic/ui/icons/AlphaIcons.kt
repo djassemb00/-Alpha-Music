@@ -261,6 +261,27 @@ object AlphaIcons {
         }
     } }
 
+    /** Account: person silhouette (head + shoulders). */
+    val account: ImageVector by lazy { build("AlphaAccount") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            // Head.
+            moveTo(12f, 4.5f)
+            quadTo(15f, 4.5f, 15f, 7.5f)
+            quadTo(15f, 10.5f, 12f, 10.5f)
+            quadTo(9f, 10.5f, 9f, 7.5f)
+            quadTo(9f, 4.5f, 12f, 4.5f)
+            // Shoulders.
+            moveTo(4.5f, 20f)
+            quadTo(4.5f, 14.5f, 12f, 14.5f)
+            quadTo(19.5f, 14.5f, 19.5f, 20f)
+        }
+    } }
+
     private fun build(name: String, block: ImageVector.Builder.() -> Unit): ImageVector =
         ImageVector.Builder(
             name = name,

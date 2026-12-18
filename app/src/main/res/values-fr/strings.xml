@@ -389,4 +389,6 @@
     <string name="update_install">Télécharger et installer</string>
     <string name="update_auto_on">Vérification auto activée — propose les mises à jour des releases à chaque lancement</string>
     <string name="nav_updates">Mises à jour</string>
+    <string name="nav_accounts">Comptes</string>
+    <string name="account_features">Fonctions du compte</string>
 </resources>
