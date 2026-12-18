@@ -379,4 +379,5 @@
     <string name="auto_backup_now">Sauvegarder</string>
     <string name="auto_backup_stop">Désactiver</string>
     <string name="auto_backup_hint">Choisissez un dossier (Drive ou local) une fois — AlphaMusic-backup.json est écrit automatiquement à chaque sortie de l\'app.</string>
+    <string name="shared_create_failed">Impossible de créer la playlist partagée</string>
 </resources>

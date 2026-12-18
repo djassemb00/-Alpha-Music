@@ -379,4 +379,5 @@
     <string name="auto_backup_now">نسخ الآن</string>
     <string name="auto_backup_stop">إيقاف التلقائي</string>
     <string name="auto_backup_hint">اختر مجلد Google Drive مرة واحدة (أو مجلدًا محليًا) — سيُكتب AlphaMusic-backup.json تلقائيًا عند كل خروج من التطبيق.</string>
+    <string name="shared_create_failed">تعذّر إنشاء القائمة المشتركة</string>
 </resources>

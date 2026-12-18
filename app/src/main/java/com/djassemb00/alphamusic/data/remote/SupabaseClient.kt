@@ -129,6 +129,7 @@ object SupabaseClient {
         accessToken: String,
         method: String = "POST",
     ): String? = withContext(Dispatchers.IO) {
+        lastRestError = null
         try {
             val connection = URL(BASE_URL + path).openConnection() as HttpURLConnection
             connection.requestMethod = method
@@ -142,12 +143,20 @@ object SupabaseClient {
             try {
                 connection.outputStream.use { it.write(json.toByteArray(Charsets.UTF_8)) }
                 val code = connection.responseCode
-                if (code !in 200..299) return@withContext null
+                if (code !in 200..299) {
+                    lastRestError = (try {
+                        connection.errorStream?.bufferedReader()?.use { it.readText() }
+                    } catch (_: Exception) {
+                        null
+                    } ?: "HTTP $code").take(240)
+                    return@withContext null
+                }
                 connection.inputStream.bufferedReader().readText()
             } finally {
                 connection.disconnect()
             }
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            lastRestError = e.message
             null
         }
     }
@@ -173,6 +182,10 @@ object SupabaseClient {
         }
 
     // ----------------------------------------------------------- private
+
+    /** Last REST failure (R41 fix): shown to the user when a write fails. */
+    @Volatile
+    var lastRestError: String? = null
 
     private fun authHeaders(): Map<String, String> = mapOf(
         "apikey" to PUBLISHABLE_KEY,

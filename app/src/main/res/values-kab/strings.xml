@@ -379,4 +379,5 @@
     <string name="auto_backup_now">Ahraz tura</string>
     <string name="auto_backup_stop">Sefses</string>
     <string name="auto_backup_hint">Fren akaram (Drive neɣ adabu) i tikelt — AlphaMusic-backup.json ittwara s wudem awurman ayet wayyet n ussneflu.</string>
+    <string name="shared_create_failed">Ur yezmir ara ubnayen n tibrin beṭṭun</string>
 </resources>

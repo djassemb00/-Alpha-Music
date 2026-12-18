@@ -266,6 +266,7 @@ CoachMark(
     }
 
     if (createOpen) {
+        val context = androidx.compose.ui.platform.LocalContext.current
         AlertDialog(
             onDismissRequest = { createOpen = false },
             title = { Text(stringResource(R.string.shared_create)) },
@@ -289,6 +290,14 @@ CoachMark(
                                 selected = created
                                 newName = ""
                                 createOpen = false
+                            } else {
+                                val detail = com.djassemb00.alphamusic.data.remote.SupabaseClient
+                                    .lastRestError?.take(240)
+                                val msg = context.getString(R.string.shared_create_failed) +
+                                    (detail?.let { ": $it" } ?: "")
+                                android.widget.Toast
+                                    .makeText(context, msg, android.widget.Toast.LENGTH_LONG)
+                                    .show()
                             }
                         }
                     },
