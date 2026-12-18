@@ -1,5 +1,8 @@
 package com.djassemb00.alphamusic.ui.screens
 
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import com.djassemb00.alphamusic.data.update.DriveUpdater
 import com.djassemb00.alphamusic.ui.components.CoachMark
 import com.djassemb00.alphamusic.ui.components.CoachSide
 import androidx.compose.foundation.border
@@ -774,6 +777,79 @@ CoachMark(
             }
 
             Spacer(Modifier.padding(6.dp))
+            // --- App updates from a picked Drive folder (R57) ----------
+            val updateScope = rememberCoroutineScope()
+            val updateTreeLauncher = rememberLauncherForActivityResult(
+                contract = ActivityResultContracts.OpenDocumentTree(),
+            ) { uri ->
+                if (uri != null) {
+                    val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                        android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                    runCatching {
+                        context.contentResolver.takePersistableUriPermission(uri, flags)
+                    }
+                    settings.setUpdateTree(uri.toString())
+                    updateScope.launch {
+                        if (!DriveUpdater.checkNow(context, settings)) {
+                            android.widget.Toast.makeText(
+                                context, R.string.update_none, android.widget.Toast.LENGTH_SHORT,
+                            ).show()
+                        }
+                    }
+                }
+            }
+            SectionLabel(stringResource(R.string.updates_section))
+
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val updateTree by settings.updateTree.collectAsState()
+                    Text(
+                        text = if (updateTree.isEmpty()) {
+                            stringResource(R.string.update_not_set)
+                        } else {
+                            stringResource(R.string.update_ready)
+                        },
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(onClick = { updateTreeLauncher.launch(null) }) {
+                            Text(stringResource(R.string.update_pick))
+                        }
+                        TextButton(
+                            onClick = {
+                                if (updateTree.isEmpty()) {
+                                    android.widget.Toast.makeText(
+                                        context, R.string.update_not_set,
+                                        android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                } else {
+                                    updateScope.launch {
+                                        if (!DriveUpdater.checkNow(context, settings)) {
+                                            android.widget.Toast.makeText(
+                                                context, R.string.update_none,
+                                                android.widget.Toast.LENGTH_SHORT,
+                                            ).show()
+                                        }
+                                    }
+                                }
+                            },
+                        ) {
+                            Text(stringResource(R.string.update_check))
+                        }
+                    }
+                    Text(
+                        text = stringResource(R.string.update_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.outline,
+                    )
+                }
+            }
+
             SectionLabel(stringResource(R.string.about))
 
             Surface(

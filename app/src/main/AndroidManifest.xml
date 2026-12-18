@@ -26,6 +26,7 @@
     <!-- Wake-up alarm (R30): exact daily trigger + re-arm after reboot. -->
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".AlphaMusicApp"
@@ -37,6 +38,17 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.AlphaMusic"
         tools:targetApi="34">
+
+        <!-- APK updates from the picked Drive folder (R57). -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/update_paths" />
+        </provider>
 
         <activity
             android:name=".MainActivity"

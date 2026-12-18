@@ -380,4 +380,14 @@
     <string name="auto_backup_stop">Turn off</string>
     <string name="auto_backup_hint">Pick a Drive folder (or a local one) once — AlphaMusic-backup.json is written automatically every time you leave the app.</string>
     <string name="shared_create_failed">Couldn\'t create the shared playlist</string>
+    <string name="updates_section">App updates</string>
+    <string name="update_not_set">Off — pick a Drive folder that contains an APK</string>
+    <string name="update_ready">Updates folder enabled ✓</string>
+    <string name="update_pick">Choose updates folder</string>
+    <string name="update_check">Check for updates</string>
+    <string name="update_none">No newer update — you\'re up to date</string>
+    <string name="update_hint">Drop the new APK into the folder (from the release links) and the app will offer to install it.</string>
+    <string name="update_found_title">New update available</string>
+    <string name="update_found_msg">Found “%1$s” in the updates folder — download and install it now?</string>
+    <string name="update_install">Download &amp; install</string>
 </resources>

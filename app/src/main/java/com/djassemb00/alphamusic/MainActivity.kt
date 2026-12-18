@@ -102,6 +102,7 @@ import com.djassemb00.alphamusic.ui.theme.AlphaMusicTheme
 import com.djassemb00.alphamusic.util.audioPermission
 import com.djassemb00.alphamusic.util.notificationPermissionOrNull
 import androidx.core.util.Consumer
+import com.djassemb00.alphamusic.data.update.DriveUpdater
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import com.djassemb00.alphamusic.viewmodel.PlayerViewModel
 
@@ -224,6 +225,13 @@ private fun AppRoot() {
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
                 library.autoBackupIfDue()
             }
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_START) {
+                DriveUpdater.checkIfDue(
+                    lifecycleContext.applicationContext,
+                    (lifecycleContext.applicationContext as AlphaMusicApp)
+                        .container.settingsRepository,
+                )
+            }
         }
         owner?.lifecycle?.addObserver(observer)
         onDispose { owner?.lifecycle?.removeObserver(observer) }
@@ -240,6 +248,29 @@ private fun AppRoot() {
     val nightEnabled by settings.nightScheduleEnabled.collectAsState()
     val nightStartMin by settings.nightStartMin.collectAsState()
     val nightEndMin by settings.nightEndMin.collectAsState()
+
+    // New Drive update available (R57): offer install once discovered.
+    val pendingUpdate by DriveUpdater.pending.collectAsState()
+    pendingUpdate?.let { found ->
+        AlertDialog(
+            onDismissRequest = { DriveUpdater.pending.value = null },
+            title = { Text(stringResource(R.string.update_found_title)) },
+            text = { Text(stringResource(R.string.update_found_msg, found.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    DriveUpdater.pending.value = null
+                    DriveUpdater.install(lifecycleContext, found)
+                }) {
+                    Text(stringResource(R.string.update_install))
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { DriveUpdater.pending.value = null }) {
+                    Text(stringResource(R.string.cancel))
+                }
+            },
+        )
+    }
 
     // Re-evaluate the night schedule every minute (#26).
     var minuteOfDay by remember {
