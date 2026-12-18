@@ -350,4 +350,24 @@
     <string name="coach_download">Sit ⬇ s-umazal i uskan n tayeḍ war internet.</string>
     <string name="coach_mood">Imseɣran n usmag: meṛṛa, miciw, ahder, lmeẓẓi — tawtikt tizdi tura s tawacuct.</string>
     <string name="coach_m3u">Sali d usader n tibratin s M3U degt.</string>
+    <string name="coach_search">Nadi tammulin-k d tibratin-k s lkisan degt.</string>
+    <string name="coach_sort">Beddel amazil: azwel, aaruf, tawalut, azemz… 8 idduyen.</string>
+    <string name="coach_shortcuts">Abeggen: tayrin, tibratin, aarufen, albume, ideggas, podcasts, tiberdanin, Jam.</string>
+    <string name="coach_daylist">Ahric n wass ybeddel s akud — sit tugi i tugiḍ tura.</string>
+    <string name="coach_fav">Sit aman n tayrin i ur tsekcam neɣ ad tnekkreḍ tayeḍ.</string>
+    <string name="coach_song_menu">S umuɣ ⋮: rnu ɣer tibratin, beddel tags, bḍu, fes.</string>
+    <string name="coach_mini">Amkami meẓẓiyen: tugi/asekti d uḍri s war ldi amkami meqqren.</string>
+    <string name="coach_queue">Agemmuḍ n uḍri: wali rnett sakin tugi.</string>
+    <string name="coach_seek">Swey afus n uḍri i uḍri d unekcum ɣer kul akken n tayeḍ.</string>
+    <string name="coach_shuffle">Tugna s uckel tezdi azwel n tammulin — da d degt di tibratin.</string>
+    <string name="coach_utils">Asawes d akud n tkebbi da deg urti-agi.</string>
+    <string name="coach_create">Sit + i ubnayen n tibrin tamaynut.</string>
+    <string name="coach_live_search">Nadi di Audius s webnet — tinadi, ahder, aarufen.</string>
+    <string name="coach_add_stream">Rnu ideggas n uɣemmid neɣ adras n uẓri nnekk.</string>
+    <string name="coach_offline">Isadaran-k war internet — seɣber-ten deg Iseɣbar.</string>
+    <string name="coach_account">Kkel anida s usenkezi n tawtikt-k d tibratin-k ɣer yibenkan.</string>
+    <string name="coach_scrobble">Qqen ListenBrainz neɣ Libre.fm i usekles n tugi-k.</string>
+    <string name="coach_jam">Suli tayeḍ sakin «Bdu tawt Jam» ak-ineḍren abrid.</string>
+    <string name="coach_shared">Tiberdanin beṭṭun — rnuyt sakin rnu tammulin s umuɣ.</string>
+    <string name="coach_podcast">Nadi podcasts s yisem neɣ rnu aɣbalu RSS.</string>
 </resources>

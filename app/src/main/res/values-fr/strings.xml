@@ -350,4 +350,24 @@
     <string name="coach_download">Appuyez sur ⬇ pour enregistrer la chanson et l\'écouter hors ligne.</string>
     <string name="coach_mood">Filtres d\'humeur : tout, léger, énergique, calme — votre bibliothèque se trie toute seule.</string>
     <string name="coach_m3u">Importez et exportez vos playlists en fichiers M3U ici.</string>
+    <string name="coach_search">Recherchez vos chansons et playlists instantanément ici.</string>
+    <string name="coach_sort">Changez l\'ordre : titre, artiste, durée, date… 8 options.</string>
+    <string name="coach_shortcuts">Raccourcis : favoris, playlists, artistes, albums, direct, podcasts, partagé, Jam.</string>
+    <string name="coach_daylist">Le mix du jour change selon l\'heure — appuyez pour l\'écouter.</string>
+    <string name="coach_fav">Touchez le cœur pour ajouter ou retirer la chanson des favoris.</string>
+    <string name="coach_song_menu">Depuis le menu ⋮ : ajouter, étiquettes, partager, supprimer.</string>
+    <string name="coach_mini">Mini-lecteur : lecture/pause et suivant sans ouvrir le lecteur.</string>
+    <string name="coach_queue">File d\'attente : consultez et réorganisez la suite.</string>
+    <string name="coach_seek">Faites glisser la barre pour voir le temps et avancer dans la chanson.</string>
+    <string name="coach_shuffle">L\'aléatoire mélange l\'ordre — ici et dans les playlists.</string>
+    <string name="coach_utils">Égaliseur et minuteur de sommeil sont dans cette rangée.</string>
+    <string name="coach_create">Appuyez sur + pour créer une playlist.</string>
+    <string name="coach_live_search">Recherchez sur Audius en ligne — recherche, tendances, artistes.</string>
+    <string name="coach_add_stream">Ajoutez une radio ou votre propre adresse de flux.</string>
+    <string name="coach_offline">Vos téléchargements fonctionnent hors ligne — gérez-les dans Réglages.</string>
+    <string name="coach_account">Connectez-vous pour synchroniser entre vos appareils.</string>
+    <string name="coach_scrobble">Reliez ListenBrainz ou Libre.fm pour journaliser vos écoutes.</string>
+    <string name="coach_jam">Lancez une chanson puis démarrez une session Jam pour vos amis.</string>
+    <string name="coach_shared">Playlists partagées — créez-en une et ajoutez depuis les menus.</string>
+    <string name="coach_podcast">Recherchez des podcasts ou ajoutez une source RSS.</string>
 </resources>

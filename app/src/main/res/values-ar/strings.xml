@@ -350,4 +350,24 @@
     <string name="coach_download">اضغط ⬇ لحفظ الأغنية والاستماع إليها دون إنترنت.</string>
     <string name="coach_mood">فلاتر المزاج: الكل، خفيف، حماسي، هادئ — تُصنّف أغنياتك تلقائيًا.</string>
     <string name="coach_m3u">استورد وصدّر قوائم التشغيل بصيغة M3U من هنا.</string>
+    <string name="coach_search">ابحث في أغانيك وقوائمك فورًا من هنا.</string>
+    <string name="coach_sort">غيّر ترتيب القائمة: العنوان، الفنان، المدة، التاريخ…8 خيارات.</string>
+    <string name="coach_shortcuts">اختصارات سريعة: المفضلة، القوائم، الفنانون، الألبومات، المباشر، البودكاست، المشترك، Jam.</string>
+    <string name="coach_daylist">خلطة اليوم تتجدد حسب الوقت — اضغط التشغيل لسماعها الآن.</string>
+    <string name="coach_fav">اضغط ❤ لإضافة الأغنية إلى المفضلة أو إزالتها.</string>
+    <string name="coach_song_menu">من قائمة ⋮: إضافة لقوائم التشغيل، تعديل الوسوم، مشاركة، حذف.</string>
+    <string name="coach_mini">مشغّل مصغّر: تشغيل/إيقاف والتالي دون فتح المشغّل الكامل.</string>
+    <string name="coach_queue">قائمة «التالي»: عرض وتعديل ترتيب التشغيل التالي.</string>
+    <string name="coach_seek">اسحب شريط التمرير لمعاينة الوقت والانتقال لأي مكان في الأغنية.</string>
+    <string name="coach_shuffle">التشغيل العشوائي يخلط ترتيب الأغاني — هنا وفي قوائم التشغيل.</string>
+    <string name="coach_utils">الميزان الصوتي ومؤقّت النوم في هذا الصف.</string>
+    <string name="coach_create">اضغط + لإنشاء قائمة تشغيل جديدة.</string>
+    <string name="coach_live_search">ابحث في أغاني Audius عبر الإنترنت — بحث ورائج وصفحات فنانون.</string>
+    <string name="coach_add_stream">أضف محطة راديو أو رابط بث خاص بك.</string>
+    <string name="coach_offline">تنزيلاتك المحفوظة تعمل دون إنترنت — أدرها من الإعدادات.</string>
+    <string name="coach_account">سجّل الدخول لمزامنة مكتبتك وقوائمك بين أجهزتك.</string>
+    <string name="coach_scrobble">اربط ListenBrainz أو Libre.fm لتسجيل كل ما تستمع إليه.</string>
+    <string name="coach_jam">شغّل أغنية أولًا ثم ابدأ جلسة Jam ليتابعك أصدقاؤك.</string>
+    <string name="coach_shared">قوائم تشغيل مشتركة — أنشئ واحدة وأضف إليها من قائمة أي أغنية.</string>
+    <string name="coach_podcast">ابحث عن بودكاست بالاسم أو أضف مصدر RSS مباشرة.</string>
 </resources>

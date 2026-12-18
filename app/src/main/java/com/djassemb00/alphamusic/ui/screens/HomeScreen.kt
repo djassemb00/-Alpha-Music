@@ -268,12 +268,18 @@ fun HomeScreen(
                                 contentDescription = stringResource(R.string.duplicates_title),
                             )
                         }
+CoachMark(
+    id = "coach_sort",
+    text = stringResource(R.string.coach_sort),
+    side = CoachSide.Bottom,
+) {
                         IconButton(onClick = { sortMenuOpen = true }) {
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.Sort,
                                 contentDescription = stringResource(R.string.sort),
                             )
                         }
+}
                         DropdownMenu(
                             expanded = sortMenuOpen,
                             onDismissRequest = { sortMenuOpen = false },
@@ -297,8 +303,14 @@ fun HomeScreen(
                                 )
                             }
                         }
-                        IconButton(onClick = { searchActive = true }) {
+                                                CoachMark(
+                            id = "coach_search",
+                            text = stringResource(R.string.coach_search),
+                            side = CoachSide.Bottom,
+                        ) {
+IconButton(onClick = { searchActive = true }) {
                             Icon(Icons.Default.Search, contentDescription = stringResource(R.string.search_hint))
+                        }
                         }
                     },
                 )
@@ -351,7 +363,13 @@ fun HomeScreen(
                     if (query.isBlank()) {
                         // -------------------------------------- shortcuts
                         item(key = "shortcuts") {
+CoachMark(
+    id = "coach_shortcuts",
+    text = stringResource(R.string.coach_shortcuts),
+    side = CoachSide.Bottom,
+) {
                             ShortcutsGrid(onOpenTab = onOpenTab)
+}
                         }
 
                         // -------------------------------------- favorites
@@ -494,6 +512,11 @@ fun HomeScreen(
                                 2 -> R.string.daylist_evening
                                 else -> R.string.daylist_night
                             }
+CoachMark(
+    id = "coach_daylist",
+    text = stringResource(R.string.coach_daylist),
+    side = CoachSide.Bottom,
+) {
                             DaylistCard(
                                 slotLabel = stringResource(labelRes),
                                 trackCount = mix.size,
@@ -503,6 +526,7 @@ fun HomeScreen(
                                     }
                                 },
                             )
+}
                         }
 
                         item(key = "list-header") {

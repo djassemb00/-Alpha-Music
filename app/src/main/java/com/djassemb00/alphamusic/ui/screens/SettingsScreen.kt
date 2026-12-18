@@ -1,5 +1,7 @@
 package com.djassemb00.alphamusic.ui.screens
 
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -448,7 +450,13 @@ fun SettingsScreen(
             }
 
             // — Scrobbling (ListenBrainz, R34) —
+CoachMark(
+    id = "coach_scrobble",
+    text = stringResource(R.string.coach_scrobble),
+    side = CoachSide.Bottom,
+) {
             SectionLabel(stringResource(R.string.scrobble_section))
+}
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -559,7 +567,13 @@ fun SettingsScreen(
                 }
 
                 // — Account (Supabase, R39) —
+CoachMark(
+    id = "coach_account",
+    text = stringResource(R.string.coach_account),
+    side = CoachSide.Bottom,
+) {
                 SectionLabel(stringResource(R.string.account_section))
+}
                 Text(
                     stringResource(R.string.account_desc),
                     style = MaterialTheme.typography.bodySmall,

@@ -43,6 +43,8 @@ import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.repository.SharedPlaylistsRepository.SharedPlaylist
 import com.djassemb00.alphamusic.data.repository.SharedPlaylistsRepository.SharedSong
 import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import kotlinx.coroutines.launch
@@ -222,10 +224,16 @@ fun SharedPlaylistsScreen(
                     )
                 }
                 playlists.isEmpty() && !loading -> {
+CoachMark(
+    id = "coach_shared",
+    text = stringResource(R.string.coach_shared),
+    side = CoachSide.Bottom,
+) {
                     EmptyState(
                         title = stringResource(R.string.shared_empty),
                         text = stringResource(R.string.shared_create),
                     )
+}
                 }
                 else -> {
                     LazyColumn(modifier = Modifier.fillMaxSize()) {

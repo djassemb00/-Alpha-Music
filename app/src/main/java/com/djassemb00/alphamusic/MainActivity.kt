@@ -536,6 +536,11 @@ private fun AppContent(
         }
 
         if (showNavRail) {
+CoachMark(
+    id = "coach_mini",
+    text = stringResource(R.string.coach_mini),
+    side = CoachSide.Bottom,
+) {
             MiniPlayer(
                 state = playback,
                 onTogglePlay = player::playPause,
@@ -550,6 +555,7 @@ private fun AppContent(
                     .padding(miniPlayerPadding),
                 sharedTransitionScope = sharedScope,
             )
+}
 
             SideNavRail(
                 expanded = railExpanded,

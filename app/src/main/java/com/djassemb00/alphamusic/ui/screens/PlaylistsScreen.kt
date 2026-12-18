@@ -141,9 +141,15 @@ fun PlaylistsScreen(
             )
         },
         floatingActionButton = {
+CoachMark(
+    id = "coach_create",
+    text = stringResource(R.string.coach_create),
+    side = CoachSide.Bottom,
+) {
             FloatingActionButton(onClick = { createDialogOpen = true }) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.new_playlist))
             }
+}
         },
     ) { padding ->
         val gridPane: @Composable (Modifier) -> Unit = { paneModifier ->
@@ -298,6 +304,11 @@ private fun PlaylistTile(
                         modifier = Modifier.size(56.dp),
                     )
                 }
+CoachMark(
+    id = "coach_m3u",
+    text = stringResource(R.string.coach_m3u),
+    side = CoachSide.Bottom,
+) {
                 IconButton(
                     onClick = onExport,
                     modifier = Modifier.align(Alignment.TopStart).padding(2.dp),
@@ -308,6 +319,7 @@ private fun PlaylistTile(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+}
                 IconButton(
                     onClick = onDelete,
                     modifier = Modifier.align(Alignment.TopEnd).padding(2.dp),

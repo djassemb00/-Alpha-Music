@@ -348,6 +348,11 @@ fun NowPlayingScreen(
                         com.djassemb00.alphamusic.ui.components.CastRouteButton()
                     }
 
+CoachMark(
+    id = "coach_queue",
+    text = stringResource(R.string.coach_queue),
+    side = CoachSide.Bottom,
+) {
                     IconButton(
                         onClick = {
                             queueEntries = player.controller.queueSnapshot()
@@ -359,6 +364,7 @@ fun NowPlayingScreen(
                             contentDescription = stringResource(R.string.queue_title),
                         )
                     }
+}
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
                     containerColor = Color.Transparent,
@@ -514,6 +520,11 @@ fun NowPlayingScreen(
                     Spacer(Modifier.size(16.dp))
 
                     // Seek bar with a live time preview while dragging.
+CoachMark(
+    id = "coach_seek",
+    text = stringResource(R.string.coach_seek),
+    side = CoachSide.Bottom,
+) {
                     Slider(
                         value = progress,
                         onValueChange = { seekPosition = it },
@@ -532,6 +543,7 @@ fun NowPlayingScreen(
                             inactiveTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.20f),
                         ),
                     )
+}
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
@@ -575,6 +587,11 @@ fun NowPlayingScreen(
                                 Color.Transparent
                             },
                         ) {
+CoachMark(
+    id = "coach_shuffle",
+    text = stringResource(R.string.coach_shuffle),
+    side = CoachSide.Bottom,
+) {
                             IconButton(onClick = player::toggleShuffle) {
                                 Icon(
                                     imageVector = Icons.Default.Shuffle,
@@ -586,6 +603,7 @@ fun NowPlayingScreen(
                                     },
                                 )
                             }
+}
                         }
                         IconButton(onClick = player::previous) {
                             Icon(
@@ -723,6 +741,11 @@ fun NowPlayingScreen(
                         horizontalArrangement = Arrangement.SpaceEvenly,
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+CoachMark(
+    id = "coach_utils",
+    text = stringResource(R.string.coach_utils),
+    side = CoachSide.Bottom,
+) {
                         IconButton(onClick = { eqDialogOpen = true }) {
                             Icon(
                                 imageVector = Icons.Default.Equalizer,
@@ -730,7 +753,13 @@ fun NowPlayingScreen(
                                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
-                        TextButton(onClick = { sleepDialogOpen = true }) {
+}
+                                                CoachMark(
+                            id = "coach_utils",
+                            text = stringResource(R.string.coach_utils),
+                            side = CoachSide.Bottom,
+                        ) {
+TextButton(onClick = { sleepDialogOpen = true }) {
                             Icon(
                                 imageVector = Icons.Default.Timer,
                                 contentDescription = stringResource(R.string.sleep_timer),
@@ -753,6 +782,7 @@ fun NowPlayingScreen(
                                     MaterialTheme.colorScheme.onSurfaceVariant
                                 },
                             )
+                        }
                         }
                     }
 

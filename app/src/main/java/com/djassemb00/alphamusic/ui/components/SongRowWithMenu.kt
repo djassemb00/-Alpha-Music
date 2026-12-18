@@ -1,5 +1,7 @@
 package com.djassemb00.alphamusic.ui.components
 
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material.icons.Icons
@@ -77,6 +79,11 @@ fun SongRowWithMenu(
         } else {
             {
             Box {
+CoachMark(
+    id = "coach_fav",
+    text = stringResource(R.string.coach_fav),
+    side = CoachSide.Bottom,
+) {
                 IconButton(onClick = { library.toggleFavorite(song) }) {
                     Icon(
                         imageVector = if (isFavorite) Icons.Default.Favorite else Icons.Default.FavoriteBorder,
@@ -90,8 +97,14 @@ fun SongRowWithMenu(
                         },
                     )
                 }
+}
             }
             Box {
+CoachMark(
+    id = "coach_song_menu",
+    text = stringResource(R.string.coach_song_menu),
+    side = CoachSide.Bottom,
+) {
                 IconButton(onClick = { menuOpen = true }) {
                     Icon(
                         imageVector = Icons.Default.MoreVert,
@@ -99,6 +112,7 @@ fun SongRowWithMenu(
                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+}
                 DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.play_radio)) },

@@ -53,6 +53,8 @@ import com.djassemb00.alphamusic.data.model.Stream
 import com.djassemb00.alphamusic.data.repository.RadioStation
 import com.djassemb00.alphamusic.data.repository.StreamsRepository
 import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
@@ -104,9 +106,15 @@ fun StreamsScreen(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_streams)) }) },
         floatingActionButton = {
+CoachMark(
+    id = "coach_add_stream",
+    text = stringResource(R.string.coach_add_stream),
+    side = CoachSide.Bottom,
+) {
             FloatingActionButton(onClick = { addDialogOpen = true }) {
                 Icon(Icons.Default.Add, contentDescription = stringResource(R.string.add_stream))
             }
+}
         },
     ) { padding ->
         LazyColumn(
@@ -156,6 +164,11 @@ fun StreamsScreen(
                             .padding(horizontal = 16.dp, vertical = 6.dp),
                     ) {
                         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+CoachMark(
+    id = "coach_live_search",
+    text = stringResource(R.string.coach_live_search),
+    side = CoachSide.Bottom,
+) {
                             OutlinedTextField(
                                 value = live.query,
                                 onValueChange = library::onLiveQueryChange,
@@ -166,6 +179,7 @@ fun StreamsScreen(
                                 singleLine = true,
                                 modifier = Modifier.fillMaxWidth(),
                             )
+}
                             Row(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                                 modifier = Modifier.padding(top = 8.dp),

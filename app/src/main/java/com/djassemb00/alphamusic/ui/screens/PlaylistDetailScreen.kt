@@ -133,6 +133,11 @@ fun PlaylistDetailScreen(
                                 contentDescription = stringResource(R.string.play_all),
                             )
                         }
+CoachMark(
+    id = "coach_shuffle",
+    text = stringResource(R.string.coach_shuffle),
+    side = CoachSide.Bottom,
+) {
                         FilledTonalIconButton(
                             onClick = {
                                 library.playerController.playMixed(playables, 0)
@@ -145,6 +150,7 @@ fun PlaylistDetailScreen(
                                 contentDescription = stringResource(R.string.shuffle_play),
                             )
                         }
+}
                         if (liveSongs.isNotEmpty()) {
                             CoachMark(
                                 id = "coach_download",

@@ -42,6 +42,8 @@ import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.repository.Podcast
 import com.djassemb00.alphamusic.data.repository.PodcastEpisode
 import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
@@ -134,6 +136,11 @@ fun PodcastsScreen(
                 .padding(padding)
                 .fillMaxSize(),
         ) {
+CoachMark(
+    id = "coach_podcast",
+    text = stringResource(R.string.coach_podcast),
+    side = CoachSide.Bottom,
+) {
             OutlinedTextField(
                 value = query,
                 onValueChange = { query = it },
@@ -156,6 +163,7 @@ fun PodcastsScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             )
+}
 
             val feed = selected
             when {

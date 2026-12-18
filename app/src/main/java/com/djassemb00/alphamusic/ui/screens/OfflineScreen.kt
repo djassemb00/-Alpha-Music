@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.playback.OfflineManager
 import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.ui.components.SongRowWithMenu
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
@@ -81,11 +83,17 @@ fun OfflineScreen(
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_downloads)) }) },
     ) { padding ->
         if (downloads.isEmpty()) {
+CoachMark(
+    id = "coach_offline",
+    text = stringResource(R.string.coach_offline),
+    side = CoachSide.Bottom,
+) {
             EmptyState(
                 title = stringResource(R.string.offline_empty_title),
                 text = stringResource(R.string.offline_empty_text),
                 modifier = Modifier.padding(padding),
             )
+}
         } else {
             Column(
                 modifier = Modifier.padding(padding).fillMaxSize(),

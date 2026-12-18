@@ -37,6 +37,8 @@ import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.repository.JamCenter
 import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import kotlinx.coroutines.launch
@@ -139,6 +141,11 @@ fun JamScreen(
                                 .fillMaxWidth()
                                 .padding(horizontal = 16.dp, vertical = 8.dp),
                         ) {
+CoachMark(
+    id = "coach_jam",
+    text = stringResource(R.string.coach_jam),
+    side = CoachSide.Bottom,
+) {
                             TextButton(
                                 enabled = playback.title != null,
                                 onClick = {
@@ -151,6 +158,7 @@ fun JamScreen(
                                 )
                                 Text(stringResource(R.string.jam_create))
                             }
+}
                             if (playback.title == null) {
                                 Text(
                                     text = stringResource(R.string.jam_nothing_playing),

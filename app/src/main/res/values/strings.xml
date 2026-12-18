@@ -350,4 +350,24 @@
     <string name="coach_download">Press ⬇ to save the song and listen without internet.</string>
     <string name="coach_mood">Mood filters: all, light, energetic, calm — your library sorts itself.</string>
     <string name="coach_m3u">Import and export your playlists as M3U files from here.</string>
+    <string name="coach_search">Search your songs and playlists instantly from here.</string>
+    <string name="coach_sort">Change the list order: title, artist, duration, date… 8 options.</string>
+    <string name="coach_shortcuts">Quick shortcuts: favorites, playlists, artists, albums, live, podcasts, shared, Jam.</string>
+    <string name="coach_daylist">Today\'s mix refreshes by time of day — press play to hear it now.</string>
+    <string name="coach_fav">Tap the heart to add or remove the song from favorites.</string>
+    <string name="coach_song_menu">From the⋮ menu: add to playlists, edit tags, share, delete.</string>
+    <string name="coach_mini">Mini player: play/pause and next without opening the full player.</string>
+    <string name="coach_queue">Up-next queue: view and reorder what plays next.</string>
+    <string name="coach_seek">Drag the seek bar to preview time and jump anywhere in the song.</string>
+    <string name="coach_shuffle">Shuffle mixes the song order — here and in playlists.</string>
+    <string name="coach_utils">Equalizer and sleep timer live in this row.</string>
+    <string name="coach_create">Press + to create a new playlist.</string>
+    <string name="coach_live_search">Search Audius online — search, trending and artist pages.</string>
+    <string name="coach_add_stream">Add an internet radio station or your own stream URL.</string>
+    <string name="coach_offline">Your saved downloads work without internet — manage them in Settings.</string>
+    <string name="coach_account">Sign in to sync your library and playlists across your devices.</string>
+    <string name="coach_scrobble">Link ListenBrainz or Libre.fm to log everything you play.</string>
+    <string name="coach_jam">Play a song first, then start a Jam session so friends can follow you.</string>
+    <string name="coach_shared">Shared playlists — create one and add songs from any song menu.</string>
+    <string name="coach_podcast">Search podcasts by name or add an RSS source directly.</string>
 </resources>
