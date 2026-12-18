@@ -164,6 +164,7 @@ object SupabaseClient {
     /** DELETE a PostgREST path with filters (e.g. `?id=eq.<uuid>`). */
     suspend fun restDelete(path: String, accessToken: String): Boolean =
         withContext(Dispatchers.IO) {
+            lastRestError = null
             try {
                 val connection = URL(BASE_URL + path).openConnection() as HttpURLConnection
                 connection.requestMethod = "DELETE"
@@ -172,7 +173,17 @@ object SupabaseClient {
                 connection.setRequestProperty("apikey", PUBLISHABLE_KEY)
                 connection.setRequestProperty("Authorization", "Bearer $accessToken")
                 try {
-                    connection.responseCode in 200..299
+                    val code = connection.responseCode
+                    if (code !in 200..299) {
+                        lastRestError = (try {
+                            connection.errorStream?.bufferedReader()?.use { it.readText() }
+                        } catch (_: Exception) {
+                            null
+                        } ?: "HTTP $code").take(240)
+                        false
+                    } else {
+                        true
+                    }
                 } finally {
                     connection.disconnect()
                 }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
@@ -45,6 +46,7 @@ import com.djassemb00.alphamusic.data.repository.SharedPlaylistsRepository.Share
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.CoachMark
 import com.djassemb00.alphamusic.ui.components.CoachSide
+import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import kotlinx.coroutines.launch
@@ -71,6 +73,7 @@ fun SharedPlaylistsScreen(
     var selected by remember { mutableStateOf<SharedPlaylist?>(null) }
     var createOpen by remember { mutableStateOf(false) }
     var newName by remember { mutableStateOf("") }
+    var deleteTarget by remember { mutableStateOf<SharedPlaylist?>(null) }
     val scope = rememberCoroutineScope()
     val signedIn = session != null
 
@@ -252,6 +255,15 @@ CoachMark(
                                     overflow = TextOverflow.Ellipsis,
                                     modifier = Modifier.weight(1f),
                                 )
+                                if (playlist.ownerId == session?.userId) {
+                                    IconButton(onClick = { deleteTarget = playlist }) {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = stringResource(R.string.delete),
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
                                 Icon(
                                     imageVector = Icons.Default.KeyboardArrowRight,
                                     contentDescription = null,
@@ -310,6 +322,32 @@ CoachMark(
                     Text(stringResource(R.string.cancel))
                 }
             },
+        )
+    }
+
+    deleteTarget?.let { playlist ->
+        val context = androidx.compose.ui.platform.LocalContext.current
+        ConfirmDialog(
+            title = stringResource(R.string.delete_playlist),
+            text = "${playlist.name}\n\n" + stringResource(R.string.delete_playlist_text),
+            confirmLabel = stringResource(R.string.delete),
+            onConfirm = {
+                scope.launch {
+                    if (repo.delete(playlist.id)) {
+                        if (selected?.id == playlist.id) selected = null
+                    } else {
+                        val detail = com.djassemb00.alphamusic.data.remote.SupabaseClient
+                            .lastRestError?.take(240)
+                        val msg = context.getString(R.string.shared_delete_failed) +
+                            (detail?.let { ": $it" } ?: "")
+                        android.widget.Toast
+                            .makeText(context, msg, android.widget.Toast.LENGTH_LONG)
+                            .show()
+                    }
+                }
+                deleteTarget = null
+            },
+            onDismiss = { deleteTarget = null },
         )
     }
 }

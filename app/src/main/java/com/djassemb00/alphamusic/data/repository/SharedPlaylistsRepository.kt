@@ -183,4 +183,18 @@ class SharedPlaylistsRepository(
             }
             result != null
         }
+
+    /** Deletes a shared playlist the caller owns (RLS: owner only). */
+    suspend fun delete(playlistId: String): Boolean = withContext(Dispatchers.IO) {
+        val token = account.accessToken() ?: return@withContext false
+        val ok = SupabaseClient.restDelete(
+            "/rest/v1/shared_playlists?id=eq.$playlistId",
+            token,
+        )
+        if (ok) {
+            _playlists.value = _playlists.value.filterNot { it.id == playlistId }
+            _songs.value = _songs.value - playlistId
+        }
+        ok
+    }
 }

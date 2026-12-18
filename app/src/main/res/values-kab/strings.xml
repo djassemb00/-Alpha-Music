@@ -382,6 +382,7 @@
     <string name="auto_backup_stop">Sefses</string>
     <string name="auto_backup_hint">Fren akaram (Drive neɣ adabu) i tikelt — AlphaMusic-backup.json ittwara s wudem awurman ayet wayyet n ussneflu.</string>
     <string name="shared_create_failed">Ur yezmir ara ubnayen n tibrin beṭṭun</string>
+    <string name="shared_delete_failed">Ur yezmir ara ad ttwakkes tibrin beṭṭun</string>
     <string name="updates_section">Isnnufen n ussnfu</string>
     <string name="update_check">Seɣbeṛɣer ussnufen</string>
     <string name="update_none">Ula d ussnfu amaynut — teqqared akken ulacu</string>

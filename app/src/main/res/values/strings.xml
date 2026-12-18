@@ -382,6 +382,7 @@
     <string name="auto_backup_stop">Turn off</string>
     <string name="auto_backup_hint">Pick a Drive folder (or a local one) once — AlphaMusic-backup.json is written automatically every time you leave the app.</string>
     <string name="shared_create_failed">Couldn\'t create the shared playlist</string>
+    <string name="shared_delete_failed">Couldn\'t delete the shared playlist</string>
     <string name="updates_section">App updates</string>
     <string name="update_check">Check for updates</string>
     <string name="update_none">No newer update — you\'re up to date</string>

@@ -382,6 +382,7 @@
     <string name="auto_backup_stop">إيقاف التلقائي</string>
     <string name="auto_backup_hint">اختر مجلد Google Drive مرة واحدة (أو مجلدًا محليًا) — سيُكتب AlphaMusic-backup.json تلقائيًا عند كل خروج من التطبيق.</string>
     <string name="shared_create_failed">تعذّر إنشاء القائمة المشتركة</string>
+    <string name="shared_delete_failed">تعذّر حذف القائمة المشتركة</string>
     <string name="updates_section">تحديثات التطبيق</string>
     <string name="update_check">فحص التحديثات</string>
     <string name="update_none">لا يوجد تحديث أحدث — أنت على أحدث إصدار</string>
