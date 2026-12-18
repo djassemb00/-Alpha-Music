@@ -96,6 +96,10 @@
     <string name="playback_error">تعذر تشغيل هذه الأغنية.</string>
     <string name="nav_settings">الإعدادات</string>
     <string name="appearance">المظهر</string>
+    <string name="settings_tab_playback">التشغيل</string>
+    <string name="settings_tab_app">التطبيق</string>
+    <string name="settings_tab_about">حول</string>
+    <string name="more">المزيد</string>
     <string name="theme_system">النظام</string>
     <string name="theme_light">فاتح</string>
     <string name="theme_dark">داكن</string>

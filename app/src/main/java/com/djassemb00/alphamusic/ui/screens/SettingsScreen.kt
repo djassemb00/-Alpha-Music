@@ -21,6 +21,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -81,6 +84,14 @@ fun SettingsScreen(
         }.getOrDefault("—")
     }
 
+    var settingsTab by remember { mutableStateOf(0) }
+    val settingsTabs = listOf(
+        stringResource(R.string.appearance),
+        stringResource(R.string.settings_tab_playback),
+        stringResource(R.string.settings_tab_app),
+        stringResource(R.string.settings_tab_about),
+    )
+
     Scaffold(
         modifier = modifier,
         topBar = { TopAppBar(title = { Text(stringResource(R.string.nav_settings)) }) },
@@ -93,7 +104,25 @@ fun SettingsScreen(
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            SectionLabel(stringResource(R.string.appearance))
+            SingleChoiceSegmentedButtonRow(
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                settingsTabs.forEachIndexed { index, label ->
+                    SegmentedButton(
+                        selected = settingsTab == index,
+                        onClick = { settingsTab = index },
+                        shape = SegmentedButtonDefaults.itemShape(
+                            index = index,
+                            count = settingsTabs.size,
+                        ),
+                    ) {
+                        Text(label)
+                    }
+                }
+            }
+
+            when (settingsTab) {
+                0 -> {
 
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 ThemeChip(
@@ -183,6 +212,8 @@ fun SettingsScreen(
                 }
             }
 
+                }
+                1 -> {
             SectionLabel(stringResource(R.string.crossfade))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 listOf(0, 2_000, 5_000, 8_000).forEach { ms ->
@@ -233,6 +264,107 @@ fun SettingsScreen(
                 }
             }
 
+            SectionLabel(stringResource(R.string.night_schedule))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.night_schedule),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = if (nightEnabled) {
+                                "${fmtMinutes(nightStartMin)} – ${fmtMinutes(nightEndMin)}"
+                            } else {
+                                stringResource(R.string.night_schedule_desc)
+                            },
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.padding(4.dp))
+                    Switch(
+                        checked = nightEnabled,
+                        onCheckedChange = settings::setNightScheduleEnabled,
+                    )
+                }
+            }
+            if (nightEnabled) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { showStartPicker = true }) {
+                        Text(
+                            text = "${stringResource(R.string.night_from)} " +
+                                fmtMinutes(nightStartMin),
+                        )
+                    }
+                    TextButton(onClick = { showEndPicker = true }) {
+                        Text(
+                            text = "${stringResource(R.string.night_to)} " +
+                                fmtMinutes(nightEndMin),
+                        )
+                    }
+                }
+            }
+
+            if (showStartPicker) {
+                NightTimePicker(
+                    initialHour = nightStartMin / 60,
+                    initialMinute = nightStartMin % 60,
+                    onConfirm = { h, m -> settings.setNightStartMin(h * 60 + m) },
+                    onDismiss = { showStartPicker = false },
+                )
+            }
+            if (showEndPicker) {
+                NightTimePicker(
+                    initialHour = nightEndMin / 60,
+                    initialMinute = nightEndMin % 60,
+                    onConfirm = { h, m -> settings.setNightEndMin(h * 60 + m) },
+                    onDismiss = { showEndPicker = false },
+                )
+            }
+
+            Spacer(Modifier.padding(6.dp))
+            SectionLabel(stringResource(R.string.gain_section))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(Modifier.padding(16.dp)) {
+                    val gainTenths by settings.gainTenths.collectAsState()
+                    Text(
+                        text = stringResource(R.string.gain_desc),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    Text(
+                        text = String.format(
+                            java.util.Locale.US,
+                            "%+.1f dB",
+                            gainTenths / 10f,
+                        ),
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    androidx.compose.material3.Slider(
+                        value = gainTenths.toFloat(),
+                        onValueChange = { settings.setGainTenths(it.toInt()) },
+                        valueRange = -60f..60f,
+                    )
+                }
+            }
+
+
+                }
+                2 -> {
             SectionLabel(stringResource(R.string.wifi_only_downloads))
             Surface(
                 shape = MaterialTheme.shapes.medium,
@@ -352,105 +484,6 @@ fun SettingsScreen(
                 }
             }
 
-            SectionLabel(stringResource(R.string.night_schedule))
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.night_schedule),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = if (nightEnabled) {
-                                "${fmtMinutes(nightStartMin)} – ${fmtMinutes(nightEndMin)}"
-                            } else {
-                                stringResource(R.string.night_schedule_desc)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.padding(4.dp))
-                    Switch(
-                        checked = nightEnabled,
-                        onCheckedChange = settings::setNightScheduleEnabled,
-                    )
-                }
-            }
-            if (nightEnabled) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    TextButton(onClick = { showStartPicker = true }) {
-                        Text(
-                            text = "${stringResource(R.string.night_from)} " +
-                                fmtMinutes(nightStartMin),
-                        )
-                    }
-                    TextButton(onClick = { showEndPicker = true }) {
-                        Text(
-                            text = "${stringResource(R.string.night_to)} " +
-                                fmtMinutes(nightEndMin),
-                        )
-                    }
-                }
-            }
-
-            if (showStartPicker) {
-                NightTimePicker(
-                    initialHour = nightStartMin / 60,
-                    initialMinute = nightStartMin % 60,
-                    onConfirm = { h, m -> settings.setNightStartMin(h * 60 + m) },
-                    onDismiss = { showStartPicker = false },
-                )
-            }
-            if (showEndPicker) {
-                NightTimePicker(
-                    initialHour = nightEndMin / 60,
-                    initialMinute = nightEndMin % 60,
-                    onConfirm = { h, m -> settings.setNightEndMin(h * 60 + m) },
-                    onDismiss = { showEndPicker = false },
-                )
-            }
-
-            Spacer(Modifier.padding(6.dp))
-            SectionLabel(stringResource(R.string.gain_section))
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(16.dp)) {
-                    val gainTenths by settings.gainTenths.collectAsState()
-                    Text(
-                        text = stringResource(R.string.gain_desc),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                    Text(
-                        text = String.format(
-                            java.util.Locale.US,
-                            "%+.1f dB",
-                            gainTenths / 10f,
-                        ),
-                        style = MaterialTheme.typography.titleMedium,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                    androidx.compose.material3.Slider(
-                        value = gainTenths.toFloat(),
-                        onValueChange = { settings.setGainTenths(it.toInt()) },
-                        valueRange = -60f..60f,
-                    )
-                }
-            }
-
-
                 SectionLabel(stringResource(R.string.notif_actions))
             Surface(
                 shape = MaterialTheme.shapes.medium,
@@ -537,6 +570,8 @@ fun SettingsScreen(
                 }
             }
 
+                }
+                3 -> {
             SectionLabel(stringResource(R.string.about))
 
             Surface(
@@ -561,7 +596,9 @@ fun SettingsScreen(
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
+            }                }
             }
+
         }
     }
 }

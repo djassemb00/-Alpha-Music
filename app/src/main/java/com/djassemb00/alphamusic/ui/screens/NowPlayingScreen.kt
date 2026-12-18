@@ -42,6 +42,7 @@ import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Equalizer
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MusicNote
@@ -152,7 +153,7 @@ fun NowPlayingScreen(
     var sleepDialogOpen by remember { mutableStateOf(false) }
     var eqDialogOpen by remember { mutableStateOf(false) }
     var queueOpen by remember { mutableStateOf(false) }
-    var speedMenuOpen by remember { mutableStateOf(false) }
+    var moreMenuOpen by remember { mutableStateOf(false) }
     var queueEntries by remember { mutableStateOf<List<QueueEntry>>(emptyList()) }
     var seekPosition by remember { mutableStateOf<Float?>(null) }
     val showRemainingTime by player.showRemainingTime.collectAsState()
@@ -295,36 +296,81 @@ fun NowPlayingScreen(
                         text = stringResource(R.string.coach_speed),
                         side = CoachSide.Bottom,
                     ) {
+                    CoachMark(
+                        id = "coach_utils",
+                        text = stringResource(R.string.coach_utils),
+                        side = CoachSide.Bottom,
+                    ) {
                     Box {
-                        IconButton(onClick = { speedMenuOpen = true }) {
+                        IconButton(onClick = { moreMenuOpen = true }) {
                             Icon(
-                                imageVector = Icons.Default.Speed,
-                                contentDescription = stringResource(R.string.playback_speed),
-                                tint = if (playback.playbackSpeed == 1f) {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                } else {
-                                    MaterialTheme.colorScheme.primary
-                                },
+                                imageVector = Icons.Default.MoreVert,
+                                contentDescription = stringResource(R.string.more),
                             )
                         }
                         DropdownMenu(
-                            expanded = speedMenuOpen,
-                            onDismissRequest = { speedMenuOpen = false },
+                            expanded = moreMenuOpen,
+                            onDismissRequest = { moreMenuOpen = false },
                         ) {
+                            DropdownMenuItem(
+                                text = { Text(stringResource(R.string.equalizer)) },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Equalizer,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    eqDialogOpen = true
+                                    moreMenuOpen = false
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = if (sleepRemainingMs != null) {
+                                            stringResource(R.string.sleep_timer) + " · " +
+                                                formatTime(sleepRemainingMs ?: 0L)
+                                        } else {
+                                            stringResource(R.string.sleep_timer)
+                                        },
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = Icons.Default.Timer,
+                                        contentDescription = null,
+                                    )
+                                },
+                                onClick = {
+                                    sleepDialogOpen = true
+                                    moreMenuOpen = false
+                                },
+                            )
+                            DropdownMenuItem(
+                                text = {
+                                    Text(
+                                        text = stringResource(R.string.playback_speed),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                },
+                                enabled = false,
+                                onClick = {},
+                            )
                             listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
                                 DropdownMenuItem(
                                     text = {
                                         Text(
                                             text = if (speed % 1f == 0f) {
-                                                "${speed.toInt()}×"
+                                                "${speed.toInt()}\u00d7"
                                             } else {
-                                                "${speed}×"
+                                                "${speed}\u00d7"
                                             },
                                         )
                                     },
                                     onClick = {
                                         player.controller.setPlaybackSpeed(speed)
-                                        speedMenuOpen = false
+                                        moreMenuOpen = false
                                     },
                                     trailingIcon = {
                                         if (playback.playbackSpeed == speed) {
@@ -338,6 +384,7 @@ fun NowPlayingScreen(
                                 )
                             }
                         }
+                    }
                     }
                     }
                     CoachMark(
@@ -735,56 +782,6 @@ CoachMark(
                         Spacer(Modifier.size(12.dp))
                     }
 
-                    // Utility row: equalizer + sleep timer.
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceEvenly,
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-CoachMark(
-    id = "coach_utils",
-    text = stringResource(R.string.coach_utils),
-    side = CoachSide.Bottom,
-) {
-                        IconButton(onClick = { eqDialogOpen = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Equalizer,
-                                contentDescription = stringResource(R.string.equalizer),
-                                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-}
-                                                CoachMark(
-                            id = "coach_utils",
-                            text = stringResource(R.string.coach_utils),
-                            side = CoachSide.Bottom,
-                        ) {
-TextButton(onClick = { sleepDialogOpen = true }) {
-                            Icon(
-                                imageVector = Icons.Default.Timer,
-                                contentDescription = stringResource(R.string.sleep_timer),
-                                tint = if (sleepRemainingMs != null) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            )
-                            Spacer(Modifier.width(6.dp))
-                            Text(
-                                text = if (sleepRemainingMs != null) {
-                                    formatTime(sleepRemainingMs ?: 0L)
-                                } else {
-                                    stringResource(R.string.sleep_timer)
-                                },
-                                color = if (sleepRemainingMs != null) {
-                                    MaterialTheme.colorScheme.primary
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                },
-                            )
-                        }
-                        }
-                    }
 
                     if (sleepRemainingMs != null) {
                         Text(

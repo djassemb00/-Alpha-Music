@@ -96,6 +96,10 @@
     <string name="playback_error">Ur yezrin awal-agi.</string>
     <string name="nav_settings">Iseɣbar</string>
     <string name="appearance">Tawennaḍt</string>
+    <string name="settings_tab_playback">Tabreṭ</string>
+    <string name="settings_tab_app">Applikasyon</string>
+    <string name="settings_tab_about">Erta</string>
+    <string name="more">Ugar</string>
     <string name="theme_system">S yimawen n ufeck</string>
     <string name="theme_light">Amellal</string>
     <string name="theme_dark">Aḍelli</string>

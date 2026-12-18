@@ -96,6 +96,10 @@
     <string name="playback_error">Impossible de lire ce titre.</string>
     <string name="nav_settings">Paramètres</string>
     <string name="appearance">Apparence</string>
+    <string name="settings_tab_playback">Lecture</string>
+    <string name="settings_tab_app">Application</string>
+    <string name="settings_tab_about">À propos</string>
+    <string name="more">Plus</string>
     <string name="theme_system">Système</string>
     <string name="theme_light">Clair</string>
     <string name="theme_dark">Sombre</string>
