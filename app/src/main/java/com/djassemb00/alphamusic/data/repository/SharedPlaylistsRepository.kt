@@ -74,6 +74,10 @@ class SharedPlaylistsRepository(
     suspend fun create(name: String): SharedPlaylist? = withContext(Dispatchers.IO) {
         val token = account.accessToken() ?: return@withContext null
         val payload = JSONObject().put("name", name)
+        // Send the owner explicitly (R41 fix, error42501): older schemas
+        // lack `default auth.uid()` on owner_id, so an omitted column
+        // arrives NULL and the RLS insert policy rejects the row.
+        account.session.value?.userId?.let { payload.put("owner_id", it) }
         val body = SupabaseClient.restWrite(
             path = "/rest/v1/shared_playlists",
             json = payload.toString(),
