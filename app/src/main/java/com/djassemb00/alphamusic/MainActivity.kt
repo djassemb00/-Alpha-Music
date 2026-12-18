@@ -553,7 +553,10 @@ private fun AppContent(
 CoachMark(
     id = "coach_mini",
     text = stringResource(R.string.coach_mini),
-    side = CoachSide.Bottom,
+    side = CoachSide.Top,
+    modifier = Modifier
+        .align(miniPlayerAlignment)
+        .padding(miniPlayerPadding),
 ) {
             MiniPlayer(
                 state = playback,
@@ -564,9 +567,6 @@ CoachMark(
                         launchSingleTop = true
                     }
                 },
-                modifier = Modifier
-                    .align(miniPlayerAlignment)
-                    .padding(miniPlayerPadding),
                 sharedTransitionScope = sharedScope,
             )
 }
