@@ -342,4 +342,14 @@
     <string name="crash_title">Asiggig yezrin yettwaqbel</string>
     <string name="crash_share">Bḍu uḍris</string>
     <string name="crash_close">Mdel ad tekkseḍ</string>
+    <string name="onboarding_title">Azul deg Alpha Music 👋</string>
+    <string name="onboarding_intro">Amkami n tmezgin ur yettnadi internet.</string>
+    <string name="onboarding_f1">📚 Tammulin: tinadi, imseɣran n usmag (Miciw · Ahder · Lmeẓẓi), tibzimin n umzil.</string>
+    <string name="onboarding_f2">📂 Tibratin: sader d usader n M3U.</string>
+    <string name="onboarding_f3">🎵 Amkami: tayuga, tissilt tikkelt sin, iremmuden n tawalut, akud n tkebbi, asawes.</string>
+    <string name="onboarding_f4">⬇️ Isadaran: tammulin war internet.</string>
+    <string name="onboarding_f5">🌐 Ideggas: Audius, Ideggas n uɣemmid, Podcasts.</string>
+    <string name="onboarding_f6">✨ Jam, Tiberdanin beṭṭun, Chromecast, Iseɣbar.</string>
+    <string name="onboarding_hint">Azul s tmezgin 👋</string>
+    <string name="onboarding_cta">Bdu!</string>
 </resources>

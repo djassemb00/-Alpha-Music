@@ -111,6 +111,7 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         setContent {
             AppRoot()
             CrashReportDialog()
+            OnboardingDialog()
         }
     }
 }
@@ -159,6 +160,58 @@ private fun CrashReportDialog() {
                         crashText = null
                     },
                 ) { Text(stringResource(R.string.crash_close)) }
+            },
+        )
+    }
+}
+
+/**
+ * R52 — one-time welcome message shown right after the first install:
+ * a short tour of the features and how to use them. Dismissal is stored
+ * in [SettingsRepository.onboardingSeen] so it never reappears.
+ */
+@Composable
+private fun OnboardingDialog() {
+    val settings = (LocalContext.current.applicationContext as AlphaMusicApp)
+        .container.settingsRepository
+    val seen by settings.onboardingSeen.collectAsState()
+    val scroll = rememberScrollState()
+    if (!seen) {
+        AlertDialog(
+            onDismissRequest = { settings.setOnboardingSeen() },
+            title = { Text(stringResource(R.string.onboarding_title)) },
+            text = {
+                Column(Modifier.verticalScroll(scroll)) {
+                    Text(
+                        text = stringResource(R.string.onboarding_intro),
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    listOf(
+                        R.string.onboarding_f1,
+                        R.string.onboarding_f2,
+                        R.string.onboarding_f3,
+                        R.string.onboarding_f4,
+                        R.string.onboarding_f5,
+                        R.string.onboarding_f6,
+                    ).forEach { res ->
+                        Text(
+                            text = stringResource(res),
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.padding(bottom = 6.dp),
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.onboarding_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { settings.setOnboardingSeen() }) {
+                    Text(stringResource(R.string.onboarding_cta))
+                }
             },
         )
     }

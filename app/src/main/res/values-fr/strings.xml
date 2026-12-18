@@ -342,4 +342,14 @@
     <string name="crash_title">Crash précédent détecté</string>
     <string name="crash_share">Partager le journal</string>
     <string name="crash_close">Fermer et supprimer</string>
+    <string name="onboarding_title">Bienvenue dans Alpha Music 👋</string>
+    <string name="onboarding_intro">Lecteur de musique gratuit, d\'abord hors ligne. Voici le plus rapide pour démarrer :</string>
+    <string name="onboarding_f1">📚 Bibliothèque : toutes les chansons de votre appareil avec recherche instantanée, filtres d\'humeur (léger/énergique/calme) et 8 tris.</string>
+    <string name="onboarding_f2">📂 Playlists : mélangez local et en ligne, importez/exportez des fichiers M3U.</string>
+    <string name="onboarding_f3">🎵 En lecture : glissez la pochette pour passer, double-tapez pour aimer, et profitez des paroles synchronisées, du minuteur et de la vitesse.</string>
+    <string name="onboarding_f4">⬇️ Téléchargements : appuyez sur ⬇ n\'importe quelle chanson pour l\'écouter hors ligne.</string>
+    <string name="onboarding_f5">🌐 Direct &amp; podcasts : streaming Audius, radio internet et podcasts au même endroit.</string>
+    <string name="onboarding_f6">✨ Et plus : sessions Jam, playlists partagées, sauvegarde, Chromecast et paramètres riches.</string>
+    <string name="onboarding_hint">Tout se trouve dans le rail latéral — bonne écoute ! 🎧</string>
+    <string name="onboarding_cta">C\'est parti 🎵</string>
 </resources>

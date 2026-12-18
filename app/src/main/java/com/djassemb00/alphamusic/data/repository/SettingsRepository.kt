@@ -80,6 +80,10 @@ class SettingsRepository(context: Context) {
     private val _libreUsername = MutableStateFlow(prefs.getString(KEY_LIBRE_USER, "") ?: "")
     val libreUsername: StateFlow<String> = _libreUsername.asStateFlow()
 
+    /** First-run welcome/feature-tour dialog already dismissed (R52). */
+    private val _onboardingSeen = MutableStateFlow(prefs.getBoolean(KEY_ONBOARDING, false))
+    val onboardingSeen: StateFlow<Boolean> = _onboardingSeen.asStateFlow()
+
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
         _themeMode.value = mode
@@ -166,6 +170,11 @@ class SettingsRepository(context: Context) {
         _libreUsername.value = username
     }
 
+    fun setOnboardingSeen() {
+        prefs.edit().putBoolean(KEY_ONBOARDING, true).apply()
+        _onboardingSeen.value = true
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -188,5 +197,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_LB_TOKEN = "listenbrainz_token"
         private const val KEY_LIBRE_KEY = "libre_session_key"
         private const val KEY_LIBRE_USER = "libre_username"
+        private const val KEY_ONBOARDING = "onboarding_seen"
     }
 }
