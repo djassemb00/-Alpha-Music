@@ -20,9 +20,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Popup
 import com.djassemb00.alphamusic.AlphaMusicApp
@@ -50,6 +51,7 @@ fun CoachMark(
     val settings = (LocalContext.current.applicationContext as AlphaMusicApp)
         .container.settingsRepository
     val seen by settings.seenCoachMarks.collectAsState()
+    val gapPx = with(LocalDensity.current) { 10.dp.roundToPx() }
     Box(modifier = modifier) {
         content()
         if (id !in seen) {
@@ -57,22 +59,20 @@ fun CoachMark(
             when (side) {
                 CoachSide.Bottom -> Popup(
                     alignment = Alignment.BottomCenter,
-                    offset = DpOffset(0.dp, 10.dp),
+                    offset = IntOffset(0, gapPx),
                     onDismissRequest = dismiss,
                 ) { HintBubble(text, ArrowAt.Top, dismiss) }
                 CoachSide.Top -> Popup(
                     alignment = Alignment.TopCenter,
-                    offset = DpOffset(0.dp, (-10).dp),
+                    offset = IntOffset(0, -gapPx),
                     onDismissRequest = dismiss,
                 ) { HintBubble(text, ArrowAt.Bottom, dismiss) }
                 CoachSide.Start -> Popup(
                     alignment = Alignment.CenterStart,
-                    offset = DpOffset(10.dp, 0.dp),
                     onDismissRequest = dismiss,
                 ) { HintBubble(text, ArrowAt.End, dismiss) }
                 CoachSide.End -> Popup(
                     alignment = Alignment.CenterEnd,
-                    offset = DpOffset((-10).dp, 0.dp),
                     onDismissRequest = dismiss,
                 ) { HintBubble(text, ArrowAt.Start, dismiss) }
             }
