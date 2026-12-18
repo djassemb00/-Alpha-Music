@@ -178,6 +178,25 @@ class SettingsRepository(context: Context) {
         _seenCoachMarks.value = next
     }
 
+    // --- Auto backup folder, e.g. Google Drive (R55) ----------------------
+    private val _autoBackupTree = MutableStateFlow(
+        prefs.getString(KEY_AUTO_BACKUP_TREE, "") ?: "",
+    )
+    val autoBackupTree: StateFlow<String> = _autoBackupTree.asStateFlow()
+
+    private val _autoBackupLast = MutableStateFlow(prefs.getLong(KEY_AUTO_BACKUP_LAST, 0L))
+    val autoBackupLast: StateFlow<Long> = _autoBackupLast.asStateFlow()
+
+    fun setAutoBackupTree(uri: String) {
+        prefs.edit().putString(KEY_AUTO_BACKUP_TREE, uri).apply()
+        _autoBackupTree.value = uri
+    }
+
+    fun setAutoBackupLast(ms: Long) {
+        prefs.edit().putLong(KEY_AUTO_BACKUP_LAST, ms).apply()
+        _autoBackupLast.value = ms
+    }
+
     companion object {
         const val MODE_SYSTEM = "system"
         const val MODE_LIGHT = "light"
@@ -201,5 +220,7 @@ class SettingsRepository(context: Context) {
         private const val KEY_LIBRE_KEY = "libre_session_key"
         private const val KEY_LIBRE_USER = "libre_username"
         private const val KEY_SEEN_HINTS = "seen_coach_marks"
+        private const val KEY_AUTO_BACKUP_TREE = "auto_backup_tree_uri"
+        private const val KEY_AUTO_BACKUP_LAST = "auto_backup_last_ms"
     }
 }

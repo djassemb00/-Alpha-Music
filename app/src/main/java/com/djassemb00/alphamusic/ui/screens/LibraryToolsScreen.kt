@@ -249,6 +249,90 @@ fun LibraryToolsScreen(
                                 Text(stringResource(R.string.backup_import))
                             }
                         }
+                        Spacer(Modifier.height(12.dp))
+                        val autoTree by library.autoBackupTree.collectAsState()
+                        val autoLast by library.autoBackupLast.collectAsState()
+                        val treeLauncher = rememberLauncherForActivityResult(
+                            contract = ActivityResultContracts.OpenDocumentTree(),
+                        ) { uri ->
+                            if (uri != null) {
+                                val flags = android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION or
+                                    android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+                                runCatching {
+                                    context.contentResolver.takePersistableUriPermission(uri, flags)
+                                }
+                                library.setAutoBackupTree(uri.toString())
+                                library.runAutoBackup(uri.toString()) { lists, favs ->
+                                    val msg = if (lists < 0) {
+                                        context.getString(R.string.backup_failed)
+                                    } else {
+                                        context.getString(R.string.backup_export_done, lists, favs)
+                                    }
+                                    android.widget.Toast.makeText(
+                                        context, msg, android.widget.Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.auto_backup_title),
+                            style = MaterialTheme.typography.titleSmall,
+                        )
+                        val status = stringResource(
+                            if (autoTree.isEmpty()) R.string.auto_backup_off
+                            else R.string.auto_backup_on,
+                        )
+                        val lastTxt = if (autoLast > 0) {
+                            " — " + context.getString(
+                                R.string.auto_backup_last,
+                                android.text.format.DateUtils.getRelativeTimeSpanString(autoLast),
+                            )
+                        } else {
+                            ""
+                        }
+                        Text(
+                            text = status + lastTxt,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            TextButton(onClick = { treeLauncher.launch(null) }) {
+                                Text(
+                                    stringResource(
+                                        if (autoTree.isEmpty()) R.string.auto_backup_pick
+                                        else R.string.auto_backup_change,
+                                    ),
+                                )
+                            }
+                            if (autoTree.isNotEmpty()) {
+                                TextButton(
+                                    onClick = {
+                                        library.runAutoBackup { lists, favs ->
+                                            val msg = if (lists < 0) {
+                                                context.getString(R.string.backup_failed)
+                                            } else {
+                                                context.getString(
+                                                    R.string.backup_export_done, lists, favs,
+                                                )
+                                            }
+                                            android.widget.Toast.makeText(
+                                                context, msg, android.widget.Toast.LENGTH_SHORT,
+                                            ).show()
+                                        }
+                                    },
+                                ) {
+                                    Text(stringResource(R.string.auto_backup_now))
+                                }
+                                TextButton(onClick = { library.clearAutoBackupTree() }) {
+                                    Text(stringResource(R.string.auto_backup_stop))
+                                }
+                            }
+                        }
+                        Text(
+                            text = stringResource(R.string.auto_backup_hint),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.outline,
+                        )
                     }
                 }
             }

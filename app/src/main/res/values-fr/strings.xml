@@ -370,4 +370,13 @@
     <string name="coach_jam">Lancez une chanson puis démarrez une session Jam pour vos amis.</string>
     <string name="coach_shared">Playlists partagées — créez-en une et ajoutez depuis les menus.</string>
     <string name="coach_podcast">Recherchez des podcasts ou ajoutez une source RSS.</string>
+    <string name="auto_backup_title">Sauvegarde automatique (Google Drive)</string>
+    <string name="auto_backup_off">Désactivé — choisissez un dossier</string>
+    <string name="auto_backup_on">Activé — playlists et favoris sauvegardés en quittant l\'app (toutes les6 h)</string>
+    <string name="auto_backup_last">Dernière sauvegarde : %1$s</string>
+    <string name="auto_backup_pick">Choisir un dossier Drive</string>
+    <string name="auto_backup_change">Changer de dossier</string>
+    <string name="auto_backup_now">Sauvegarder</string>
+    <string name="auto_backup_stop">Désactiver</string>
+    <string name="auto_backup_hint">Choisissez un dossier (Drive ou local) une fois — AlphaMusic-backup.json est écrit automatiquement à chaque sortie de l\'app.</string>
 </resources>

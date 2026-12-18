@@ -215,6 +215,19 @@ private fun AppRoot() {
     val library: LibraryViewModel = viewModel()
     val player: PlayerViewModel = viewModel()
 
+    // Auto backup (R55): refresh the picked Drive/local folder copy when
+    // leaving the app, at most once every six hours.
+    DisposableEffect(Unit) {
+        val owner = LocalContext.current as? androidx.lifecycle.LifecycleOwner
+        val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
+            if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+                library.autoBackupIfDue()
+            }
+        }
+        owner?.lifecycle?.addObserver(observer)
+        onDispose { owner?.lifecycle?.removeObserver(observer) }
+    }
+
     val playback by player.playback.collectAsState()
     val dynamicColor by player.dynamicColor.collectAsState()
 

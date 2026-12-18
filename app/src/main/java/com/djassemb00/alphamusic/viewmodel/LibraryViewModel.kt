@@ -875,6 +875,72 @@ class LibraryViewModel(application: Application) : AndroidViewModel(application)
         return current.filter { it.id in ids }
     }
 
+    // --- Auto backup to a user-picked folder, e.g. Google Drive (R55) -----
+    val autoBackupTree = container.settingsRepository.autoBackupTree
+    val autoBackupLast = container.settingsRepository.autoBackupLast
+
+    fun setAutoBackupTree(uri: String) = container.settingsRepository.setAutoBackupTree(uri)
+
+    fun clearAutoBackupTree() = setAutoBackupTree("")
+
+    /** Writes AlphaMusic-backup.json into the picked [tree] (or the stored one). */
+    fun runAutoBackup(tree: String? = null, onDone: (Int, Int) -> Unit) {
+        val t = tree ?: container.settingsRepository.autoBackupTree.value
+        val uri = if (t.isEmpty()) null else backupDocUri(t)
+        if (uri == null) {
+            onDone(-1, 0)
+            return
+        }
+        transfer.exportBackup(uri) { lists, favs ->
+            if (lists >= 0) {
+                container.settingsRepository.setAutoBackupLast(System.currentTimeMillis())
+            }
+            onDone(lists, favs)
+        }
+    }
+
+    /** Background hook: at most one automatic backup per six hours. */
+    fun autoBackupIfDue() {
+        val tree = container.settingsRepository.autoBackupTree.value
+        if (tree.isEmpty()) return
+        val age = System.currentTimeMillis() - container.settingsRepository.autoBackupLast.value
+        if (age >= 6L * 60 * 60 * 1000) {
+            runAutoBackup(tree) { _, _ -> }
+        }
+    }
+
+    /** Resolves the backup document inside the picked SAF tree, creating it once. */
+    private fun backupDocUri(tree: String): android.net.Uri? = runCatching {
+        val app = getApplication<Application>()
+        val treeUri = android.net.Uri.parse(tree)
+        val treeDoc = android.provider.DocumentsContract.getTreeDocumentId(treeUri)
+        val name = "AlphaMusic-backup.json"
+        val children = android.provider.DocumentsContract.buildChildDocumentsUriUsingTree(
+            treeUri, treeDoc,
+        )
+        app.contentResolver.query(
+            children,
+            arrayOf(
+                android.provider.DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+                android.provider.DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            ),
+            null, null, null,
+        )?.use { c ->
+            while (c.moveToNext()) {
+                if (c.getString(1) == name) {
+                    return@runCatching android.provider.DocumentsContract
+                        .buildDocumentUriUsingTree(treeUri, c.getString(0))
+                }
+            }
+        }
+        android.provider.DocumentsContract.createDocument(
+            app.contentResolver,
+            android.provider.DocumentsContract.buildDocumentUriUsingTree(treeUri, treeDoc),
+            "application/json",
+            name,
+        )
+    }.getOrNull()
+
     // ------------------------------------------------------- M3U files (#10)
     // Implementations live in [LibraryTransfer] (R50 split); API unchanged.
     fun exportPlaylist(playlistId: Long, uri: android.net.Uri, onDone: (Int?) -> Unit) =

@@ -283,7 +283,9 @@ class MusicRepository(private val context: Context) {
 
     /** Writes UTF-8 bytes to a SAF document (M3U export). */
     fun writeText(uri: Uri, text: String): Boolean = runCatching {
-        context.contentResolver.openOutputStream(uri)?.use { output ->
+        // "wt" truncates first: required to overwrite an existing document
+        // (auto backup to a picked SAF/Drive folder, R55).
+        context.contentResolver.openOutputStream(uri, "wt")?.use { output ->
             output.write(text.toByteArray(Charsets.UTF_8))
             true
         } ?: false

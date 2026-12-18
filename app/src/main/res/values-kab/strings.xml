@@ -370,4 +370,13 @@
     <string name="coach_jam">Suli tayeḍ sakin «Bdu tawt Jam» ak-ineḍren abrid.</string>
     <string name="coach_shared">Tiberdanin beṭṭun — rnuyt sakin rnu tammulin s umuɣ.</string>
     <string name="coach_podcast">Nadi podcasts s yisem neɣ rnu aɣbalu RSS.</string>
+    <string name="auto_backup_title">Ahraz awurman (Google Drive)</string>
+    <string name="auto_backup_off">Ur ittwakkes ara — fren akaram</string>
+    <string name="auto_backup_on">Yettwakkes — tibratin d tayrin-ik ttwakksen wayyet (gar6 h)</string>
+    <string name="auto_backup_last">Ahraz aneggaru: %1$s</string>
+    <string name="auto_backup_pick">Fren akaram Drive</string>
+    <string name="auto_backup_change">Beddel akaram</string>
+    <string name="auto_backup_now">Ahraz tura</string>
+    <string name="auto_backup_stop">Sefses</string>
+    <string name="auto_backup_hint">Fren akaram (Drive neɣ adabu) i tikelt — AlphaMusic-backup.json ittwara s wudem awurman ayet wayyet n ussneflu.</string>
 </resources>

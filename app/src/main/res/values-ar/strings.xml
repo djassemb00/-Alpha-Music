@@ -370,4 +370,13 @@
     <string name="coach_jam">شغّل أغنية أولًا ثم ابدأ جلسة Jam ليتابعك أصدقاؤك.</string>
     <string name="coach_shared">قوائم تشغيل مشتركة — أنشئ واحدة وأضف إليها من قائمة أي أغنية.</string>
     <string name="coach_podcast">ابحث عن بودكاست بالاسم أو أضف مصدر RSS مباشرة.</string>
+    <string name="auto_backup_title">النسخ الاحتياطي التلقائي (Google Drive)</string>
+    <string name="auto_backup_off">غير مفعّل — اختر مجلدًا لتفعيله</string>
+    <string name="auto_backup_on">مفعّل — يُحفظ نسخة من قوائمك ومفضلاتك عند مغادرة التطبيق (كل6 ساعات)</string>
+    <string name="auto_backup_last">آخر نسخة: %1$s</string>
+    <string name="auto_backup_pick">اختيار مجلد Google Drive</string>
+    <string name="auto_backup_change">تغيير المجلد</string>
+    <string name="auto_backup_now">نسخ الآن</string>
+    <string name="auto_backup_stop">إيقاف التلقائي</string>
+    <string name="auto_backup_hint">اختر مجلد Google Drive مرة واحدة (أو مجلدًا محليًا) — سيُكتب AlphaMusic-backup.json تلقائيًا عند كل خروج من التطبيق.</string>
 </resources>
