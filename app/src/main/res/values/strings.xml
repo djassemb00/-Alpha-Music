@@ -342,14 +342,12 @@
     <string name="crash_title">Previous crash captured</string>
     <string name="crash_share">Share log</string>
     <string name="crash_close">Close &amp; delete</string>
-    <string name="onboarding_title">Welcome to Alpha Music 👋</string>
-    <string name="onboarding_intro">A free, offline-first music player. Here is the quickest way to get started:</string>
-    <string name="onboarding_f1">📚 Library: every song on your device with instant search, mood filters (light / energetic / calm) and 8 sort orders.</string>
-    <string name="onboarding_f2">📂 Playlists: mix local and online songs, and import / export M3U files.</string>
-    <string name="onboarding_f3">🎵 While playing: swipe the artwork to skip, double-tap to favorite, and enjoy synced lyrics, sleep timer and speed control.</string>
-    <string name="onboarding_f4">⬇️ Downloads: press ⬇ on any song to save it for offline listening.</string>
-    <string name="onboarding_f5">🌐 Live &amp; podcasts: Audius streaming, internet radio and podcasts in one place.</string>
-    <string name="onboarding_f6">✨ And more: Jam sessions, shared playlists, backup, Chromecast and rich settings.</string>
-    <string name="onboarding_hint">Everything lives in the side rail — enjoy the music! 🎧</string>
-    <string name="onboarding_cta">Let\'s go 🎵</string>
+    <string name="coach_rail">The side rail: every tab lives here — Home, Live, Playlists, History, Downloads, Settings.</string>
+    <string name="coach_speed">Change playback speed here — from 0.5× to 2×.</string>
+    <string name="coach_player">Swipe the artwork left/right to skip songs, double-tap to add to favorites.</string>
+    <string name="coach_lyrics">Lyrics sync with the music — edit them manually with the ✏️ button.</string>
+    <string name="coach_cast">Stream audio to Chromecast or any compatible device on the same Wi-Fi.</string>
+    <string name="coach_download">Press ⬇ to save the song and listen without internet.</string>
+    <string name="coach_mood">Mood filters: all, light, energetic, calm — your library sorts itself.</string>
+    <string name="coach_m3u">Import and export your playlists as M3U files from here.</string>
 </resources>

@@ -342,14 +342,12 @@
     <string name="crash_title">Asiggig yezrin yettwaqbel</string>
     <string name="crash_share">Bḍu uḍris</string>
     <string name="crash_close">Mdel ad tekkseḍ</string>
-    <string name="onboarding_title">Azul deg Alpha Music 👋</string>
-    <string name="onboarding_intro">Amkami n tmezgin ur yettnadi internet.</string>
-    <string name="onboarding_f1">📚 Tammulin: tinadi, imseɣran n usmag (Miciw · Ahder · Lmeẓẓi), tibzimin n umzil.</string>
-    <string name="onboarding_f2">📂 Tibratin: sader d usader n M3U.</string>
-    <string name="onboarding_f3">🎵 Amkami: tayuga, tissilt tikkelt sin, iremmuden n tawalut, akud n tkebbi, asawes.</string>
-    <string name="onboarding_f4">⬇️ Isadaran: tammulin war internet.</string>
-    <string name="onboarding_f5">🌐 Ideggas: Audius, Ideggas n uɣemmid, Podcasts.</string>
-    <string name="onboarding_f6">✨ Jam, Tiberdanin beṭṭun, Chromecast, Iseɣbar.</string>
-    <string name="onboarding_hint">Azul s tmezgin 👋</string>
-    <string name="onboarding_cta">Bdu!</string>
+    <string name="coach_rail">Aɣerbaz aḍisan: meṛṛa unagrin dda degt — Taghzit, Ideggas, Tibratin, Amazi, Isadaran, Iseɣbar.</string>
+    <string name="coach_speed">Sbeddel aruzz n tugi degt — si 0.5× ar 2×.</string>
+    <string name="coach_player">Swey taryukt s azazel neɣ s yifellilen, sennad sinn tikelt s tayrin.</string>
+    <string name="coach_lyrics">Iremmuden mḍanen d tugi — sxeddem-ten s ufus s tikti ✏️.</string>
+    <string name="coach_cast">Sali imzam n usawes ɣer Chromecast neɣ yiwen n yibenkan s webnet am wa.</string>
+    <string name="coach_download">Sit ⬇ s-umazal i uskan n tayeḍ war internet.</string>
+    <string name="coach_mood">Imseɣran n usmag: meṛṛa, miciw, ahder, lmeẓẓi — tawtikt tizdi tura s tawacuct.</string>
+    <string name="coach_m3u">Sali d usader n tibratin s M3U degt.</string>
 </resources>

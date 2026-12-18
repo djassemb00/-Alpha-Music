@@ -100,6 +100,8 @@ import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.repository.Lyrics
 import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.playback.QueueEntry
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ArtworkBackdrop
 import com.djassemb00.alphamusic.ui.components.EmptyState
@@ -268,6 +270,11 @@ fun NowPlayingScreen(
                                 modifier = Modifier.padding(horizontal = 14.dp),
                             )
                         } else {
+                            CoachMark(
+                                id = "coach_download",
+                                text = stringResource(R.string.coach_download),
+                                side = CoachSide.Bottom,
+                            ) {
                             IconButton(onClick = {
                                 library.downloadSong(
                                     url = downloadUrl,
@@ -280,8 +287,14 @@ fun NowPlayingScreen(
                                     contentDescription = stringResource(R.string.download_song),
                                 )
                             }
+                            }
                         }
                     }
+                    CoachMark(
+                        id = "coach_speed",
+                        text = stringResource(R.string.coach_speed),
+                        side = CoachSide.Bottom,
+                    ) {
                     Box {
                         IconButton(onClick = { speedMenuOpen = true }) {
                             Icon(
@@ -326,7 +339,14 @@ fun NowPlayingScreen(
                             }
                         }
                     }
-                    com.djassemb00.alphamusic.ui.components.CastRouteButton()
+                    }
+                    CoachMark(
+                        id = "coach_cast",
+                        text = stringResource(R.string.coach_cast),
+                        side = CoachSide.Bottom,
+                    ) {
+                        com.djassemb00.alphamusic.ui.components.CastRouteButton()
+                    }
 
                     IconButton(
                         onClick = {
@@ -356,7 +376,13 @@ fun NowPlayingScreen(
             // animated color; where the blur is unavailable (older devices
             // or no artwork) the plain gradient shows through unchanged.
             Box(modifier = Modifier.fillMaxSize()) {
-                ArtworkBackdrop(artworkUri = playback.artworkUri)
+                CoachMark(
+                    id = "coach_player",
+                    text = stringResource(R.string.coach_player),
+                    side = CoachSide.Bottom,
+                ) {
+                    ArtworkBackdrop(artworkUri = playback.artworkUri)
+                }
                 Box(
                     modifier = Modifier
                         .fillMaxSize()
@@ -674,14 +700,20 @@ fun NowPlayingScreen(
 
                     // Lyrics card: synced lines highlight with playback.
                     if (lyricsLoading || lyrics != null || lyricsNotFound) {
-                        LyricsCard(
-                            lyrics = lyrics,
-                            notFound = lyricsNotFound,
-                            positionMs = playback.positionMs,
-                            expanded = lyricsExpanded,
-                            onToggleExpanded = { lyricsExpanded = !lyricsExpanded },
-                            onSaveManual = player::saveManualLyrics,
-                        )
+                        CoachMark(
+                            id = "coach_lyrics",
+                            text = stringResource(R.string.coach_lyrics),
+                            side = CoachSide.Top,
+                        ) {
+                            LyricsCard(
+                                lyrics = lyrics,
+                                notFound = lyricsNotFound,
+                                positionMs = playback.positionMs,
+                                expanded = lyricsExpanded,
+                                onToggleExpanded = { lyricsExpanded = !lyricsExpanded },
+                                onSaveManual = player::saveManualLyrics,
+                            )
+                        }
                         Spacer(Modifier.size(12.dp))
                     }
 

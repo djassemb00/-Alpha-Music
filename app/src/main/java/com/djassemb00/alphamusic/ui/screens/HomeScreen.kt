@@ -47,6 +47,8 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WifiOff
 import com.djassemb00.alphamusic.data.analysis.DaylistGenerator
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.DaylistCard
 import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import androidx.compose.material3.AlertDialog
@@ -464,10 +466,16 @@ fun HomeScreen(
 
                         // ----------------------------------------- chips
                         item(key = "chips") {
-                            MoodChipsRow(
-                                selected = mood,
-                                onSelect = { mood = it },
-                            )
+                            CoachMark(
+                                id = "coach_mood",
+                                text = stringResource(R.string.coach_mood),
+                                side = CoachSide.Bottom,
+                            ) {
+                                MoodChipsRow(
+                                    selected = mood,
+                                    onSelect = { mood = it },
+                                )
+                            }
                         }
                         // R37 — local Daylist card (deterministic per slot).
                         item(key = "daylist") {

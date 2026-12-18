@@ -53,6 +53,8 @@ import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
 import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.Artwork
 import com.djassemb00.alphamusic.ui.components.ConfirmDialog
 import com.djassemb00.alphamusic.ui.components.EmptyState
@@ -123,11 +125,17 @@ fun PlaylistsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_playlists)) },
                 actions = {
-                    IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
-                        Icon(
-                            imageVector = Icons.Default.FileOpen,
-                            contentDescription = stringResource(R.string.import_m3u),
-                        )
+                    CoachMark(
+                        id = "coach_m3u",
+                        text = stringResource(R.string.coach_m3u),
+                        side = CoachSide.Bottom,
+                    ) {
+                        IconButton(onClick = { importLauncher.launch(arrayOf("*/*")) }) {
+                            Icon(
+                                imageVector = Icons.Default.FileOpen,
+                                contentDescription = stringResource(R.string.import_m3u),
+                            )
+                        }
                     }
                 },
             )

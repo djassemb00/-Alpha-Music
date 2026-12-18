@@ -1,5 +1,7 @@
 package com.djassemb00.alphamusic
 
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import android.os.Bundle
 import android.content.Intent
 import androidx.activity.ComponentActivity
@@ -111,7 +113,6 @@ class MainActivity : androidx.fragment.app.FragmentActivity() {
         setContent {
             AppRoot()
             CrashReportDialog()
-            OnboardingDialog()
         }
     }
 }
@@ -160,58 +161,6 @@ private fun CrashReportDialog() {
                         crashText = null
                     },
                 ) { Text(stringResource(R.string.crash_close)) }
-            },
-        )
-    }
-}
-
-/**
- * R52 — one-time welcome message shown right after the first install:
- * a short tour of the features and how to use them. Dismissal is stored
- * in [SettingsRepository.onboardingSeen] so it never reappears.
- */
-@Composable
-private fun OnboardingDialog() {
-    val settings = (LocalContext.current.applicationContext as AlphaMusicApp)
-        .container.settingsRepository
-    val seen by settings.onboardingSeen.collectAsState()
-    val scroll = rememberScrollState()
-    if (!seen) {
-        AlertDialog(
-            onDismissRequest = { settings.setOnboardingSeen() },
-            title = { Text(stringResource(R.string.onboarding_title)) },
-            text = {
-                Column(Modifier.verticalScroll(scroll)) {
-                    Text(
-                        text = stringResource(R.string.onboarding_intro),
-                        style = MaterialTheme.typography.bodyMedium,
-                    )
-                    Spacer(Modifier.height(10.dp))
-                    listOf(
-                        R.string.onboarding_f1,
-                        R.string.onboarding_f2,
-                        R.string.onboarding_f3,
-                        R.string.onboarding_f4,
-                        R.string.onboarding_f5,
-                        R.string.onboarding_f6,
-                    ).forEach { res ->
-                        Text(
-                            text = stringResource(res),
-                            style = MaterialTheme.typography.bodySmall,
-                            modifier = Modifier.padding(bottom = 6.dp),
-                        )
-                    }
-                    Text(
-                        text = stringResource(R.string.onboarding_hint),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.primary,
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { settings.setOnboardingSeen() }) {
-                    Text(stringResource(R.string.onboarding_cta))
-                }
             },
         )
     }
@@ -690,11 +639,25 @@ private fun SideNavRail(
                     val selected = currentRoute == tab.route ||
                         (tab.route == Routes.PLAYLISTS &&
                             currentRoute?.startsWith("playlist/") == true)
-                    RailTabItem(
-                        tab = tab,
-                        selected = selected,
-                        onClick = { onSelect(tab.route) },
-                    )
+                    if (index == 0) {
+                        CoachMark(
+                            id = "coach_rail",
+                            text = stringResource(R.string.coach_rail),
+                            side = CoachSide.Bottom,
+                        ) {
+                            RailTabItem(
+                                tab = tab,
+                                selected = selected,
+                                onClick = { onSelect(tab.route) },
+                            )
+                        }
+                    } else {
+                        RailTabItem(
+                            tab = tab,
+                            selected = selected,
+                            onClick = { onSelect(tab.route) },
+                        )
+                    }
                     Spacer(Modifier.height(4.dp))
                 }
             }

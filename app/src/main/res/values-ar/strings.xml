@@ -342,14 +342,12 @@
     <string name="crash_title">انهيار سابق تم رصده</string>
     <string name="crash_share">مشاركة السجل</string>
     <string name="crash_close">إغلاق وحذف</string>
-    <string name="onboarding_title">مرحبًا بك في Alpha Music 👋</string>
-    <string name="onboarding_intro">مشغّل موسيقى مجاني يعمل دون إنترنت. إليك أسرع طريقة للبدء:</string>
-    <string name="onboarding_f1">📚 مكتبتك: كل أغاني جهازك مع بحث فوري، وفلاتر مزاج (خفيف/حماسي/هادئ) و8 طرق للترتيب.</string>
-    <string name="onboarding_f2">📂 قوائم التشغيل: اجمع الأغاني المحلية والمباشرة معًا، واستورد/صدّر ملفات M3U.</string>
-    <string name="onboarding_f3">🎵 أثناء التشغيل: اسحب الغلاف للتخطي، انقر مرتين للمفضلة، واستمتع بالكلمات المتزامنة ومؤقّت النوم وسرعة التشغيل.</string>
-    <string name="onboarding_f4">⬇️ التنزيلات: اضغط ⬇ على أي أغنية لحفظها والسماع دون إنترنت.</string>
-    <string name="onboarding_f5">🌐 المباشر والبودكاست: بث Audius ومحطات الراديو وبودكاست من مكان واحد.</string>
-    <string name="onboarding_f6">✨ والمزيد: جلسة Jam، القوائم المشتركة، النسخ الاحتياطي، البث إلى Chromecast، وإعدادات غنية.</string>
-    <string name="onboarding_hint">كل الأدوات في الشريط الجانبي — استمتع بالموسيقى! 🎧</string>
-    <string name="onboarding_cta">لنبدأ 🎵</string>
+    <string name="coach_rail">الشريط الجانبي: كل التبويبات من هنا — الرئيسية، مباشر، القوائم، السجل، التنزيلات، الإعدادات.</string>
+    <string name="coach_speed">غيّر سرعة التشغيل من هنا — من 0.5× إلى 2×.</string>
+    <string name="coach_player">اسحب الغلاف يمينًا/يسارًا لتخطي الأغاني، وانقر مرتين لإضافتها للمفضلة.</string>
+    <string name="coach_lyrics">كلمات متزامنة مع الصوت — ويمكن تعديلها يدويًا من زر ✏️.</string>
+    <string name="coach_cast">بثّ الصوت إلى Chromecast أو جهاز متوافق على الشبكة نفسها.</string>
+    <string name="coach_download">اضغط ⬇ لحفظ الأغنية والاستماع إليها دون إنترنت.</string>
+    <string name="coach_mood">فلاتر المزاج: الكل، خفيف، حماسي، هادئ — تُصنّف أغنياتك تلقائيًا.</string>
+    <string name="coach_m3u">استورد وصدّر قوائم التشغيل بصيغة M3U من هنا.</string>
 </resources>

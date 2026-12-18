@@ -43,6 +43,8 @@ import com.djassemb00.alphamusic.data.model.toSong
 import com.djassemb00.alphamusic.playback.DownloadState
 import com.djassemb00.alphamusic.playback.Playable
 import com.djassemb00.alphamusic.playback.PlaybackUiState
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
 import com.djassemb00.alphamusic.ui.components.SongRowWithMenu
@@ -144,15 +146,21 @@ fun PlaylistDetailScreen(
                             )
                         }
                         if (liveSongs.isNotEmpty()) {
-                            IconButton(
-                                onClick = { library.downloadSongsForOffline(liveSongs) },
+                            CoachMark(
+                                id = "coach_download",
+                                text = stringResource(R.string.coach_download),
+                                side = CoachSide.Bottom,
                             ) {
-                                Icon(
-                                    imageVector = Icons.Default.Download,
-                                    contentDescription = stringResource(
-                                        R.string.offline_download_playlist,
-                                    ),
-                                )
+                                IconButton(
+                                    onClick = { library.downloadSongsForOffline(liveSongs) },
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Default.Download,
+                                        contentDescription = stringResource(
+                                            R.string.offline_download_playlist,
+                                        ),
+                                    )
+                                }
                             }
                         }
                         Spacer(Modifier.width(4.dp))

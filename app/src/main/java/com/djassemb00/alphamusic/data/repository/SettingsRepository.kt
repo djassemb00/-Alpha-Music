@@ -80,9 +80,11 @@ class SettingsRepository(context: Context) {
     private val _libreUsername = MutableStateFlow(prefs.getString(KEY_LIBRE_USER, "") ?: "")
     val libreUsername: StateFlow<String> = _libreUsername.asStateFlow()
 
-    /** First-run welcome/feature-tour dialog already dismissed (R52). */
-    private val _onboardingSeen = MutableStateFlow(prefs.getBoolean(KEY_ONBOARDING, false))
-    val onboardingSeen: StateFlow<Boolean> = _onboardingSeen.asStateFlow()
+    /** Coach-mark hints shown once each (R53), keyed by hint id. */
+    private val _seenCoachMarks: MutableStateFlow<Set<String>> = MutableStateFlow(
+        (prefs.getStringSet(KEY_SEEN_HINTS, emptySet()) ?: emptySet()).toSet(),
+    )
+    val seenCoachMarks: StateFlow<Set<String>> = _seenCoachMarks.asStateFlow()
 
     fun setThemeMode(mode: String) {
         prefs.edit().putString(KEY_THEME, mode).apply()
@@ -170,9 +172,10 @@ class SettingsRepository(context: Context) {
         _libreUsername.value = username
     }
 
-    fun setOnboardingSeen() {
-        prefs.edit().putBoolean(KEY_ONBOARDING, true).apply()
-        _onboardingSeen.value = true
+    fun markCoachMarkSeen(id: String) {
+        val next = _seenCoachMarks.value + id
+        prefs.edit().putStringSet(KEY_SEEN_HINTS, next).apply()
+        _seenCoachMarks.value = next
     }
 
     companion object {
@@ -197,6 +200,6 @@ class SettingsRepository(context: Context) {
         private const val KEY_LB_TOKEN = "listenbrainz_token"
         private const val KEY_LIBRE_KEY = "libre_session_key"
         private const val KEY_LIBRE_USER = "libre_username"
-        private const val KEY_ONBOARDING = "onboarding_seen"
+        private const val KEY_SEEN_HINTS = "seen_coach_marks"
     }
 }
