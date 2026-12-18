@@ -10,6 +10,7 @@
     <string name="nav_playlists">Playlists</string>
     <string name="nav_artists">Artistes</string>
     <string name="nav_albums">Albums</string>
+    <string name="nav_artists_albums">Artistes et albums</string>
 
     <!-- Songs screen -->
     <string name="search_hint">Rechercher des titres…</string>

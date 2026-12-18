@@ -10,6 +10,7 @@
     <string name="nav_playlists">Tibratin</string>
     <string name="nav_artists">Imduḥen</string>
     <string name="nav_albums">Iderwan</string>
+    <string name="nav_artists_albums">Imduḥen &amp; Iderwan</string>
 
     <!-- Songs screen -->
     <string name="search_hint">Nadi tiwwiwin…</string>

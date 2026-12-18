@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -95,6 +96,17 @@ fun ArtistsScreen(
     val groups = remember(songs, live.songs, liveFavorites) {
         artistGroups(songs, live.songs, liveFavorites)
     }
+    var albumsView by remember { mutableStateOf(false) }
+
+    if (albumsView) {
+        AlbumsScreen(
+            library = library,
+            playback = playback,
+            onBack = { albumsView = false },
+            modifier = modifier,
+        )
+        return
+    }
 
     Scaffold(
         modifier = modifier,
@@ -106,6 +118,14 @@ fun ArtistsScreen(
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
                             contentDescription = stringResource(R.string.previous),
+                        )
+                    }
+                },
+                actions = {
+                    IconButton(onClick = { albumsView = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Album,
+                            contentDescription = stringResource(R.string.nav_albums),
                         )
                     }
                 },

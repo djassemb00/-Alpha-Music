@@ -25,6 +25,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileOpen
+import androidx.compose.material.icons.filled.Group
 import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -74,6 +75,7 @@ fun PlaylistsScreen(
     var selectedPlaylistId by remember { mutableStateOf(-1L) }
     var createDialogOpen by remember { mutableStateOf(false) }
     var playlistToDelete by remember { mutableStateOf<PlaylistWithCount?>(null) }
+    var sharedView by remember { mutableStateOf(false) }
 
     // M3U import / export (#10).
     val context = androidx.compose.ui.platform.LocalContext.current
@@ -119,12 +121,28 @@ fun PlaylistsScreen(
         exportingPlaylist = null
     }
 
+    if (sharedView) {
+        SharedPlaylistsScreen(
+            library = library,
+            playback = playback,
+            onBack = { sharedView = false },
+            modifier = modifier,
+        )
+        return
+    }
+
     Scaffold(
         modifier = modifier,
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_playlists)) },
                 actions = {
+                    IconButton(onClick = { sharedView = true }) {
+                        Icon(
+                            imageVector = Icons.Default.Group,
+                            contentDescription = stringResource(R.string.shared_section),
+                        )
+                    }
                     CoachMark(
                         id = "coach_m3u",
                         text = stringResource(R.string.coach_m3u),

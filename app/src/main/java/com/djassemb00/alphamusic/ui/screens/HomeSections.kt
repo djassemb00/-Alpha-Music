@@ -98,7 +98,7 @@ import com.djassemb00.alphamusic.util.hasAudioPermission
 import com.djassemb00.alphamusic.viewmodel.LibraryViewModel
 import java.time.LocalTime
 
-/** Spotify-style quick access tiles: favorites, playlists, live and radio. */
+/** Quick access tiles: playlists (+shared), artists & albums, live, radio, podcasts, jam. */
 @Composable
 fun ShortcutsGrid(
     onOpenTab: (String) -> Unit,
@@ -107,14 +107,11 @@ fun ShortcutsGrid(
     data class Tile(@StringRes val labelRes: Int, val icon: ImageVector, val route: String)
 
     val tiles = listOf(
-        Tile(R.string.nav_favorites, Icons.Default.Favorite, "favorites"),
         Tile(R.string.nav_playlists, Icons.Default.QueueMusic, "playlists"),
-        Tile(R.string.nav_artists, Icons.Default.Person, "artists"),
-        Tile(R.string.nav_albums, Icons.Default.Album, "albums"),
+        Tile(R.string.nav_artists_albums, Icons.Default.Person, "artists"),
         Tile(R.string.nav_streams, Icons.Default.Public, "streams"),
         Tile(R.string.nav_radio, Icons.Default.Radio, "radio"),
         Tile(R.string.podcast_section, Icons.Default.Podcasts, "podcasts"),
-        Tile(R.string.shared_section, Icons.Default.Group, "shared_playlists"),
         Tile(R.string.jam_section, Icons.Default.People, "jam"),
     )
 
