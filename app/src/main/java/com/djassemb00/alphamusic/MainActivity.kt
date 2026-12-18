@@ -217,8 +217,9 @@ private fun AppRoot() {
 
     // Auto backup (R55): refresh the picked Drive/local folder copy when
     // leaving the app, at most once every six hours.
+    val lifecycleContext = LocalContext.current
     DisposableEffect(Unit) {
-        val owner = LocalContext.current as? androidx.lifecycle.LifecycleOwner
+        val owner = lifecycleContext as? androidx.lifecycle.LifecycleOwner
         val observer = androidx.lifecycle.LifecycleEventObserver { _, event ->
             if (event == androidx.lifecycle.Lifecycle.Event.ON_STOP) {
                 library.autoBackupIfDue()
