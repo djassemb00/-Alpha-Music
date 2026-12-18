@@ -29,7 +29,7 @@ create table if not exists public.shared_playlist_songs (
 do $$
 begin
   if not exists (
-    select1 from information_schema.columns
+    select 1 from information_schema.columns
     where table_schema = 'public' and table_name = 'shared_playlists'
       and column_name = 'owner_id'
   ) then
