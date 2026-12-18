@@ -19,6 +19,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Path
@@ -31,7 +32,6 @@ import androidx.compose.ui.window.Popup
 import com.djassemb00.alphamusic.AlphaMusicApp
 import com.djassemb00.alphamusic.R
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.snapshotFlow
 
 /** Where the hint bubble sits relative to the wrapped target. */
 enum class CoachSide { Top, Bottom, Start, End }
