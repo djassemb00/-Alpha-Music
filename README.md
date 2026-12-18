@@ -14,6 +14,8 @@ Audius online catalog, and internet radio in one Arabic-first, RTL-native UI.
 
 كل جولة جديدة تحدّث نفس الروابط تلقائيًا (CI عبر GitHub Actions).
 
+📚 **دليل الاستخدام الشامل:** [docs/USER_GUIDE.md](docs/USER_GUIDE.md) — كل المزايا شرحًا خطوة بخطوة (تشغيل، قوائم، كلمات، Jam، البث، النسخ الاحتياطي…) · **Full user guide** (Arabic).
+
 ## ✨ المميزات / Features
 
 **المكتبة والمكتبة السحابية**
