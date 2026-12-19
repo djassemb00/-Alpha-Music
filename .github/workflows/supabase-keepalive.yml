@@ -1,1 +1,25 @@
+name: Supabase keep-alive
 
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one row (resets the 7-day inactivity timer)
+        run: |
+          code=$(curl -sS -o /tmp/body -w '%{http_code}' \
+            --connect-timeout 15 --max-time 30 \
+            -H "apikey: sb_publishable_1xC3SHbDvAJlJr9wl9towA_ZP93gJnz" \
+            -H "Authorization: Bearer sb_publishable_1xC3SHbDvAJlJr9wl9towA_ZP93gJnz" \
+            "https://blkbwekxbrbyntasnfpa.supabase.co/rest/v1/shared_playlists?select=id&limit=1")
+          echo "HTTP $code"
+          cat /tmp/body || true
+          case "$code" in
+            200|206) echo "OK - reached Postgres" ;;
+            540) echo "::error::Project PAUSED - resume in dashboard"; exit 1 ;;
+            *) echo "::error::Unexpected status $code"; exit 1 ;;
+          esac
