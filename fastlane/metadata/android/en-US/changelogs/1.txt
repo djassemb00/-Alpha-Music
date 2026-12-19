@@ -6,3 +6,4 @@ What's new in this release:
 • Simplified Settings with 4 tabs; library tools organized into tabs
 • Shared playlists: delete the ones you own
 • Library tools: analyze, organize, backup, files and folders
+• New app icon featuring the alpha (α) symbol
