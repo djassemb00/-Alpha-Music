@@ -259,7 +259,7 @@ CoachMark(
                                     CoachMark(
                                         id = "coach_delete_shared",
                                         text = stringResource(R.string.coach_delete_shared),
-                                        side = CoachSide.Left,
+                                        side = CoachSide.Start,
                                     ) {
                                     IconButton(onClick = { deleteTarget = playlist }) {
                                         Icon(
