@@ -16,8 +16,6 @@ import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.MoreVert
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Warning
 import androidx.compose.material3.CircularProgressIndicator
@@ -38,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.playback.DownloadState
@@ -110,7 +109,7 @@ fun LiveSongRowWithMenu(
             if (playCountLabel != null) {
                 Spacer(Modifier.width(8.dp))
                 Icon(
-                    imageVector = Icons.Default.PlayArrow,
+                    imageVector = AlphaIcons.play,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.size(14.dp),
@@ -196,7 +195,7 @@ fun LiveSongRowWithMenu(
                         DropdownMenuItem(
                             text = { Text(stringResource(R.string.artist_page)) },
                             leadingIcon = {
-                                Icon(Icons.Default.Person, contentDescription = null)
+                                Icon(AlphaIcons.artists, contentDescription = null)
                             },
                             onClick = {
                                 menuOpen = false
@@ -270,7 +269,7 @@ fun LiveSongRowWithMenu(
                 }
             }
             Icon(
-                imageVector = Icons.Default.PlayArrow,
+                imageVector = AlphaIcons.play,
                 contentDescription = stringResource(R.string.play),
                 tint = MaterialTheme.colorScheme.primary,
             )

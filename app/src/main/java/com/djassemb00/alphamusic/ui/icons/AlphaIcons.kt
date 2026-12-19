@@ -258,6 +258,283 @@ object AlphaIcons {
         }
     } }
 
+    /** Outline triangle carrying the alpha node dot. */
+    val play: ImageVector by lazy { build("AlphaPlay") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(8.5f, 5.8f)
+            lineTo(18.6f, 12f)
+            lineTo(8.5f, 18.2f)
+            close()
+            moveTo(13.3f, 12f)
+            arcTo(1f, 1f, 0f, true, true, 11.3f, 12f)
+            arcTo(1f, 1f, 0f, true, true, 13.3f, 12f)
+        }
+    } }
+
+    /** Two rounded bars. */
+    val pause: ImageVector by lazy { build("AlphaPause") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(9.5f, 5.5f)
+            lineTo(9.5f, 18.5f)
+            moveTo(14.5f, 5.5f)
+            lineTo(14.5f, 18.5f)
+        }
+    } }
+
+    /** Skip next: outline triangle with node dot + bar. */
+    val skipNext: ImageVector by lazy { build("AlphaSkipNext") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(6.5f, 5.8f)
+            lineTo(15.5f, 12f)
+            lineTo(6.5f, 18.2f)
+            close()
+            moveTo(18.5f, 5.8f)
+            lineTo(18.5f, 18.2f)
+            moveTo(11.25f, 12f)
+            arcTo(0.95f, 0.95f, 0f, true, true, 9.35f, 12f)
+            arcTo(0.95f, 0.95f, 0f, true, true, 11.25f, 12f)
+        }
+    } }
+
+    /** Skip previous: bar + outline triangle with node dot. */
+    val skipPrevious: ImageVector by lazy { build("AlphaSkipPrevious") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(17.5f, 5.8f)
+            lineTo(8.5f, 12f)
+            lineTo(17.5f, 18.2f)
+            close()
+            moveTo(5.5f, 5.8f)
+            lineTo(5.5f, 18.2f)
+            moveTo(14.65f, 12f)
+            arcTo(0.95f, 0.95f, 0f, true, true, 12.75f, 12f)
+            arcTo(0.95f, 0.95f, 0f, true, true, 14.65f, 12f)
+        }
+    } }
+
+    /** Shuffle: two crossing ribbons with open arrowheads. */
+    val shuffle: ImageVector by lazy { build("AlphaShuffle") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(3.5f, 7f)
+            horizontalLineTo(7.5f)
+            curveTo(11.5f, 7f, 12.5f, 17f, 16.5f, 17f)
+            horizontalLineTo(19.3f)
+            moveTo(3.5f, 17f)
+            horizontalLineTo(7.5f)
+            curveTo(11.5f, 17f, 12.5f, 7f, 16.5f, 7f)
+            horizontalLineTo(19.3f)
+            moveTo(17.3f, 4.9f)
+            lineTo(20.4f, 7f)
+            lineTo(17.3f, 9.1f)
+            moveTo(17.3f, 14.9f)
+            lineTo(20.4f, 17f)
+            lineTo(17.3f, 19.1f)
+        }
+    } }
+
+    /** Repeat: open rounded loop with two arrowheads. */
+    val repeat: ImageVector by lazy { build("AlphaRepeat") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(6.5f, 13.5f)
+            verticalLineTo(11.5f)
+            arcTo(3.5f, 3.5f, 0f, false, true, 10f, 8f)
+            horizontalLineTo(16.3f)
+            moveTo(14.3f, 5.8f)
+            lineTo(16.8f, 8f)
+            lineTo(14.3f, 10.2f)
+            moveTo(17.5f, 10.5f)
+            verticalLineTo(12.5f)
+            arcTo(3.5f, 3.5f, 0f, false, true, 14f, 16f)
+            horizontalLineTo(7.7f)
+            moveTo(9.7f, 13.8f)
+            lineTo(7.2f, 16f)
+            lineTo(9.7f, 18.2f)
+        }
+    } }
+
+    /** Repeat one: loop with a numeral one. */
+    val repeatOne: ImageVector by lazy { build("AlphaRepeatOne") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(6.5f, 13.5f)
+            verticalLineTo(11.5f)
+            arcTo(3.5f, 3.5f, 0f, false, true, 10f, 8f)
+            horizontalLineTo(16.3f)
+            moveTo(14.3f, 5.8f)
+            lineTo(16.8f, 8f)
+            lineTo(14.3f, 10.2f)
+            moveTo(17.5f, 10.5f)
+            verticalLineTo(12.5f)
+            arcTo(3.5f, 3.5f, 0f, false, true, 14f, 16f)
+            horizontalLineTo(7.7f)
+            moveTo(9.7f, 13.8f)
+            lineTo(7.2f, 16f)
+            lineTo(9.7f, 18.2f)
+            moveTo(10.4f, 14.8f)
+            horizontalLineTo(14f)
+            moveTo(12.2f, 14.8f)
+            verticalLineTo(9.8f)
+            lineTo(10.9f, 11f)
+        }
+    } }
+
+    /** Bulleted rows with a trailing eighth note. */
+    val playlists: ImageVector by lazy { build("AlphaPlaylists") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(5.7f, 7.5f)
+            arcTo(1.2f, 1.2f, 0f, true, true, 3.3f, 7.5f)
+            arcTo(1.2f, 1.2f, 0f, true, true, 5.7f, 7.5f)
+            moveTo(8f, 7.5f)
+            horizontalLineTo(14f)
+            moveTo(5.7f, 13f)
+            arcTo(1.2f, 1.2f, 0f, true, true, 3.3f, 13f)
+            arcTo(1.2f, 1.2f, 0f, true, true, 5.7f, 13f)
+            moveTo(8f, 13f)
+            horizontalLineTo(12.5f)
+            moveTo(17.5f, 6.5f)
+            verticalLineTo(17.5f)
+            moveTo(17.7f, 17.5f)
+            arcTo(1.7f, 1.7f, 0f, true, true, 14.3f, 17.5f)
+            arcTo(1.7f, 1.7f, 0f, true, true, 17.7f, 17.5f)
+        }
+    } }
+
+    /** Performer silhouette beside an eighth note. */
+    val artists: ImageVector by lazy { build("AlphaArtists") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(12.5f, 7.8f)
+            arcTo(3f, 3f, 0f, true, true, 6.5f, 7.8f)
+            arcTo(3f, 3f, 0f, true, true, 12.5f, 7.8f)
+            moveTo(3.8f, 19.5f)
+            curveTo(3.8f, 14.8f, 6.3f, 13f, 9.5f, 13f)
+            curveTo(12.7f, 13f, 15.2f, 14.8f, 15.2f, 19.5f)
+            moveTo(19.5f, 8f)
+            verticalLineTo(17.5f)
+            moveTo(19.5f, 17.5f)
+            arcTo(1.6f, 1.6f, 0f, true, true, 16.3f, 17.5f)
+            arcTo(1.6f, 1.6f, 0f, true, true, 19.5f, 17.5f)
+        }
+    } }
+
+    /** Receiver with antenna, dial and speaker lines. */
+    val radio: ImageVector by lazy { build("AlphaRadio") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(4f, 11f)
+            arcTo(1.5f, 1.5f, 0f, false, true, 5.5f, 9.5f)
+            horizontalLineTo(18.5f)
+            arcTo(1.5f, 1.5f, 0f, false, true, 20f, 11f)
+            verticalLineTo(18.5f)
+            arcTo(1.5f, 1.5f, 0f, false, true, 18.5f, 20f)
+            horizontalLineTo(5.5f)
+            arcTo(1.5f, 1.5f, 0f, false, true, 4f, 18.5f)
+            close()
+            moveTo(14.5f, 9.5f)
+            lineTo(18.3f, 4.7f)
+            moveTo(19.4f, 3.6f)
+            arcTo(1.1f, 1.1f, 0f, true, true, 17.2f, 3.6f)
+            arcTo(1.1f, 1.1f, 0f, true, true, 19.4f, 3.6f)
+            moveTo(18.5f, 14.7f)
+            arcTo(2f, 2f, 0f, true, true, 14.5f, 14.7f)
+            arcTo(2f, 2f, 0f, true, true, 18.5f, 14.7f)
+            moveTo(7f, 13f)
+            horizontalLineTo(12f)
+            moveTo(7f, 16f)
+            horizontalLineTo(12f)
+        }
+    } }
+
+    /** Studio microphone on its stand. */
+    val podcasts: ImageVector by lazy { build("AlphaPodcasts") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(9.5f, 12f)
+            verticalLineTo(8.5f)
+            arcTo(2.5f, 2.5f, 0f, false, true, 14.5f, 8.5f)
+            verticalLineTo(12f)
+            arcTo(2.5f, 2.5f, 0f, false, true, 9.5f, 12f)
+            close()
+            moveTo(12f, 14.5f)
+            verticalLineTo(18.5f)
+            moveTo(8.5f, 18.5f)
+            horizontalLineTo(15.5f)
+        }
+    } }
+
+    /** Two beamed eighth notes playing together. */
+    val jam: ImageVector by lazy { build("AlphaJam") {
+        path(
+            stroke = SolidColor(Color.Black),
+            strokeLineWidth = STROKE,
+            strokeLineCap = StrokeCap.Round,
+            strokeLineJoin = StrokeJoin.Round,
+        ) {
+            moveTo(9f, 6.5f)
+            verticalLineTo(17.5f)
+            moveTo(16f, 8f)
+            verticalLineTo(18.5f)
+            moveTo(9f, 6.5f)
+            lineTo(16f, 8f)
+            moveTo(9.2f, 17.5f)
+            arcTo(2f, 2f, 0f, true, true, 5.2f, 17.5f)
+            arcTo(2f, 2f, 0f, true, true, 9.2f, 17.5f)
+            moveTo(16.2f, 18.5f)
+            arcTo(2f, 2f, 0f, true, true, 12.2f, 18.5f)
+            arcTo(2f, 2f, 0f, true, true, 16.2f, 18.5f)
+        }
+    } }
+
     private fun build(name: String, block: ImageVector.Builder.() -> Unit): ImageVector =
         ImageVector.Builder(
             name = name,

@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.FileOpen
 import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -51,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.PlaylistWithCount
 import com.djassemb00.alphamusic.playback.PlaybackUiState
@@ -312,7 +312,7 @@ private fun PlaylistTile(
                     Artwork(artworkUri = artworkUri, size = artSize)
                 } else {
                     Icon(
-                        imageVector = Icons.Default.QueueMusic,
+                        imageVector = AlphaIcons.playlists,
                         contentDescription = null,
                         tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(56.dp),

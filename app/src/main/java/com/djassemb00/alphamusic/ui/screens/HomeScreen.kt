@@ -34,17 +34,8 @@ import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Favorite
-import androidx.compose.material.icons.filled.Person
-import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Group
-import androidx.compose.material.icons.filled.People
-import androidx.compose.material.icons.filled.Podcasts
-import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.QueueMusic
-import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WifiOff
 import com.djassemb00.alphamusic.data.analysis.DaylistGenerator
 import com.djassemb00.alphamusic.ui.components.CoachMark
@@ -670,7 +661,7 @@ CoachMark(
                                 SectionTitle(stringResource(R.string.nav_artists))
                             }
                             items(matchedArtists, key = { "s-artist-$it" }) { name ->
-                                SearchLinkRow(name, Icons.Default.Person) { onOpenArtist(name) }
+                                SearchLinkRow(name, AlphaIcons.artists) { onOpenArtist(name) }
                             }
                         }
                         if (matchedAlbums.isNotEmpty()) {
@@ -696,7 +687,7 @@ CoachMark(
                                 SectionTitle(stringResource(R.string.podcast_section))
                             }
                             items(matchedPodcasts, key = { "s-podcast-${it.feedUrl}" }) { podcast ->
-                                SearchLinkRow(podcast.title, Icons.Default.Podcasts) {
+                                SearchLinkRow(podcast.title, AlphaIcons.podcasts) {
                                     onOpenTab("podcasts")
                                 }
                             }
@@ -706,7 +697,7 @@ CoachMark(
                                 SectionTitle(stringResource(R.string.world_stations))
                             }
                             items(matchedStations, key = { "s-station-${it.url}" }) { station ->
-                                SearchLinkRow(station.name, Icons.Default.Radio) {
+                                SearchLinkRow(station.name, AlphaIcons.radio) {
                                     library.playerController.playStream(
                                         com.djassemb00.alphamusic.data.model.Stream(
                                             id = station.url.hashCode().toLong(),
