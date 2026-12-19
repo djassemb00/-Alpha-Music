@@ -118,7 +118,6 @@
     <string name="selected_count">%1$d selected</string>
     <string name="artist_page">Artist page</string>
     <string name="recent_live">Recently played</string>
-    <string name="global_top_played">Top played worldwide</string>
     <string name="playback_speed">Speed</string>
     <string name="remaining_time">Show remaining time</string>
     <string name="remaining_time_desc">Instead of the total duration in the player</string>
@@ -143,7 +142,6 @@
     <string name="show_less">Show less</string>
     <string name="search_section_local">On this device</string>
     <string name="nav_history">History</string>
-    <string name="history_title">Listening history</string>
     <string name="total_listening">Total listening</string>
     <string name="most_played">Most played</string>
     <string name="plays_count">Played %1$d times</string>
@@ -173,7 +171,6 @@
     <string name="m3u_export_failed">Export failed</string>
 
     <!-- Round 10: similar recommendations (#15), gapless (#20), live downloads (#14) -->
-    <string name="similar_section">Similar to what you played</string>
     <string name="gapless">Gapless playback</string>
     <string name="gapless_desc">Seamless transitions between songs — turns crossfade off</string>
     <string name="download_song">Download to library</string>

@@ -101,7 +101,7 @@ fun ArtistsScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.nav_artists)) },
+                title = { Text(stringResource(R.string.nav_artists_albums)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

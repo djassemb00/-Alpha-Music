@@ -212,58 +212,6 @@ fun SettingsScreen(
                 }
             }
 
-                }
-                1 -> {
-            SectionLabel(stringResource(R.string.crossfade))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                listOf(0, 2_000, 5_000, 8_000).forEach { ms ->
-                    ThemeChip(
-                        label = if (ms == 0) {
-                            stringResource(R.string.crossfade_off)
-                        } else {
-                            "${ms / 1000}s"
-                        },
-                        selected = crossfadeMs == ms,
-                        onClick = { settings.setCrossfadeMs(ms) },
-                    )
-                }
-            }
-            Text(
-                text = stringResource(R.string.crossfade_desc),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-
-            SectionLabel(stringResource(R.string.gapless))
-            Surface(
-                shape = MaterialTheme.shapes.medium,
-                color = MaterialTheme.colorScheme.surfaceVariant,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.gapless),
-                            style = MaterialTheme.typography.titleMedium,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
-                        Text(
-                            text = stringResource(R.string.gapless_desc),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    Spacer(Modifier.padding(4.dp))
-                    Switch(
-                        checked = gaplessEnabled,
-                        onCheckedChange = settings::setGaplessEnabled,
-                    )
-                }
-            }
-
             SectionLabel(stringResource(R.string.night_schedule))
             Surface(
                 shape = MaterialTheme.shapes.medium,
@@ -332,6 +280,58 @@ fun SettingsScreen(
             }
 
             Spacer(Modifier.padding(6.dp))
+                }
+                1 -> {
+            SectionLabel(stringResource(R.string.crossfade))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                listOf(0, 2_000, 5_000, 8_000).forEach { ms ->
+                    ThemeChip(
+                        label = if (ms == 0) {
+                            stringResource(R.string.crossfade_off)
+                        } else {
+                            "${ms / 1000}s"
+                        },
+                        selected = crossfadeMs == ms,
+                        onClick = { settings.setCrossfadeMs(ms) },
+                    )
+                }
+            }
+            Text(
+                text = stringResource(R.string.crossfade_desc),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+
+            SectionLabel(stringResource(R.string.gapless))
+            Surface(
+                shape = MaterialTheme.shapes.medium,
+                color = MaterialTheme.colorScheme.surfaceVariant,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.gapless),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                        Text(
+                            text = stringResource(R.string.gapless_desc),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                    Spacer(Modifier.padding(4.dp))
+                    Switch(
+                        checked = gaplessEnabled,
+                        onCheckedChange = settings::setGaplessEnabled,
+                    )
+                }
+            }
+
             SectionLabel(stringResource(R.string.gain_section))
             Surface(
                 shape = MaterialTheme.shapes.medium,
@@ -572,8 +572,6 @@ fun SettingsScreen(
 
                 }
                 3 -> {
-            SectionLabel(stringResource(R.string.about))
-
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceVariant,

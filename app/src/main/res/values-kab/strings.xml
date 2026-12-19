@@ -118,7 +118,6 @@
     <string name="selected_count">%1$d yettwafren</string>
     <string name="artist_page">Sahel n umduḥ</string>
     <string name="recent_live">In yaḍan maḍi</string>
-    <string name="global_top_played">Amur n udlu</string>
     <string name="playback_speed">Awessu</string>
     <string name="remaining_time">Sken akud yegduren</string>
     <string name="remaining_time_desc">Deg usttu ɣer tummast n uran</string>
@@ -143,7 +142,6 @@
     <string name="show_less">Sken waṭṭu</string>
     <string name="search_section_local">Deg ufeck-agi</string>
     <string name="nav_history">Ahil</string>
-    <string name="history_title">Ahil n tamesliwt</string>
     <string name="total_listening">Tummast n tamesliwt</string>
     <string name="most_played">Amur yuran</string>
     <string name="plays_count">Yettwaɣṛa %1$d n tikkal</string>
@@ -173,7 +171,6 @@
     <string name="m3u_export_failed">Asuffeɣ ur yezri</string>
 
     <!-- Round 10: similar recommendations (#15), gapless (#20), live downloads (#14) -->
-    <string name="similar_section">Amzun n wayen i t-ḍrane</string>
     <string name="gapless">Uran ssumaḍi</string>
     <string name="gapless_desc">Timdulin tamezduit gar tiwwiwin — asfali ad tettweffi</string>
     <string name="download_song">Sader ɣer tagast</string>

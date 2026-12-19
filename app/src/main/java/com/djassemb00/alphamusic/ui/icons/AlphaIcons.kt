@@ -93,30 +93,6 @@ object AlphaIcons {
     } }
 
     /** Playlists: three list rows with a trailing eighth note. */
-    val playlists: ImageVector by lazy { build("AlphaPlaylists") {
-        path(
-            stroke = SolidColor(Color.Black),
-            strokeLineWidth = STROKE,
-            strokeLineCap = StrokeCap.Round,
-            strokeLineJoin = StrokeJoin.Round,
-        ) {
-            moveTo(4f, 7f)
-            horizontalLineTo(14f)
-            moveTo(4f, 12f)
-            horizontalLineTo(14f)
-            moveTo(4f, 17f)
-            horizontalLineTo(10f)
-            // Eighth note.
-            moveTo(19f, 16.5f)
-            arcTo(2f, 2f, 0f, false, true, 15f, 16.5f)
-            arcTo(2f, 2f, 0f, false, true, 19f, 16.5f)
-            moveTo(19f, 16.5f)
-            verticalLineTo(8f)
-            quadTo(21.4f, 9f, 21f, 11.6f)
-        }
-    } }
-
-    /** History: clock face with hands. */
     val history: ImageVector by lazy { build("AlphaHistory") {
         path(
             stroke = SolidColor(Color.Black),

@@ -458,6 +458,7 @@ private fun AppContent(
                 StreamsScreen(
                     library = library,
                     playback = playback,
+                    onBack = { navController.popBackStack() },
                     onOpenLiveArtist = { song ->
                         library.openLiveArtist(song)
                         navController.navigate(Routes.LIVE_ARTIST)

@@ -118,7 +118,6 @@
     <string name="selected_count">%1$d محدد</string>
     <string name="artist_page">صفحة الفنان</string>
     <string name="recent_live">شوهد مؤخراً</string>
-    <string name="global_top_played">الأكثر تشغيلاً عالمياً</string>
     <string name="playback_speed">السرعة</string>
     <string name="remaining_time">عرض الوقت المتبقي</string>
     <string name="remaining_time_desc">بدل المدة الإجمالية في المشغّل</string>
@@ -143,7 +142,6 @@
     <string name="show_less">عرض أقل</string>
     <string name="search_section_local">على جهازك</string>
     <string name="nav_history">السجل</string>
-    <string name="history_title">سجل الاستماع</string>
     <string name="total_listening">إجمالي وقت الاستماع</string>
     <string name="most_played">الأكثر تشغيلاً</string>
     <string name="plays_count">عدد مرات التشغيل: %1$d</string>
@@ -173,7 +171,6 @@
     <string name="m3u_export_failed">تعذّر التصدير</string>
 
     <!-- Round 10: similar recommendations (#15), gapless (#20), live downloads (#14) -->
-    <string name="similar_section">شبيه بما استمعت</string>
     <string name="gapless">التشغيل المتصل (Gapless)</string>
     <string name="gapless_desc">انتقال سلس بين الأغاني — يُعطّل التلاشٍ</string>
     <string name="download_song">تنزيل إلى المكتبة</string>

@@ -456,11 +456,6 @@ fun LibraryToolsScreen(
                     modifier = Modifier.fillMaxWidth(),
                 ) {
                     Column(Modifier.padding(16.dp)) {
-                        Text(
-                            text = stringResource(R.string.backup_section),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Spacer(Modifier.height(4.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             TextButton(
                                 onClick = { exportLauncher.launch("AlphaMusic-backup.json") },

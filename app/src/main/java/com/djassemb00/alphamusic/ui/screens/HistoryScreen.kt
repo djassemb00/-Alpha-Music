@@ -79,7 +79,7 @@ fun HistoryScreen(
         modifier = modifier,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.history_title)) },
+                title = { Text(stringResource(R.string.nav_history)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
                         Icon(

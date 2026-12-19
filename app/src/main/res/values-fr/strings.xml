@@ -118,7 +118,6 @@
     <string name="selected_count">%1$d sélectionnés</string>
     <string name="artist_page">Page de l\'artiste</string>
     <string name="recent_live">Joué récemment</string>
-    <string name="global_top_played">Les plus joués dans le monde</string>
     <string name="playback_speed">Vitesse</string>
     <string name="remaining_time">Afficher le temps restant</string>
     <string name="remaining_time_desc">Au lieu de la durée totale dans le lecteur</string>
@@ -143,7 +142,6 @@
     <string name="show_less">Afficher moins</string>
     <string name="search_section_local">Sur cet appareil</string>
     <string name="nav_history">Historique</string>
-    <string name="history_title">Historique d\'écoute</string>
     <string name="total_listening">Temps d\'écoute total</string>
     <string name="most_played">Les plus écoutés</string>
     <string name="plays_count">Lu %1$d fois</string>
@@ -173,7 +171,6 @@
     <string name="m3u_export_failed">Échec de l’export</string>
 
     <!-- Round 10: similar recommendations (#15), gapless (#20), live downloads (#14) -->
-    <string name="similar_section">Similaire à vos écoutes</string>
     <string name="gapless">Lecture sans interruption</string>
     <string name="gapless_desc">Transitions fluides entre les titres — désactive le fondu</string>
     <string name="download_song">Télécharger vers la bibliothèque</string>
