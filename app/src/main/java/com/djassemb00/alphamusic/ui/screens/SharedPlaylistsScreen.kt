@@ -256,12 +256,18 @@ CoachMark(
                                     modifier = Modifier.weight(1f),
                                 )
                                 if (playlist.ownerId == session?.userId) {
+                                    CoachMark(
+                                        id = "coach_delete_shared",
+                                        text = stringResource(R.string.coach_delete_shared),
+                                        side = CoachSide.Left,
+                                    ) {
                                     IconButton(onClick = { deleteTarget = playlist }) {
                                         Icon(
                                             imageVector = Icons.Default.Delete,
                                             contentDescription = stringResource(R.string.delete),
                                             tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
+                                    }
                                     }
                                 }
                                 Icon(

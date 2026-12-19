@@ -374,6 +374,11 @@
     <string name="coach_scrobble">Reliez ListenBrainz ou Libre.fm pour journaliser vos écoutes.</string>
     <string name="coach_jam">Lancez une chanson puis démarrez une session Jam pour vos amis.</string>
     <string name="coach_shared">Playlists partagées — créez-en une et ajoutez depuis les menus.</string>
+ <string name="coach_open_live">Ouvrir la page directe ici</string>
+ <string name="coach_open_shared">Vos playlists partagées sont ici</string>
+ <string name="coach_open_albums">Basculez vers les albums ici</string>
+ <string name="coach_delete_shared">Supprimez une playlist partagée</string>
+ <string name="coach_features">Fonctions réservées au compte ici</string>
     <string name="coach_podcast">Recherchez des podcasts ou ajoutez une source RSS.</string>
     <string name="auto_backup_title">Sauvegarde automatique (Google Drive)</string>
     <string name="auto_backup_off">Désactivé — choisissez un dossier</string>

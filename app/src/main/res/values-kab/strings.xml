@@ -374,6 +374,11 @@
     <string name="coach_scrobble">Qqen ListenBrainz neɣ Libre.fm i usekles n tugi-k.</string>
     <string name="coach_jam">Suli tayeḍ sakin «Bdu tawt Jam» ak-ineḍren abrid.</string>
     <string name="coach_shared">Tiberdanin beṭṭun — rnuyt sakin rnu tammulin s umuɣ.</string>
+ <string name="coach_open_live">Ldi talla d tentara daɣi</string>
+ <string name="coach_open_shared">Tibrin n tiberdanin ɣer da</string>
+ <string name="coach_open_albums">Beddel ar yiderwan ɣer da</string>
+ <string name="coach_delete_shared">Kkes tibrant tameḍnant</string>
+ <string name="coach_features">Timahilin n tamiḍan ɣer da</string>
     <string name="coach_podcast">Nadi podcasts s yisem neɣ rnu aɣbalu RSS.</string>
     <string name="auto_backup_title">Ahraz awurman (Google Drive)</string>
     <string name="auto_backup_off">Ur ittwakkes ara — fren akaram</string>

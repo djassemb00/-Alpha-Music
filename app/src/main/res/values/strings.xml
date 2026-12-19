@@ -374,6 +374,11 @@
     <string name="coach_scrobble">Link ListenBrainz or Libre.fm to log everything you play.</string>
     <string name="coach_jam">Play a song first, then start a Jam session so friends can follow you.</string>
     <string name="coach_shared">Shared playlists — create one and add songs from any song menu.</string>
+ <string name="coach_open_live">Open the live page from here</string>
+ <string name="coach_open_shared">Your shared playlists live here</string>
+ <string name="coach_open_albums">Switch to the albums view here</string>
+ <string name="coach_delete_shared">Delete a shared playlist you own</string>
+ <string name="coach_features">Account-only features are here</string>
     <string name="coach_podcast">Search podcasts by name or add an RSS source directly.</string>
     <string name="auto_backup_title">Automatic backup (Google Drive)</string>
     <string name="auto_backup_off">Off — pick a folder to enable</string>

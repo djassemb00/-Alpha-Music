@@ -1,1 +1,8 @@
-Initial Play-ready build: local + Audius library, playlists with M3U, lyrics, widget, night mode and duplicate detection.
+What's new in this release:
+• In-app updates: red dot in the sidebar rail, direct install from GitHub
+• Accounts page: sign-in, scrobbling (ListenBrainz/Libre.fm), shared playlists and Jam
+• Artists and albums merged into one tile; radio on its own page
+• Unified search across songs, playlists, artists, albums, podcasts and radio stations
+• Simplified Settings with 4 tabs; library tools organized into tabs
+• Shared playlists: delete the ones you own
+• Library tools: analyze, organize, backup, files and folders

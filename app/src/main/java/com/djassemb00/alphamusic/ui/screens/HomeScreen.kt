@@ -80,6 +80,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.graphics.ImageVector
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.djassemb00.alphamusic.R
@@ -116,6 +117,8 @@ fun HomeScreen(
     onOpenPlaylist: (Long) -> Unit,
     onOpenHistory: () -> Unit,
     onOpenLiveArtist: (LiveSong) -> Unit,
+    onOpenArtist: (name: String) -> Unit,
+    onOpenAlbum: (name: String) -> Unit,
     onOpenTools: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -169,6 +172,49 @@ fun HomeScreen(
         } else {
             playlists.filter { it.name.contains(trimmed, ignoreCase = true) }
         }
+    }
+
+    // R70 — unified search also covers artists, albums, shared, podcasts, stations.
+    val allSongs by library.songs.collectAsState()
+    val stations by library.stations.collectAsState()
+    val sharedPlaylists by library.sharedPlaylistsRepository.playlists.collectAsState()
+    val podcastSubs by library.podcastRepository.subscriptions.collectAsState()
+    val matchedArtists = remember(allSongs, query) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            emptyList()
+        } else {
+            allSongs.map { it.artist.trim() }.distinct()
+                .filter { it.isNotBlank() && it.contains(trimmed, ignoreCase = true) }
+                .sorted()
+                .take(8)
+        }
+    }
+    val matchedAlbums = remember(allSongs, query) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) {
+            emptyList()
+        } else {
+            allSongs.map { it.album.trim() }.distinct()
+                .filter { it.isNotBlank() && it.contains(trimmed, ignoreCase = true) }
+                .sorted()
+                .take(8)
+        }
+    }
+    val matchedShared = remember(sharedPlaylists, query) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) emptyList()
+        else sharedPlaylists.filter { it.name.contains(trimmed, ignoreCase = true) }.take(6)
+    }
+    val matchedPodcasts = remember(podcastSubs, query) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) emptyList()
+        else podcastSubs.filter { it.title.contains(trimmed, ignoreCase = true) }.take(6)
+    }
+    val matchedStations = remember(stations, query) {
+        val trimmed = query.trim()
+        if (trimmed.isEmpty()) emptyList()
+        else stations.filter { it.name.contains(trimmed, ignoreCase = true) }.take(6)
     }
 
     val favoriteSongs = remember(favorites) { favorites.map { it.toSong() } }
@@ -476,7 +522,6 @@ CoachMark(
                         }
                         // R37 — local Daylist card (deterministic per slot).
                         item(key = "daylist") {
-                            val allSongs by library.songs.collectAsState()
                             val favIds by library.favoriteIds.collectAsState()
                             val recentList by library.recentSongs.collectAsState()
                             val slot = remember {
@@ -621,8 +666,64 @@ CoachMark(
                                 )
                             }
                         }
+                        if (matchedArtists.isNotEmpty()) {
+                            item(key = "s-artists-header") {
+                                SectionTitle(stringResource(R.string.nav_artists))
+                            }
+                            items(matchedArtists, key = { "s-artist-$it" }) { name ->
+                                SearchLinkRow(name, Icons.Default.Person) { onOpenArtist(name) }
+                            }
+                        }
+                        if (matchedAlbums.isNotEmpty()) {
+                            item(key = "s-albums-header") {
+                                SectionTitle(stringResource(R.string.nav_albums))
+                            }
+                            items(matchedAlbums, key = { "s-album-$it" }) { name ->
+                                SearchLinkRow(name, Icons.Default.Album) { onOpenAlbum(name) }
+                            }
+                        }
+                        if (matchedShared.isNotEmpty()) {
+                            item(key = "s-shared-header") {
+                                SectionTitle(stringResource(R.string.shared_section))
+                            }
+                            items(matchedShared, key = { "s-shared-${it.id}" }) { playlist ->
+                                SearchLinkRow(playlist.name, Icons.Default.Group) {
+                                    onOpenTab("shared_playlists")
+                                }
+                            }
+                        }
+                        if (matchedPodcasts.isNotEmpty()) {
+                            item(key = "s-podcasts-header") {
+                                SectionTitle(stringResource(R.string.podcast_section))
+                            }
+                            items(matchedPodcasts, key = { "s-podcast-${it.feedUrl}" }) { podcast ->
+                                SearchLinkRow(podcast.title, Icons.Default.Podcasts) {
+                                    onOpenTab("podcasts")
+                                }
+                            }
+                        }
+                        if (matchedStations.isNotEmpty()) {
+                            item(key = "s-stations-header") {
+                                SectionTitle(stringResource(R.string.world_stations))
+                            }
+                            items(matchedStations, key = { "s-station-${it.url}" }) { station ->
+                                SearchLinkRow(station.name, Icons.Default.Radio) {
+                                    library.playerController.playStream(
+                                        com.djassemb00.alphamusic.data.model.Stream(
+                                            id = station.url.hashCode().toLong(),
+                                            name = station.name,
+                                            url = station.url,
+                                            isPreset = false,
+                                        ),
+                                    )
+                                }
+                            }
+                        }
                         if (displayed.isEmpty() && searchLive.songs.isEmpty() &&
-                            matchedPlaylists.isEmpty() && !searchLive.loading
+                            matchedPlaylists.isEmpty() && matchedArtists.isEmpty() &&
+                            matchedAlbums.isEmpty() && matchedShared.isEmpty() &&
+                            matchedPodcasts.isEmpty() && matchedStations.isEmpty() &&
+                            !searchLive.loading
                         ) {
                             item(key = "s-empty") {
                                 Box(Modifier.height(300.dp)) {
@@ -747,6 +848,26 @@ CoachMark(
                     Text(stringResource(R.string.cancel))
                 }
             },
+        )
+    }
+}
+
+@Composable
+private fun SearchLinkRow(label: String, icon: ImageVector, onClick: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+        Spacer(Modifier.width(12.dp))
+        Text(
+            label,
+            style = MaterialTheme.typography.bodyLarge,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

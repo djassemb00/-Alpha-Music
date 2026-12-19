@@ -374,6 +374,11 @@
     <string name="coach_scrobble">اربط ListenBrainz أو Libre.fm لتسجيل كل ما تستمع إليه.</string>
     <string name="coach_jam">شغّل أغنية أولًا ثم ابدأ جلسة Jam ليتابعك أصدقاؤك.</string>
     <string name="coach_shared">قوائم تشغيل مشتركة — أنشئ واحدة وأضف إليها من قائمة أي أغنية.</string>
+ <string name="coach_open_live">افتح صفحة المباشر من هنا</string>
+ <string name="coach_open_shared">قوائمك المشتركة من هنا</string>
+ <string name="coach_open_albums">بدّل إلى الألبومات من هنا</string>
+ <string name="coach_delete_shared">احذف قائمة مشتركة تملكها</string>
+ <string name="coach_features">مميزات الحساب من هنا</string>
     <string name="coach_podcast">ابحث عن بودكاست بالاسم أو أضف مصدر RSS مباشرة.</string>
     <string name="auto_backup_title">النسخ الاحتياطي التلقائي (Google Drive)</string>
     <string name="auto_backup_off">غير مفعّل — اختر مجلدًا لتفعيله</string>

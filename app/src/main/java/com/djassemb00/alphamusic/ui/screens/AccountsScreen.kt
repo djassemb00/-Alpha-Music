@@ -358,6 +358,11 @@ CoachMark(
 
             // — Features that require the account (R61) —
             SectionLabel(stringResource(R.string.account_features))
+            CoachMark(
+                id = "coach_features",
+                text = stringResource(R.string.coach_features),
+                side = CoachSide.Bottom,
+            ) {
             Surface(
                 shape = MaterialTheme.shapes.medium,
                 color = MaterialTheme.colorScheme.surfaceVariant,
@@ -377,6 +382,7 @@ CoachMark(
                         Text(stringResource(R.string.jam_section))
                     }
                 }
+            }
             }
         }
     }

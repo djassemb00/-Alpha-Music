@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -265,7 +266,22 @@ private fun AppRoot() {
             AlertDialog(
                 onDismissRequest = { UpdateChecker.dialogOpen.value = false },
                 title = { Text(stringResource(R.string.update_found_title)) },
-                text = { Text(stringResource(R.string.update_found_msg, found.name)) },
+                text = {
+                    Column {
+                        Text(stringResource(R.string.update_found_msg, found.name))
+                        if (!found.notes.isNullOrBlank()) {
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                found.notes,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier
+                                    .heightIn(max = 180.dp)
+                                    .verticalScroll(rememberScrollState()),
+                            )
+                        }
+                    }
+                },
                 confirmButton = {
                     TextButton(onClick = {
                         UpdateChecker.dialogOpen.value = false
@@ -452,6 +468,14 @@ private fun AppContent(
                         navController.navigate(Routes.LIVE_ARTIST)
                     },
                     onOpenTools = { navController.navigate(Routes.TOOLS) },
+                    onOpenArtist = { name ->
+                        library.openArtist(name)
+                        navController.navigate(Routes.ARTIST_DETAIL)
+                    },
+                    onOpenAlbum = { name ->
+                        library.openAlbum(name)
+                        navController.navigate(Routes.ALBUM_DETAIL)
+                    },
                 )
             }
             composable(Routes.STREAMS) {

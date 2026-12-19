@@ -127,11 +127,17 @@ fun PlaylistsScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_playlists)) },
                 actions = {
+                    CoachMark(
+                        id = "coach_open_shared",
+                        text = stringResource(R.string.coach_open_shared),
+                        side = CoachSide.Bottom,
+                    ) {
                     IconButton(onClick = onOpenShared) {
                         Icon(
                             imageVector = Icons.Default.Group,
                             contentDescription = stringResource(R.string.shared_section),
                         )
+                    }
                     }
                     CoachMark(
                         id = "coach_m3u",

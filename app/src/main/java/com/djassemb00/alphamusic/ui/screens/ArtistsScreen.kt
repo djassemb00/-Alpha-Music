@@ -42,6 +42,8 @@ import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.playback.Playable
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 import com.djassemb00.alphamusic.ui.components.Artwork
+import com.djassemb00.alphamusic.ui.components.CoachMark
+import com.djassemb00.alphamusic.ui.components.CoachSide
 import com.djassemb00.alphamusic.ui.components.EmptyState
 import com.djassemb00.alphamusic.ui.components.LiveSongRowWithMenu
 import com.djassemb00.alphamusic.ui.components.SongRowWithMenu
@@ -111,11 +113,17 @@ fun ArtistsScreen(
                     }
                 },
                 actions = {
+                    CoachMark(
+                        id = "coach_open_albums",
+                        text = stringResource(R.string.coach_open_albums),
+                        side = CoachSide.Bottom,
+                    ) {
                     IconButton(onClick = onOpenAlbums) {
                         Icon(
                             imageVector = Icons.Default.Album,
                             contentDescription = stringResource(R.string.nav_albums),
                         )
+                    }
                     }
                 },
             )

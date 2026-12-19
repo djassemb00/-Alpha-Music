@@ -65,11 +65,17 @@ fun RadioScreen(
             TopAppBar(
                 title = { Text(stringResource(R.string.nav_radio)) },
                 actions = {
+                    CoachMark(
+                        id = "coach_open_live",
+                        text = stringResource(R.string.coach_open_live),
+                        side = CoachSide.Bottom,
+                    ) {
                     IconButton(onClick = onOpenLive) {
                         Icon(
                             imageVector = AlphaIcons.streams,
                             contentDescription = stringResource(R.string.nav_streams),
                         )
+                    }
                     }
                 },
             )

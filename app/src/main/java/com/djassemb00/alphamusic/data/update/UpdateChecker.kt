@@ -27,7 +27,12 @@ import org.json.JSONObject
  */
 object UpdateChecker {
 
-    data class Found(val uri: Uri, val name: String, val lastModified: Long)
+    data class Found(
+        val uri: Uri,
+        val name: String,
+        val lastModified: Long,
+        val notes: String? = null,
+    )
 
     /** Newest undismissed update; drives the rail badge. */
     val pending = MutableStateFlow<Found?>(null)
@@ -70,9 +75,11 @@ object UpdateChecker {
             }
         }
         val target = url ?: return null
+        val notes = JSONObject(body).optString("body")
+            .trim().take(800).ifBlank { null }
         val installedAt = context.packageManager
             .getPackageInfo(context.packageName, 0).lastUpdateTime
-        if (updated > installedAt) Found(Uri.parse(target), name, updated) else null
+        if (updated > installedAt) Found(Uri.parse(target), name, updated, notes) else null
     }.getOrNull()
 
     private fun parseIso(text: String): Long = runCatching {
