@@ -18,7 +18,10 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material.icons.filled.WifiOff
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -45,7 +48,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.LiveSong
 import com.djassemb00.alphamusic.data.model.Stream
@@ -330,14 +332,14 @@ private fun LiveSectionHeader(
         if (showActions) {
             IconButton(onClick = onShuffleAll) {
                 Icon(
-                    imageVector = AlphaIcons.shuffle,
+                    imageVector = Icons.Default.Shuffle,
                     contentDescription = stringResource(R.string.shuffle),
                     tint = MaterialTheme.colorScheme.primary,
                 )
             }
             IconButton(onClick = onPlayAll) {
                 Icon(
-                    imageVector = AlphaIcons.play,
+                    imageVector = Icons.Default.PlayArrow,
                     contentDescription = stringResource(R.string.play),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -373,7 +375,7 @@ fun StreamRow(
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
             ) {
                 Icon(
-                    imageVector = AlphaIcons.radio,
+                    imageVector = Icons.Default.Radio,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(10.dp).size(24.dp),
@@ -434,7 +436,7 @@ fun StreamRow(
             }
             IconButton(onClick = onPlay) {
                 Icon(
-                    imageVector = AlphaIcons.play,
+                    imageVector = Icons.Default.PlayArrow,
                     contentDescription = stringResource(R.string.play),
                     tint = MaterialTheme.colorScheme.primary,
                 )
@@ -536,7 +538,7 @@ fun StationRow(
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
             ) {
                 Icon(
-                    imageVector = AlphaIcons.radio,
+                    imageVector = Icons.Default.Radio,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(8.dp).size(22.dp),
@@ -575,7 +577,7 @@ fun StationRow(
             }
             IconButton(onClick = onPlay) {
                 Icon(
-                    imageVector = AlphaIcons.play,
+                    imageVector = Icons.Default.PlayArrow,
                     contentDescription = stringResource(R.string.play),
                     tint = MaterialTheme.colorScheme.primary,
                 )

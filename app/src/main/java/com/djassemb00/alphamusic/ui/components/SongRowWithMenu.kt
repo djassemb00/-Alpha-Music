@@ -1,6 +1,5 @@
 package com.djassemb00.alphamusic.ui.components
 
-import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.ui.components.CoachMark
 import com.djassemb00.alphamusic.ui.components.CoachSide
 import android.content.Intent
@@ -13,6 +12,7 @@ import androidx.compose.material.icons.filled.PlaylistAdd
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.Radio
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
@@ -117,7 +117,7 @@ CoachMark(
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.play_radio)) },
                         leadingIcon = {
-                            Icon(AlphaIcons.radio, contentDescription = null)
+                            Icon(Icons.Default.Radio, contentDescription = null)
                         },
                         onClick = {
                             menuOpen = false

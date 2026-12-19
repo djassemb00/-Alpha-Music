@@ -17,6 +17,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.SkipNext
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -28,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.playback.PlaybackUiState
 
 /**
@@ -107,14 +109,14 @@ fun MiniPlayer(
                     }
                     IconButton(onClick = onTogglePlay) {
                         Icon(
-                            imageVector = if (state.isPlaying) AlphaIcons.pause else AlphaIcons.play,
+                            imageVector = if (state.isPlaying) Icons.Default.Pause else Icons.Default.PlayArrow,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface,
                         )
                     }
                     IconButton(onClick = onNext) {
                         Icon(
-                            imageVector = AlphaIcons.skipNext,
+                            imageVector = Icons.Default.SkipNext,
                             contentDescription = null,
                             tint = MaterialTheme.colorScheme.onSurface,
                         )

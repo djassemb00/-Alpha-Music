@@ -40,10 +40,21 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Equalizer
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.Pause
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.Repeat
+import androidx.compose.material.icons.filled.RepeatOne
+import androidx.compose.material.icons.filled.Shuffle
+import androidx.compose.material.icons.filled.SkipNext
+import androidx.compose.material.icons.filled.SkipPrevious
+import androidx.compose.material.icons.filled.Speed
 import androidx.compose.material.icons.filled.Timer
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
@@ -86,7 +97,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.repository.Lyrics
 import com.djassemb00.alphamusic.playback.DownloadState
@@ -397,7 +407,7 @@ CoachMark(
                         },
                     ) {
                         Icon(
-                            imageVector = AlphaIcons.playlists,
+                            imageVector = Icons.Default.QueueMusic,
                             contentDescription = stringResource(R.string.queue_title),
                         )
                     }
@@ -631,7 +641,7 @@ CoachMark(
 ) {
                             IconButton(onClick = player::toggleShuffle) {
                                 Icon(
-                                    imageVector = AlphaIcons.shuffle,
+                                    imageVector = Icons.Default.Shuffle,
                                     contentDescription = stringResource(R.string.shuffle),
                                     tint = if (playback.shuffleEnabled) {
                                         MaterialTheme.colorScheme.primary
@@ -644,7 +654,7 @@ CoachMark(
                         }
                         IconButton(onClick = player::previous) {
                             Icon(
-                                imageVector = AlphaIcons.skipPrevious,
+                                imageVector = Icons.Default.SkipPrevious,
                                 contentDescription = stringResource(R.string.previous),
                                 modifier = Modifier.size(40.dp),
                                 tint = MaterialTheme.colorScheme.onSurface,
@@ -663,9 +673,9 @@ CoachMark(
                                 (player.controller.cast.casting.value && castPlaying)
                             Icon(
                                 imageVector = if (playing) {
-                                    AlphaIcons.pause
+                                    Icons.Default.Pause
                                 } else {
-                                    AlphaIcons.play
+                                    Icons.Default.PlayArrow
                                 },
                                 contentDescription = if (playing) {
                                     stringResource(R.string.pause)
@@ -677,7 +687,7 @@ CoachMark(
                         }
                         IconButton(onClick = player::next) {
                             Icon(
-                                imageVector = AlphaIcons.skipNext,
+                                imageVector = Icons.Default.SkipNext,
                                 contentDescription = stringResource(R.string.next),
                                 modifier = Modifier.size(40.dp),
                                 tint = MaterialTheme.colorScheme.onSurface,
@@ -694,9 +704,9 @@ CoachMark(
                             IconButton(onClick = player::cycleRepeatMode) {
                                 Icon(
                                     imageVector = if (playback.repeatMode == androidx.media3.common.Player.REPEAT_MODE_ONE) {
-                                        AlphaIcons.repeatOne
+                                        Icons.Default.RepeatOne
                                     } else {
-                                        AlphaIcons.repeat
+                                        Icons.Default.Repeat
                                     },
                                     contentDescription = stringResource(R.string.repeat),
                                     tint = when (playback.repeatMode) {
@@ -727,7 +737,7 @@ CoachMark(
                                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 Icon(
-                                    imageVector = AlphaIcons.skipNext,
+                                    imageVector = Icons.Default.SkipNext,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                     modifier = Modifier.size(20.dp),
@@ -898,7 +908,7 @@ CoachMark(
                     ) {
                         if (entry.isCurrent) {
                             Icon(
-                                imageVector = AlphaIcons.play,
+                                imageVector = Icons.Default.PlayArrow,
                                 contentDescription = null,
                                 tint = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.size(24.dp),

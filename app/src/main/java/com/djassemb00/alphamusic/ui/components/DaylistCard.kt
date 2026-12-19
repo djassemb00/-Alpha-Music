@@ -7,6 +7,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.QueueMusic
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -17,7 +19,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.R
 
 /**
@@ -44,7 +45,7 @@ fun DaylistCard(
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 14.dp),
         ) {
             Icon(
-                imageVector = AlphaIcons.playlists,
+                imageVector = Icons.Default.QueueMusic,
                 contentDescription = null,
                 tint = MaterialTheme.colorScheme.primary,
                 modifier = Modifier.size(32.dp),
@@ -67,7 +68,7 @@ fun DaylistCard(
             }
             IconButton(onClick = onPlay) {
                 Icon(
-                    imageVector = AlphaIcons.play,
+                    imageVector = Icons.Default.PlayArrow,
                     contentDescription = stringResource(R.string.play),
                 )
             }

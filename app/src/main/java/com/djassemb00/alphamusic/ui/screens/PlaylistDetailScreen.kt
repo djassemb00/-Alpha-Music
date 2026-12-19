@@ -14,6 +14,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -33,7 +35,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.db.PlaylistEntity
 import com.djassemb00.alphamusic.data.model.isLive
@@ -128,7 +129,7 @@ fun PlaylistDetailScreen(
                             onClick = { library.playerController.playMixed(playables, 0) },
                         ) {
                             Icon(
-                                imageVector = AlphaIcons.play,
+                                imageVector = Icons.Default.PlayArrow,
                                 contentDescription = stringResource(R.string.play_all),
                             )
                         }
@@ -145,7 +146,7 @@ CoachMark(
                             modifier = Modifier.padding(horizontal = 4.dp),
                         ) {
                             Icon(
-                                imageVector = AlphaIcons.shuffle,
+                                imageVector = Icons.Default.Shuffle,
                                 contentDescription = stringResource(R.string.shuffle_play),
                             )
                         }

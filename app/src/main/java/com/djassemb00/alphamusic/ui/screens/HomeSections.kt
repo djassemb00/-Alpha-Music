@@ -29,7 +29,23 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.Sort
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Group
+import androidx.compose.material.icons.filled.People
+import androidx.compose.material.icons.filled.Podcasts
+import androidx.compose.material.icons.filled.Public
+import androidx.compose.material.icons.filled.QueueMusic
+import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.WifiOff
 import com.djassemb00.alphamusic.data.analysis.DaylistGenerator
 import com.djassemb00.alphamusic.ui.components.DaylistCard
 import com.djassemb00.alphamusic.ui.icons.AlphaIcons
@@ -91,12 +107,12 @@ fun ShortcutsGrid(
     data class Tile(@StringRes val labelRes: Int, val icon: ImageVector, val route: String)
 
     val tiles = listOf(
-        Tile(R.string.nav_playlists, AlphaIcons.playlists, "playlists"),
-        Tile(R.string.nav_artists_albums, AlphaIcons.artists, "artists"),
-        Tile(R.string.nav_streams, AlphaIcons.streams, "streams"),
-        Tile(R.string.nav_radio, AlphaIcons.radio, "radio"),
-        Tile(R.string.podcast_section, AlphaIcons.podcasts, "podcasts"),
-        Tile(R.string.jam_section, AlphaIcons.jam, "jam"),
+        Tile(R.string.nav_playlists, Icons.Default.QueueMusic, "playlists"),
+        Tile(R.string.nav_artists_albums, Icons.Default.Person, "artists"),
+        Tile(R.string.nav_streams, Icons.Default.Public, "streams"),
+        Tile(R.string.nav_radio, Icons.Default.Radio, "radio"),
+        Tile(R.string.podcast_section, Icons.Default.Podcasts, "podcasts"),
+        Tile(R.string.jam_section, Icons.Default.People, "jam"),
     )
 
     Column(
@@ -218,7 +234,7 @@ fun PlaylistSearchRow(
                 color = MaterialTheme.colorScheme.primary.copy(alpha = 0.15f),
             ) {
                 Icon(
-                    imageVector = AlphaIcons.playlists,
+                    imageVector = Icons.Default.QueueMusic,
                     contentDescription = null,
                     tint = MaterialTheme.colorScheme.primary,
                     modifier = Modifier.padding(8.dp).size(20.dp),

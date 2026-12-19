@@ -14,6 +14,7 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -38,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import com.djassemb00.alphamusic.ui.icons.AlphaIcons
 import com.djassemb00.alphamusic.R
 import com.djassemb00.alphamusic.data.model.Song
 import com.djassemb00.alphamusic.data.repository.SharedPlaylistsRepository.SharedPlaylist
@@ -165,7 +165,7 @@ fun SharedPlaylistsScreen(
                                     enabled = matched.isNotEmpty(),
                                 ) {
                                     Icon(
-                                        imageVector = AlphaIcons.play,
+                                        imageVector = Icons.Default.PlayArrow,
                                         contentDescription = stringResource(R.string.play),
                                         tint = MaterialTheme.colorScheme.primary,
                                     )
@@ -212,7 +212,7 @@ fun SharedPlaylistsScreen(
                                     )
                                 }
                                 Icon(
-                                    imageVector = AlphaIcons.play,
+                                    imageVector = Icons.Default.PlayArrow,
                                     contentDescription = null,
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
