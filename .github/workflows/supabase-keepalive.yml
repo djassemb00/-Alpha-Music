@@ -1,0 +1,45 @@
+name: Supabase keep-alive
+
+# R75: the Supabase Free plan pauses a project after ~7 days without database
+# activity. This reads one row every 6 hours through PostgREST, which reaches
+# Postgres and resets the inactivity timer (official guidance: "a few user
+# requests to the database each day ... is enough").
+#
+# NOTE: scheduled workflows only run from the DEFAULT branch (main) — copy this
+# file to main (the branch copy is the versioned source of truth).
+# Public repo → GitHub Actions minutes are free.
+#
+# The key below is the publishable (anon) key that already ships inside the
+# app's APK — it is public by design. Never use a secret/service_role key here.
+
+on:
+  schedule:
+    - cron: '23 */6 * * *' # every 6 h, off-peak minute
+  workflow_dispatch:        # manual "Run workflow" button for testing
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Read one row (resets the 7-day inactivity timer)
+        run: |
+          code=$(curl -sS -o /tmp/body -w '%{http_code}' \
+            --connect-timeout 15 --max-time 30 \
+            -H "apikey: sb_publishable_1xC3SHbDvAJlJr9wl9towA_ZP93gJnz" \
+            -H "Authorization: Bearer sb_publishable_1xC3SHbDvAJlJr9wl9towA_ZP93gJnz" \
+            "https://blkbwekxbrbyntasnfpa.supabase.co/rest/v1/shared_playlists?select=id&limit=1")
+          echo "HTTP $code"
+          cat /tmp/body || true
+          case "$code" in
+            200|206)
+              echo "OK — the query reached Postgres."
+              ;;
+            540)
+              echo "::error::Supabase project is PAUSED — resume it in the Supabase dashboard (project → Resume project)."
+              exit 1
+              ;;
+            *)
+              echo "::error::Unexpected status $code — the ping did not reach the database. Check table exposure / key."
+              exit 1
+              ;;
+          esac

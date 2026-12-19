@@ -12,5 +12,7 @@ class AlphaMusicApp : Application() {
         super.onCreate()
         CrashRecorder.install(this)
         container = AppContainer(this)
+        // R75: one tiny Supabase read every 6h keeps the free-tier project awake.
+        com.djassemb00.alphamusic.data.remote.SupabaseKeepAlive.pingIfNeeded(this)
     }
 }
